@@ -1,0 +1,23 @@
+{
+  "pelorus_url": "http://127.0.0.1:<PELORUS_PORT>/mcp",
+  "container_name": "wechat-selkies-wechat-1",
+  "http_port": 18790,
+  "hermes_bin": "/home/ubuntu/.local/bin/hermes",
+  "hermes_timeout_seconds": 180,
+  "wal_watch_dir": "/home/ubuntu/services/wechat-selkies/config/xwechat_files",
+  "debounce_seconds": 1.5,
+  "fallback_poll_seconds": 20,
+  "index_include_dm": true,
+  "mention_triggers": [
+    "@助手昵称",
+    "[有人@我]"
+  ],
+  "exclude_chats": [
+    "WeChat",
+    "微信团队",
+    "微信支付",
+    "服务通知",
+    "订阅号消息",
+    "文件传输助手"
+  ]
+}

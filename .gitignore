@@ -1,0 +1,26 @@
+# Generated & runtime databases
+knowledge/pingan/knowledge.sqlite
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+
+# Secrets, credentials & live runtime configs
+services/wechat-bridge/wcdb_keys.json
+services/wechat-bridge/config.json
+services/wechat-selkies/.env
+services/wechat-selkies/config/
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+
+# Dependencies, caches & backups
+node_modules/
+__pycache__/
+*.pyc
+*.bak*
+.DS_Store
+Thumbs.db

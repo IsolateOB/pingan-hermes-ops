@@ -1,0 +1,4 @@
+interface:
+  display_name: "平安产品 PDF 入库"
+  short_description: "逐页读取并看图核对条款与费率 PDF，生成符合平安知识库模板的 Markdown"
+  default_prompt: "使用 $pingan-product-pdf-to-md，逐个读取我提供的新产品条款和费率表 PDF，结合逐页图像核对，生成与现有知识库结构一致的 Markdown。"

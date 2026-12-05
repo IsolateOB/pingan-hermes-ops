@@ -1,0 +1,546 @@
+{
+  "product": "平安御享禧越终身寿险（分红型）",
+  "source": "regression-fixture-from-verified-full-plan-PDF",
+  "sourcePages": [
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "unit": "元",
+  "illustrationRates": {
+    "guaranteedRate": 0.0175,
+    "totalRate": 0.0297,
+    "source": "已核对原计划书利益表稳定阶段：保证利益约1.75%，含红利总利益约2.97%"
+  },
+  "dataScope": "main",
+  "insured1": {
+    "age": 53,
+    "sex": "女性"
+  },
+  "insured2": {
+    "age": 20,
+    "sex": "男性"
+  },
+  "annualPremium": 3000000,
+  "paymentYears": 10,
+  "totalPremium": 30000000,
+  "rows": [
+    {
+      "year": 1,
+      "dividend": 222605,
+      "guaranteed": 215881,
+      "sourcePage": 11
+    },
+    {
+      "year": 2,
+      "dividend": 528328,
+      "guaranteed": 503722,
+      "sourcePage": 11
+    },
+    {
+      "year": 3,
+      "dividend": 1039934,
+      "guaranteed": 985112,
+      "sourcePage": 11
+    },
+    {
+      "year": 4,
+      "dividend": 2180529,
+      "guaranteed": 2081886,
+      "sourcePage": 11
+    },
+    {
+      "year": 5,
+      "dividend": 3427860,
+      "guaranteed": 3270471,
+      "sourcePage": 11
+    },
+    {
+      "year": 6,
+      "dividend": 4783385,
+      "guaranteed": 4550868,
+      "sourcePage": 11
+    },
+    {
+      "year": 7,
+      "dividend": 6256089,
+      "guaranteed": 5930521,
+      "sourcePage": 11
+    },
+    {
+      "year": 8,
+      "dividend": 7852571,
+      "guaranteed": 7414392,
+      "sourcePage": 11
+    },
+    {
+      "year": 9,
+      "dividend": 9577170,
+      "guaranteed": 9004963,
+      "sourcePage": 11
+    },
+    {
+      "year": 10,
+      "dividend": 31327687,
+      "guaranteed": 29325062,
+      "sourcePage": 11
+    },
+    {
+      "year": 11,
+      "dividend": 32260335,
+      "guaranteed": 29838710,
+      "sourcePage": 11
+    },
+    {
+      "year": 12,
+      "dividend": 33216571,
+      "guaranteed": 30357320,
+      "sourcePage": 11
+    },
+    {
+      "year": 13,
+      "dividend": 34201964,
+      "guaranteed": 30885856,
+      "sourcePage": 11
+    },
+    {
+      "year": 14,
+      "dividend": 35217673,
+      "guaranteed": 31424318,
+      "sourcePage": 11
+    },
+    {
+      "year": 15,
+      "dividend": 36263865,
+      "guaranteed": 31972705,
+      "sourcePage": 11
+    },
+    {
+      "year": 16,
+      "dividend": 37339046,
+      "guaranteed": 32528536,
+      "sourcePage": 11
+    },
+    {
+      "year": 17,
+      "dividend": 38446431,
+      "guaranteed": 33094293,
+      "sourcePage": 11
+    },
+    {
+      "year": 18,
+      "dividend": 39584290,
+      "guaranteed": 33667494,
+      "sourcePage": 11
+    },
+    {
+      "year": 19,
+      "dividend": 40758791,
+      "guaranteed": 34253102,
+      "sourcePage": 12
+    },
+    {
+      "year": 20,
+      "dividend": 41964885,
+      "guaranteed": 34846154,
+      "sourcePage": 12
+    },
+    {
+      "year": 21,
+      "dividend": 43206288,
+      "guaranteed": 35449132,
+      "sourcePage": 12
+    },
+    {
+      "year": 22,
+      "dividend": 44489332,
+      "guaranteed": 36066998,
+      "sourcePage": 12
+    },
+    {
+      "year": 23,
+      "dividend": 45809431,
+      "guaranteed": 36694789,
+      "sourcePage": 12
+    },
+    {
+      "year": 24,
+      "dividend": 47168073,
+      "guaranteed": 37332506,
+      "sourcePage": 12
+    },
+    {
+      "year": 25,
+      "dividend": 48568047,
+      "guaranteed": 37982630,
+      "sourcePage": 12
+    },
+    {
+      "year": 26,
+      "dividend": 50008478,
+      "guaranteed": 38642680,
+      "sourcePage": 12
+    },
+    {
+      "year": 27,
+      "dividend": 51492129,
+      "guaranteed": 39315136,
+      "sourcePage": 12
+    },
+    {
+      "year": 28,
+      "dividend": 53021496,
+      "guaranteed": 40000000,
+      "sourcePage": 12
+    },
+    {
+      "year": 29,
+      "dividend": 54596108,
+      "guaranteed": 40697270,
+      "sourcePage": 12
+    },
+    {
+      "year": 30,
+      "dividend": 56220303,
+      "guaranteed": 41409429,
+      "sourcePage": 12
+    },
+    {
+      "year": 31,
+      "dividend": 57892722,
+      "guaranteed": 42133995,
+      "sourcePage": 12
+    },
+    {
+      "year": 32,
+      "dividend": 59614520,
+      "guaranteed": 42870968,
+      "sourcePage": 12
+    },
+    {
+      "year": 33,
+      "dividend": 61386852,
+      "guaranteed": 43620347,
+      "sourcePage": 12
+    },
+    {
+      "year": 34,
+      "dividend": 63214407,
+      "guaranteed": 44384615,
+      "sourcePage": 12
+    },
+    {
+      "year": 35,
+      "dividend": 65094957,
+      "guaranteed": 45161290,
+      "sourcePage": 12
+    },
+    {
+      "year": 36,
+      "dividend": 67029743,
+      "guaranteed": 45950372,
+      "sourcePage": 12
+    },
+    {
+      "year": 37,
+      "dividend": 69023665,
+      "guaranteed": 46754342,
+      "sourcePage": 13
+    },
+    {
+      "year": 38,
+      "dividend": 71078113,
+      "guaranteed": 47573201,
+      "sourcePage": 13
+    },
+    {
+      "year": 39,
+      "dividend": 73194517,
+      "guaranteed": 48406948,
+      "sourcePage": 13
+    },
+    {
+      "year": 40,
+      "dividend": 75370591,
+      "guaranteed": 49253102,
+      "sourcePage": 13
+    },
+    {
+      "year": 41,
+      "dividend": 77611521,
+      "guaranteed": 50114144,
+      "sourcePage": 13
+    },
+    {
+      "year": 42,
+      "dividend": 79922684,
+      "guaranteed": 50992556,
+      "sourcePage": 13
+    },
+    {
+      "year": 43,
+      "dividend": 82301845,
+      "guaranteed": 51885856,
+      "sourcePage": 13
+    },
+    {
+      "year": 44,
+      "dividend": 84746684,
+      "guaranteed": 52791563,
+      "sourcePage": 13
+    },
+    {
+      "year": 45,
+      "dividend": 87270664,
+      "guaranteed": 53717122,
+      "sourcePage": 13
+    },
+    {
+      "year": 46,
+      "dividend": 89867611,
+      "guaranteed": 54657568,
+      "sourcePage": 13
+    },
+    {
+      "year": 47,
+      "dividend": 92539244,
+      "guaranteed": 55612903,
+      "sourcePage": 13
+    },
+    {
+      "year": 48,
+      "dividend": 95291430,
+      "guaranteed": 56585608,
+      "sourcePage": 13
+    },
+    {
+      "year": 49,
+      "dividend": 98126078,
+      "guaranteed": 57575682,
+      "sourcePage": 13
+    },
+    {
+      "year": 50,
+      "dividend": 101045131,
+      "guaranteed": 58583127,
+      "sourcePage": 13
+    },
+    {
+      "year": 51,
+      "dividend": 104050577,
+      "guaranteed": 59607940,
+      "sourcePage": 13
+    },
+    {
+      "year": 52,
+      "dividend": 107148782,
+      "guaranteed": 60652605,
+      "sourcePage": 13
+    },
+    {
+      "year": 53,
+      "dividend": 110337547,
+      "guaranteed": 61714640,
+      "sourcePage": 13
+    },
+    {
+      "year": 54,
+      "dividend": 113619012,
+      "guaranteed": 62794045,
+      "sourcePage": 13
+    },
+    {
+      "year": 55,
+      "dividend": 116999830,
+      "guaranteed": 63893300,
+      "sourcePage": 14
+    },
+    {
+      "year": 56,
+      "dividend": 120477814,
+      "guaranteed": 65009926,
+      "sourcePage": 14
+    },
+    {
+      "year": 57,
+      "dividend": 124064433,
+      "guaranteed": 66148883,
+      "sourcePage": 14
+    },
+    {
+      "year": 58,
+      "dividend": 127752954,
+      "guaranteed": 67305211,
+      "sourcePage": 14
+    },
+    {
+      "year": 59,
+      "dividend": 131555178,
+      "guaranteed": 68483871,
+      "sourcePage": 14
+    },
+    {
+      "year": 60,
+      "dividend": 135469028,
+      "guaranteed": 69682382,
+      "sourcePage": 14
+    },
+    {
+      "year": 61,
+      "dividend": 139497134,
+      "guaranteed": 70900744,
+      "sourcePage": 14
+    },
+    {
+      "year": 62,
+      "dividend": 143647055,
+      "guaranteed": 72141439,
+      "sourcePage": 14
+    },
+    {
+      "year": 63,
+      "dividend": 147921667,
+      "guaranteed": 73404467,
+      "sourcePage": 14
+    },
+    {
+      "year": 64,
+      "dividend": 152318911,
+      "guaranteed": 74687345,
+      "sourcePage": 14
+    },
+    {
+      "year": 65,
+      "dividend": 156851781,
+      "guaranteed": 75995037,
+      "sourcePage": 14
+    },
+    {
+      "year": 66,
+      "dividend": 161518360,
+      "guaranteed": 77325062,
+      "sourcePage": 14
+    },
+    {
+      "year": 67,
+      "dividend": 166321795,
+      "guaranteed": 78677419,
+      "sourcePage": 14
+    },
+    {
+      "year": 68,
+      "dividend": 171270543,
+      "guaranteed": 80054591,
+      "sourcePage": 14
+    },
+    {
+      "year": 69,
+      "dividend": 176362736,
+      "guaranteed": 81454094,
+      "sourcePage": 14
+    },
+    {
+      "year": 70,
+      "dividend": 181607089,
+      "guaranteed": 82878412,
+      "sourcePage": 14
+    },
+    {
+      "year": 71,
+      "dividend": 187007202,
+      "guaranteed": 84327543,
+      "sourcePage": 14
+    },
+    {
+      "year": 72,
+      "dividend": 192572248,
+      "guaranteed": 85803970,
+      "sourcePage": 14
+    },
+    {
+      "year": 73,
+      "dividend": 198300542,
+      "guaranteed": 87305211,
+      "sourcePage": 15
+    },
+    {
+      "year": 74,
+      "dividend": 204195924,
+      "guaranteed": 88831266,
+      "sourcePage": 15
+    },
+    {
+      "year": 75,
+      "dividend": 210268011,
+      "guaranteed": 90384615,
+      "sourcePage": 15
+    },
+    {
+      "year": 76,
+      "dividend": 216520973,
+      "guaranteed": 91965261,
+      "sourcePage": 15
+    },
+    {
+      "year": 77,
+      "dividend": 222959066,
+      "guaranteed": 93573201,
+      "sourcePage": 15
+    },
+    {
+      "year": 78,
+      "dividend": 229586643,
+      "guaranteed": 95208437,
+      "sourcePage": 15
+    },
+    {
+      "year": 79,
+      "dividend": 236414152,
+      "guaranteed": 96873449,
+      "sourcePage": 15
+    },
+    {
+      "year": 80,
+      "dividend": 243446302,
+      "guaranteed": 98568238,
+      "sourcePage": 15
+    },
+    {
+      "year": 81,
+      "dividend": 250681769,
+      "guaranteed": 100290323,
+      "sourcePage": 15
+    },
+    {
+      "year": 82,
+      "dividend": 258137741,
+      "guaranteed": 102044665,
+      "sourcePage": 15
+    },
+    {
+      "year": 83,
+      "dividend": 265806857,
+      "guaranteed": 103826303,
+      "sourcePage": 15
+    },
+    {
+      "year": 84,
+      "dividend": 273713167,
+      "guaranteed": 105642680,
+      "sourcePage": 15
+    },
+    {
+      "year": 85,
+      "dividend": 281849415,
+      "guaranteed": 107488834,
+      "sourcePage": 15
+    }
+  ],
+  "chart": {
+    "stem": "regression",
+    "yMaxWan": 40000,
+    "yStepWan": 5000
+  }
+}

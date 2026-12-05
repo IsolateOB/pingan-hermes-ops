@@ -1,0 +1,30 @@
+services:
+  wechat:
+    image: ${WECHAT_IMAGE:?Set the pinned wechat-selkies image in .env}
+    restart: unless-stopped
+    environment:
+      PUID: "1000"
+      PGID: "1001"
+      TZ: Asia/Shanghai
+      LC_ALL: zh_CN.UTF-8
+      CUSTOM_USER: wechat
+      PASSWORD: ${WECHAT_WEB_PASSWORD:?Set the Web password in .env}
+      AUTO_START_WECHAT: "true"
+      AUTO_START_QQ: "false"
+      ENABLE_WECHAT_AUTO_LOGIN: "true"
+      ENABLE_WECHAT_NIGHTLY_RESTART: "false"
+    ports:
+      - "127.0.0.1:13000:3000"
+    volumes:
+      - ./config:/config
+    shm_size: 512m
+    mem_limit: 1536m
+    cpus: 2.0
+    networks:
+      - desktop
+
+networks:
+  desktop:
+    ipam:
+      config:
+        - subnet: 172.30.249.0/24

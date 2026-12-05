@@ -1,0 +1,15 @@
+[Unit]
+Description=Direct IPv4 routing for the isolated WeChat desktop network
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -ec '/usr/sbin/ip -4 rule show pref 8949 | grep -qF "from all to 172.30.249.0/24 lookup main" || /usr/sbin/ip -4 rule add priority 8949 to 172.30.249.0/24 lookup main'
+ExecStart=/bin/sh -ec '/usr/sbin/ip -4 rule show pref 8950 | grep -qF "from 172.30.249.0/24 lookup main" || /usr/sbin/ip -4 rule add priority 8950 from 172.30.249.0/24 lookup main'
+ExecStop=-/usr/sbin/ip -4 rule del priority 8950 from 172.30.249.0/24 lookup main
+ExecStop=-/usr/sbin/ip -4 rule del priority 8949 to 172.30.249.0/24 lookup main
+
+[Install]
+WantedBy=multi-user.target
