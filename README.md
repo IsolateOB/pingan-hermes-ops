@@ -13,13 +13,14 @@
 pingan-hermes-ops/
 ├── docs/architecture/          # 全景架构说明文档与 4 张高清架构图
 ├── knowledge/pingan/           # 平安业务知识库原文 + FTS5 检索引擎 (knowledge_search.py / AGENTS.md)
-├── skills/                     # 团队原创业务 & 运维 Skills（5 套）
+├── skills/                     # 团队原创业务 & 运维 Skills（6 套）
 │   ├── pingan-knowledge/       # 知识库总控检索及 7 个业务子技能
 │   ├── pingan-life-benefit-curve/   # 寿险/养老生存总利益曲线图生成器 (Node + sharp)
 │   ├── insurance-plan-infographic/  # 保险方案/权益一页纸长图生成器 (Python + Pillow)
 │   ├── pingan-product-pdf-to-md/    # 新产品条款/费率 PDF -> 结构化 MD 入库规范
-│   └── weixin-add-account/     # 自助扫码绑定微信独立 Hermes Profile 的运维技能
-├── scripts/                    # 定时打卡与微信多租户自助接入脚本
+│   ├── weixin-add-account/     # 自助扫码绑定微信独立 Hermes Profile 的运维技能
+│   └── wechat-jielong/         # 微信群原生 `#接龙` 即时/定时发起技能
+├── scripts/                    # 定时打卡、原生接龙与微信多租户自助接入脚本
 └── services/
     ├── wechat-bridge/          # Docker 微信群消息监听、WCDB 解密读取与自动化回复桥接
     └── wechat-selkies/         # Docker 桌面版微信编排模板 (compose.yaml / .env.example / 路由策略)
@@ -75,6 +76,7 @@ python3 knowledge/pingan/knowledge_search.py "居家养老" --files
 | `insurance-plan-infographic` | 产品权益一页纸中文长图渲染 | Python 3 + `Pillow` + 思源黑/宋体 ([Noto CJK](https://github.com/notofonts/noto-cjk)：`NotoSansSC-VF.ttf` / `NotoSerifSC-VF.ttf`，或 `apt install fonts-noto-cjk`) |
 | `pingan-product-pdf-to-md` | 保险条款与费率 PDF 逐页核对入库流程 | 知识库写入环境 + PDF 阅读工具 |
 | `weixin-add-account` | 引导团队成员自助拉取微信绑定二维码并生成隔离 Profile | 配合 `scripts/weixin-connect-worker.py` |
+| `wechat-jielong` | 群内按指令立即/定时发起、查询或取消原生 `#接龙` 卡片 | 配合 `scripts/wechat-jielong.py` 与 `wechat-bridge` |
 
 安装 `pingan-life-benefit-curve` 的 Node 依赖（仓库未提交 `node_modules/`）：
 
@@ -113,6 +115,7 @@ node scripts/self-test.cjs
 ### 4. 运维脚本与定时任务（`scripts/`）
 - **工作日打卡（`hermes-workday-checkin.py` / `.sh`）**：结合 [holiday-cn](https://github.com/NateScarlet/holiday-cn) 法定节假日日历自动判定工作日/补班/放假前一晚，向已绑定私聊微信及 `BRIDGE_GROUPS` 指定群发送打卡提醒；部署前请修改脚本顶部的 `BRIDGE_GROUPS` 与路径配置。
 - **自助微信入驻（`weixin-connect-worker.py`）**：与 `skills/weixin-add-account` 配合，为新同事创建独立 `~/.hermes/profiles/wechat-<hash>` 环境、配置 `SOUL.md` 与 `AGENTS.md` 软链并生成绑定二维码。
+- **原生微信接龙（`wechat-jielong.py` / `hermes-golf-jielong.sh`）**：通过 `wechat-bridge`（`POST /jielong`、`GET /jielong`、`POST /jielong/cancel`）操作桌面版微信原生接龙表单发出可点击「参与接龙」的卡片，并持久化调度定时接龙队列；`golf-weekly` 子命令每周日自动生成下周一至下周日（`M.D～M.D`）的高尔夫练习接龙。
 
 建议通过 Hermes 定时任务或系统 Cron 按以下节奏触发（时区 `Asia/Shanghai`）：
 
@@ -121,6 +124,7 @@ node scripts/self-test.cjs
 | `0 0 * * *` | `scripts/hermes-workday-refresh.sh` | 零点判定当日是否为工作日/补班日 |
 | `30 11,12 * * *` | `scripts/hermes-workday-checkin.sh` | 工作日 11:30 / 12:30 发送打卡提醒 |
 | `0 19 * * *` | `scripts/hermes-workday-makeup-eve.sh` | 放假或调休补班前一晚提醒 |
+| `0 12 * * 0` | `scripts/hermes-golf-jielong.sh` | 每周日 12:00 向高尔夫培训群发起下周整周接龙 |
 
 ---
 

@@ -23,8 +23,12 @@ import sqlite3
 import subprocess
 import threading
 import time
+import urllib.parse
 import urllib.request
+import uuid
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from PIL import Image, ImageDraw
 from history_index import WeChatHistoryIndex
@@ -163,6 +167,22 @@ class StateStore:
             )
             """
         )
+        self.conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS scheduled_jielong (
+                id TEXT PRIMARY KEY,
+                chat TEXT NOT NULL,
+                body TEXT NOT NULL,
+                first_item TEXT NOT NULL DEFAULT '小凤',
+                run_at REAL NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending',
+                created_by TEXT NOT NULL DEFAULT '',
+                created_at REAL NOT NULL,
+                executed_at REAL,
+                error TEXT
+            )
+            """
+        )
         self.conn.commit()
 
     def get_last_id(self, chat_username: str) -> int | None:
@@ -181,6 +201,113 @@ class StateStore:
                 (chat_username, int(local_id), time.time()),
             )
             self.conn.commit()
+
+    def add_jielong(
+        self,
+        job_id: str,
+        chat: str,
+        body: str,
+        first_item: str,
+        run_at: float,
+        status: str = "pending",
+        created_by: str = "",
+    ) -> dict:
+        now = time.time()
+        with self.lock:
+            self.conn.execute(
+                """
+                INSERT INTO scheduled_jielong(id, chat, body, first_item, run_at, status, created_by, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (job_id, chat, body, first_item, float(run_at), status, created_by, now),
+            )
+            self.conn.commit()
+        return {
+            "id": job_id,
+            "chat": chat,
+            "first_item": first_item,
+            "run_at": float(run_at),
+            "status": status,
+            "created_by": created_by,
+        }
+
+    def claim_due_jielongs(self, now_ts: float) -> list[dict]:
+        with self.lock:
+            self.conn.row_factory = sqlite3.Row
+            rows = self.conn.execute(
+                """
+                SELECT id, chat, body, first_item, run_at, created_by
+                FROM scheduled_jielong
+                WHERE status = 'pending' AND run_at <= ?
+                ORDER BY run_at ASC
+                """,
+                (float(now_ts),),
+            ).fetchall()
+            claimed = [dict(r) for r in rows]
+            if claimed:
+                ids = [c["id"] for c in claimed]
+                placeholders = ",".join("?" for _ in ids)
+                self.conn.execute(
+                    f"UPDATE scheduled_jielong SET status = 'queued' WHERE id IN ({placeholders})",
+                    ids,
+                )
+                self.conn.commit()
+            self.conn.row_factory = None
+            return claimed
+
+    def mark_jielong(self, job_id: str, status: str, error: str | None = None) -> None:
+        if not job_id:
+            return
+        with self.lock:
+            self.conn.execute(
+                "UPDATE scheduled_jielong SET status = ?, executed_at = ?, error = ? WHERE id = ?",
+                (status, time.time(), error, job_id),
+            )
+            self.conn.commit()
+
+    def list_jielongs(
+        self, chat: str = "", include_done: bool = False, limit: int = 30
+    ) -> list[dict]:
+        with self.lock:
+            self.conn.row_factory = sqlite3.Row
+            clauses = []
+            params = []
+            if not include_done:
+                clauses.append("status IN ('pending', 'queued')")
+            if chat:
+                clauses.append("chat = ?")
+                params.append(chat)
+            where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+            params.append(int(limit))
+            rows = self.conn.execute(
+                f"""
+                SELECT id, chat, body, first_item, run_at, status, created_by, created_at, executed_at, error
+                FROM scheduled_jielong
+                {where}
+                ORDER BY run_at ASC
+                LIMIT ?
+                """,
+                params,
+            ).fetchall()
+            self.conn.row_factory = None
+            return [dict(r) for r in rows]
+
+    def cancel_jielong(self, job_id: str = "", chat: str = "") -> int:
+        with self.lock:
+            if job_id:
+                cur = self.conn.execute(
+                    "UPDATE scheduled_jielong SET status = 'cancelled', executed_at = ? WHERE id = ? AND status IN ('pending', 'queued')",
+                    (time.time(), job_id),
+                )
+            elif chat:
+                cur = self.conn.execute(
+                    "UPDATE scheduled_jielong SET status = 'cancelled', executed_at = ? WHERE chat = ? AND status IN ('pending', 'queued')",
+                    (time.time(), chat),
+                )
+            else:
+                return 0
+            self.conn.commit()
+            return int(cur.rowcount)
 
 
 def parse_session_list(tree_text: str) -> list[dict]:
@@ -286,6 +413,7 @@ def call_hermes(
         f"- 全文搜索历史消息：python3 /home/ubuntu/services/wechat-bridge/wx_search.py search \"关键词\" --limit 20（可加 --chat/--sender/--hours/--groups-only/--dm-only）\n"
         f"- 统计各聊天活跃度：python3 /home/ubuntu/services/wechat-bridge/wx_search.py stats --hours 24\n"
         f"当对方询问其他群聊、私聊或更早历史消息时，请直接用 terminal 工具调用上述 wx_search.py 命令查证后再作答，不要说看不到别的群聊或私聊。\n"
+        f"原生微信接龙规则：当群里任何人 @小凤 要求开启、定时开启、查看或取消微信 #接龙 时，所有群成员均有权使用，请读取技能 wechat-jielong 并调用 `/home/ubuntu/.hermes/scripts/wechat-jielong.py` 处理，不要以普通文本替代原生接龙。\n"
         f"图片查看规则：最近聊天记录中的 [图片]（高清原图已解密：/绝对路径） 均已解密为本地图片。除非对方专门引用了图片或本条消息本身就是图片，桥接不会自动将历史图片作为附件传入；只要对方的提问可能指向最近发过的图片（例如“这是真的吗”“帮我看看”“这个怎么算”“什么意思”等指代不明或紧跟在图片后的消息），请先主动调用视觉工具查看对应图片路径的内容后再作答，切勿忽略图片而只按更早的文字记录猜测。\n"
         f"{vision_note}\n"
         f"{prompt_text}"
@@ -566,6 +694,159 @@ class WeChatBridge:
             for m in recent
         )
 
+    @staticmethod
+    def _split_jielong_body(body: str) -> tuple[list[str], str | None]:
+        raw_lines = body.replace("\r\n", "\n").replace("\r", "\n").splitlines()
+        while raw_lines and not raw_lines[0].strip():
+            raw_lines.pop(0)
+        while raw_lines and not raw_lines[-1].strip():
+            raw_lines.pop()
+        if raw_lines and raw_lines[0].strip() == "#接龙":
+            raw_lines.pop(0)
+            while raw_lines and not raw_lines[0].strip():
+                raw_lines.pop(0)
+        # Preserve body verbatim (including any trailing '例 ...' line) inside the main solitaire box
+        return raw_lines, None
+
+    def _find_jielong_dialog(self) -> tuple[int, int, int, int, int] | None:
+        top = self.pelorus.call("look", {}).get("text", "")
+        for line in top.splitlines():
+            m = re.match(
+                r'#(\d+)\s+".*的接龙"\s+\(wechat\).*?at\s+(\d+),(\d+)\s+size\s+(\d+)x(\d+)',
+                line,
+            )
+            if m:
+                return tuple(map(int, m.groups()))
+        return None
+
+    def _close_stray_jielong_dialogs(self) -> None:
+        for _ in range(3):
+            dlg = self._find_jielong_dialog()
+            if not dlg:
+                break
+            fwid = dlg[0]
+            try:
+                self.pelorus.call("look", {"window": fwid})
+                time.sleep(0.2)
+                self.pelorus.call("key", {"keys": "Escape"})
+                time.sleep(0.4)
+            except Exception as e:
+                log.warning("Failed to close stray jielong dialog #%s: %s", fwid, e)
+                break
+
+    def send_jielong_in_current_chat(
+        self,
+        wid: int,
+        body: str,
+        first_item: str = "小凤",
+        chat_username: str | None = None,
+    ) -> tuple[bool, str]:
+        main_lines, example_text = self._split_jielong_body(body)
+        if not main_lines:
+            return False, "empty jielong body"
+
+        before_id = 0
+        if chat_username:
+            recent = self.wcdb.get_recent_messages(chat_username, limit=1)
+            before_id = recent[-1]["local_id"] if recent else 0
+
+        tree = self.pelorus.call("look", {"window": wid}).get("text", "")
+        parsed = parse_open_chat(tree)
+        if not parsed["input_ref"]:
+            return False, "no input_ref found"
+
+        self.clear_input_box(wid, parsed["input_ref"])
+        self.pelorus.call(
+            "type",
+            {"ref": parsed["input_ref"], "text": "#接龙", "replace": True, "enter": False},
+            timeout=15,
+        )
+        time.sleep(0.6)
+        self.pelorus.call("key", {"keys": "space"})
+
+        dlg = None
+        for _ in range(5):
+            time.sleep(0.5)
+            dlg = self._find_jielong_dialog()
+            if dlg:
+                break
+        if not dlg:
+            self.clear_input_box(wid)
+            return False, "native solitaire dialog did not open"
+
+        fwid, fx, fy, fw, fh = dlg
+        try:
+            # Focus dialog & click main #接龙 text box
+            self.pelorus.call("click", {"at": [fx + round(fw * 0.46), fy + round(fh * 0.21)]})
+            time.sleep(0.25)
+            self.pelorus.call("key", {"keys": "ctrl+End"})
+            time.sleep(0.15)
+            for line in main_lines:
+                self.pelorus.call("key", {"keys": "Return"})
+                time.sleep(0.1)
+                if line.strip():
+                    self.pelorus.call(
+                        "type",
+                        {"text": line, "replace": False, "enter": False},
+                        timeout=max(15, min(60, 10 + len(line) // 10)),
+                    )
+                    time.sleep(0.12)
+
+            if example_text:
+                self.pelorus.call("click", {"at": [fx + round(fw * 0.46), fy + round(fh * 0.359)]})
+                time.sleep(0.2)
+                self.pelorus.call("key", {"keys": "ctrl+a"})
+                time.sleep(0.1)
+                self.pelorus.call(
+                    "type",
+                    {"text": example_text, "replace": False, "enter": False},
+                    timeout=20,
+                )
+                time.sleep(0.2)
+
+            clean_first = (first_item or "小凤").strip()
+            if clean_first and clean_first != "小凤":
+                self.pelorus.call("click", {"at": [fx + round(fw * 0.46), fy + round(fh * 0.425)]})
+                time.sleep(0.2)
+                self.pelorus.call("key", {"keys": "ctrl+a"})
+                time.sleep(0.1)
+                self.pelorus.call(
+                    "type",
+                    {"text": clean_first, "replace": False, "enter": False},
+                    timeout=20,
+                )
+                time.sleep(0.2)
+
+            # Click green 发起接龙 button
+            send_x = fx + round(fw * 0.378)
+            send_y = fy + round(fh * 0.945)
+            self.pelorus.call("click", {"at": [send_x, send_y]})
+            time.sleep(1.0)
+            if self._find_jielong_dialog():
+                self.pelorus.call("click", {"at": [send_x, send_y]})
+                time.sleep(1.0)
+
+            if self._find_jielong_dialog():
+                self._close_stray_jielong_dialogs()
+                self.clear_input_box(wid)
+                return False, "solitaire dialog remained open after clicking send"
+        except Exception as e:
+            self._close_stray_jielong_dialogs()
+            self.clear_input_box(wid)
+            return False, f"exception during solitaire form input: {e}"
+
+        self.last_send_ts = time.time()
+        verified = True
+        if chat_username:
+            verified = False
+            for _ in range(8):
+                time.sleep(0.5)
+                if self._has_new_self_message(chat_username, before_id):
+                    verified = True
+                    break
+        log.info("Sent native #接龙 (verified=%s, first_item=%s)", verified, first_item)
+        return (True, "sent") if verified else (False, "failed WCDB verification after 4s")
+
     def send_file_in_current_chat(
         self, wid: int, host_path: str, chat_username: str | None = None
     ) -> bool:
@@ -708,7 +989,22 @@ class WeChatBridge:
         return False
 
     def ensure_wechat_ready(self) -> int | None:
+        self._close_stray_jielong_dialogs()
         wid, state, is_max = self.pelorus.find_main_wechat_window()
+        if state == "none":
+            try:
+                top = self.pelorus.call("look", {}).get("text", "")
+                mpanel = re.search(r'#(\d+)\s+"面板"\s+\(selkies\)', top)
+                if mpanel:
+                    ptree = self.pelorus.call("look", {"window": int(mpanel.group(1))}).get("text", "")
+                    mbtn = re.search(r'\[(e\d+)\]\s+button\s+"wechat"', ptree)
+                    if mbtn:
+                        log.info("Restoring WeChat window from panel tray (%s)", mbtn.group(1))
+                        self.pelorus.call("click", {"ref": mbtn.group(1)})
+                        time.sleep(1.0)
+                        wid, state, is_max = self.pelorus.find_main_wechat_window()
+            except Exception as e:
+                log.warning("Failed to restore WeChat from panel: %s", e)
         self.status["state"] = state
         if state == "login" and wid is not None:
             tree = self.pelorus.call("look", {"window": wid}).get("text", "")
@@ -737,9 +1033,30 @@ class WeChatBridge:
             while not self.send_queue.empty():
                 item = self.send_queue.get_nowait()
                 chat = item["chat"]
+                chat_username = sessions_by_name.get(chat)
+                if item.get("kind") == "jielong":
+                    job_id = item.get("job_id", "")
+                    body = item.get("body", "")
+                    first_item = item.get("first_item", "小凤")
+                    log.info("Proactive #接龙 send to %s (job=%s, len=%d)", chat, job_id, len(body))
+                    if self.open_chat_by_search(wid, chat):
+                        ok, msg = self.send_jielong_in_current_chat(
+                            wid, body, first_item=first_item, chat_username=chat_username
+                        )
+                        self.store.mark_jielong(job_id, "sent" if ok else "failed", None if ok else msg)
+                        if ok and chat_username:
+                            time.sleep(0.3)
+                            after_msgs = self.wcdb.get_recent_messages(chat_username, limit=1)
+                            if after_msgs:
+                                self.store.set_last_id(chat_username, after_msgs[-1]["local_id"])
+                    else:
+                        err = f"Failed to open chat {chat}"
+                        log.error("%s for #接龙 job=%s", err, job_id)
+                        self.store.mark_jielong(job_id, "failed", err)
+                    continue
+
                 text = item.get("text", "")
                 files = item.get("files", [])
-                chat_username = sessions_by_name.get(chat)
                 log.info("Proactive send to %s (text=%d chars, files=%d)", chat, len(text), len(files))
                 if self.open_chat_by_search(wid, chat):
                     sent_any = False
@@ -981,6 +1298,27 @@ class WeChatBridge:
                 log.warning("Media cleanup error: %s", e)
             time.sleep(6 * 3600)
 
+    def jielong_scheduler_loop(self):
+        while True:
+            try:
+                due = self.store.claim_due_jielongs(time.time())
+                for job in due:
+                    log.info("Scheduler claiming #接龙 job %s -> %s", job["id"], job["chat"])
+                    self.send_queue.put(
+                        {
+                            "kind": "jielong",
+                            "job_id": job["id"],
+                            "chat": job["chat"],
+                            "body": job["body"],
+                            "first_item": job["first_item"],
+                        }
+                    )
+                if due:
+                    self.trigger_event.set()
+            except Exception as e:
+                log.warning("Jielong scheduler error: %s", e)
+            time.sleep(5.0)
+
     def wal_watcher_loop(self):
         watch_dir = self.cfg.get(
             "wal_watch_dir",
@@ -1038,28 +1376,89 @@ def start_http_server(bridge: WeChatBridge, port: int):
             self.wfile.write(data)
 
         def do_GET(self):
-            if self.path == "/status":
+            sp = urllib.parse.urlsplit(self.path)
+            if sp.path == "/status":
                 self._json(200, {"ok": True, **bridge.status})
+            elif sp.path == "/jielong":
+                qs = urllib.parse.parse_qs(sp.query)
+                chat = (qs.get("chat", [""])[0] or "").strip()
+                include_done = (qs.get("all", ["0"])[0] or "0").lower() in ("1", "true", "yes")
+                jobs = bridge.store.list_jielongs(chat=chat, include_done=include_done)
+                tz = ZoneInfo("Asia/Shanghai")
+                for j in jobs:
+                    j["run_at_iso"] = datetime.fromtimestamp(j["run_at"], tz).isoformat()
+                self._json(200, {"ok": True, "jobs": jobs})
             else:
                 self._json(404, {"ok": False, "error": "not found"})
 
         def do_POST(self):
-            if self.path == "/send":
-                length = int(self.headers.get("Content-Length", "0"))
-                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
-                chat = body.get("chat", "").strip()
-                text = body.get("text", "").strip()
-                files = body.get("files", [])
+            sp = urllib.parse.urlsplit(self.path)
+            length = int(self.headers.get("Content-Length", "0"))
+            payload = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+            if sp.path == "/send":
+                chat = payload.get("chat", "").strip()
+                text = payload.get("text", "").strip()
+                files = payload.get("files", [])
                 if isinstance(files, str):
                     files = [files]
-                if body.get("file"):
-                    files.append(body["file"])
+                if payload.get("file"):
+                    files.append(payload["file"])
                 if not chat or (not text and not files):
                     self._json(400, {"ok": False, "error": "chat and (text or files) required"})
                     return
                 bridge.send_queue.put({"chat": chat, "text": text, "files": files})
                 bridge.trigger_event.set()
                 self._json(200, {"ok": True, "queued": True, "chat": chat, "files": len(files)})
+            elif sp.path == "/jielong":
+                chat = str(payload.get("chat", "")).strip()
+                jbody = str(payload.get("body", "")).strip()
+                first_item = str(payload.get("first_item", "小凤") or "小凤").strip()
+                created_by = str(payload.get("created_by", "") or "").strip()
+                raw_run_at = payload.get("run_at")
+                if not chat or not jbody:
+                    self._json(400, {"ok": False, "error": "chat and body required"})
+                    return
+                tz = ZoneInfo("Asia/Shanghai")
+                now = time.time()
+                if raw_run_at is None or str(raw_run_at).strip() == "":
+                    run_ts = now
+                elif isinstance(raw_run_at, (int, float)):
+                    run_ts = float(raw_run_at)
+                else:
+                    s = str(raw_run_at).strip().replace("T", " ")
+                    dt = datetime.fromisoformat(s)
+                    if dt.tzinfo is None:
+                        dt = dt.replace(tzinfo=tz)
+                    run_ts = dt.timestamp()
+                job_id = "jl-" + uuid.uuid4().hex[:8]
+                immediate = run_ts <= now + 2.0
+                status = "queued" if immediate else "pending"
+                rec = bridge.store.add_jielong(
+                    job_id, chat, jbody, first_item, run_ts, status=status, created_by=created_by
+                )
+                rec["run_at_iso"] = datetime.fromtimestamp(run_ts, tz).isoformat()
+                if immediate:
+                    bridge.send_queue.put(
+                        {
+                            "kind": "jielong",
+                            "job_id": job_id,
+                            "chat": chat,
+                            "body": jbody,
+                            "first_item": first_item,
+                        }
+                    )
+                    bridge.trigger_event.set()
+                    self._json(200, {"ok": True, "mode": "immediate", **rec})
+                else:
+                    self._json(200, {"ok": True, "mode": "scheduled", **rec})
+            elif sp.path == "/jielong/cancel":
+                job_id = str(payload.get("id", "")).strip()
+                chat = str(payload.get("chat", "")).strip()
+                if not job_id and not chat:
+                    self._json(400, {"ok": False, "error": "id or chat required"})
+                    return
+                n = bridge.store.cancel_jielong(job_id=job_id, chat=chat)
+                self._json(200, {"ok": True, "cancelled": n})
             else:
                 self._json(404, {"ok": False, "error": "not found"})
 
@@ -1075,6 +1474,7 @@ def main():
     cfg = load_config()
     bridge = WeChatBridge(cfg)
     start_http_server(bridge, cfg.get("http_port", 18790))
+    threading.Thread(target=bridge.jielong_scheduler_loop, daemon=True).start()
     threading.Thread(target=bridge.wal_watcher_loop, daemon=True).start()
     threading.Thread(target=bridge.cleanup_old_media_loop, daemon=True).start()
     log.info("WeChat-Hermes bridge (v2: wcdb+pelorus) started.")
