@@ -6,6 +6,7 @@ via the local wechat-bridge HTTP API (http://127.0.0.1:18790).
 
 import argparse
 import json
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -159,6 +160,91 @@ def cmd_golf_weekly(args: argparse.Namespace) -> None:
     print(json.dumps(res, ensure_ascii=False, indent=2))
 
 
+
+FULLWIDTH_DIGITS = str.maketrans("０１２３４５６７８９", "0123456789")
+PLUS_CHARS = "+＋➕"
+
+
+def count_jielong_clients(raw_text: str) -> dict:
+    """Count participating clients from a WeChat #接龙 text block."""
+    text = raw_text.replace("\r\n", "\n").replace("\r", "\n").translate(FULLWIDTH_DIGITS)
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+
+    # Strip optional quote wrapper header/footer if the whole wrapper was passed
+    if lines and lines[0].startswith("#接龙"):
+        pass
+
+    topic = ""
+    limit_num = None
+    seen_header = False
+    for ln in lines:
+        if re.match(r"^\d+\s*[\.、．]", ln):
+            break
+        if "#接龙" in ln:
+            seen_header = True
+            rest = ln.split("#接龙", 1)[1].strip()
+            if rest and not topic:
+                topic = rest
+            continue
+        if ln == "）" or ln.endswith("的接龙：") or "（引用" in ln:
+            continue
+        if not topic:
+            topic = ln
+    m_lim = re.search(r"限\s*(\d+)\s*人", text)
+    if m_lim:
+        limit_num = int(m_lim.group(1))
+
+    items = []
+    ignored = []
+    total_clients = 0
+
+    for ln in lines:
+        m_entry = re.match(r"^(\d+)\s*[\.、．]\s*(.+?)\s*$", ln)
+        if not m_entry:
+            continue
+        idx = int(m_entry.group(1))
+        entry = m_entry.group(2).strip()
+
+        # Find all "<prefix_num?> <plus> <clients>" occurrences; use the last match on the line
+        matches = list(re.finditer(r"(?:\d+\s*)?[+＋➕]\s*(\d+)", entry))
+        if matches:
+            clients = int(matches[-1].group(1))
+            total_clients += clients
+            items.append({"index": idx, "entry": entry, "clients": clients})
+        elif any(ch in entry for ch in PLUS_CHARS):
+            ignored.append({"index": idx, "entry": entry, "reason": "加号后无数字"})
+        else:
+            ignored.append({"index": idx, "entry": entry, "reason": "未填写+客户数"})
+
+    return {
+        "ok": True,
+        "topic": topic,
+        "limit": limit_num,
+        "total_clients": total_clients,
+        "counted_entries": len(items),
+        "ignored_entries": len(ignored),
+        "items": items,
+        "ignored": ignored,
+    }
+
+
+def cmd_count(args: argparse.Namespace) -> None:
+    if args.text_file:
+        if args.text_file == "-":
+            raw = sys.stdin.read()
+        else:
+            raw = Path(args.text_file).read_text(encoding="utf-8")
+    elif args.text:
+        raw = args.text
+    elif not sys.stdin.isatty():
+        raw = sys.stdin.read()
+    else:
+        raise SystemExit("Error: pass --text, --text-file, or stdin")
+    if not raw.strip():
+        raise SystemExit("Error: input text is empty")
+    print(json.dumps(count_jielong_clients(raw), ensure_ascii=False, indent=2))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Create/schedule native WeChat #接龙 cards")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -196,6 +282,11 @@ def main() -> None:
     p_golf.add_argument("--date", default="", help="Override reference YYYY-MM-DD (default: today Asia/Shanghai)")
     p_golf.add_argument("--dry-run", action="store_true", help="Preview payload without sending")
     p_golf.set_defaults(func=cmd_golf_weekly)
+
+    p_cnt = sub.add_parser("count", help="Count participating clients from a #接龙 text")
+    p_cnt.add_argument("--text", default="", help="Solitaire text string")
+    p_cnt.add_argument("--text-file", default="", help="UTF-8 file containing solitaire text (or '-' for stdin)")
+    p_cnt.set_defaults(func=cmd_count)
 
     args = parser.parse_args()
     args.func(args)

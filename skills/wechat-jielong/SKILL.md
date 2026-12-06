@@ -1,6 +1,6 @@
 ---
 name: wechat-jielong
-description: 在微信群（或私聊）中按指令立即发起、定时发起、查询或取消带「参与接龙」按钮的原生微信 `#接龙` 卡片。任何群成员 `@小凤` 均可使用。
+description: 在微信群（或私聊）中按指令立即发起、定时发起、查询、取消原生微信 `#接龙` 卡片，以及根据引用的 `#接龙` 消息精确统计当前参加的客户人数。任何群成员 `@小凤` 均可使用。
 ---
 
 # 微信原生接龙助手（`wechat-jielong`）
@@ -67,6 +67,24 @@ python3 /home/ubuntu/.hermes/scripts/wechat-jielong.py cancel --id "jl-xxxxxxxx"
 python3 /home/ubuntu/.hermes/scripts/wechat-jielong.py golf-weekly
 ```
 > 正常情况下每周日中午 `12:00`（`Asia/Shanghai`）由 Hermes Cron 任务 `高尔夫培训每周接龙` 自动触发，日期自动覆盖下周一至下周日（如 `12.7～12.13`），无需人工干预。
+
+
+### 3. 统计引用接龙的客户人数
+
+当群里有人**引用**一条 `#接龙` 消息并 `@小凤` 要求统计客户数（例如“@小凤 统计一下多少位客户参加”）时：
+1. **严禁心算**：必须把完整引用的 `#接龙` 文本原样写入临时 UTF-8 文件，调用 `wechat-jielong.py count` 精确汇总（会自动忽略如 `1. 坤仪 1+` 这类加号后无数字的条目，并兼容 `+`、`＋`、`➕` 与全角数字）。
+   ```bash
+   tmp=$(mktemp /tmp/jielong_cnt_XXXX.txt)
+   cat <<'EOF' > "$tmp"
+   <完整引用的接龙文本>
+   EOF
+   python3 /home/ubuntu/.hermes/scripts/wechat-jielong.py count --text-file "$tmp"
+   rm -f "$tmp"
+   ```
+2. **输出规范（纯文本、禁止 Markdown）**：
+   - 明确给出总客户人数（`total_clients`）与有效计入条目数（`counted_entries`）；
+   - 明确说明被忽略的条目及原因（例如 `第1条 坤仪 1+（+后无数字，已忽略）`）；
+   - 给出简明分段明细，方便群友核对。
 
 ## 回复要求
 - 执行成功后，用简洁纯文本回复对方（不使用 Markdown），确认：目标群名、精确触发时间（或“已立即发出”）、首项内容和任务编号（如 `jl-xxxxxxxx`）。

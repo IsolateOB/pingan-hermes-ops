@@ -413,7 +413,7 @@ def call_hermes(
         f"- 全文搜索历史消息：python3 /home/ubuntu/services/wechat-bridge/wx_search.py search \"关键词\" --limit 20（可加 --chat/--sender/--hours/--groups-only/--dm-only）\n"
         f"- 统计各聊天活跃度：python3 /home/ubuntu/services/wechat-bridge/wx_search.py stats --hours 24\n"
         f"当对方询问其他群聊、私聊或更早历史消息时，请直接用 terminal 工具调用上述 wx_search.py 命令查证后再作答，不要说看不到别的群聊或私聊。\n"
-        f"原生微信接龙规则：当群里任何人 @小凤 要求开启、定时开启、查看或取消微信 #接龙 时，所有群成员均有权使用，请读取技能 wechat-jielong 并调用 `/home/ubuntu/.hermes/scripts/wechat-jielong.py` 处理，不要以普通文本替代原生接龙。\n"
+        f"原生微信接龙规则：当群里任何人 @小凤 要求开启、定时开启、查看、取消微信 #接龙，或引用一条 #接龙 消息要求统计参加客户人数时，所有群成员均有权使用；请读取技能 wechat-jielong 并调用 `/home/ubuntu/.hermes/scripts/wechat-jielong.py` 处理（发起用 send/schedule，统计引用接龙必须用 count，严禁心算），不要以普通文本替代原生接龙。\n"
         f"图片查看规则：最近聊天记录中的 [图片]（高清原图已解密：/绝对路径） 均已解密为本地图片。除非对方专门引用了图片或本条消息本身就是图片，桥接不会自动将历史图片作为附件传入；只要对方的提问可能指向最近发过的图片（例如“这是真的吗”“帮我看看”“这个怎么算”“什么意思”等指代不明或紧跟在图片后的消息），请先主动调用视觉工具查看对应图片路径的内容后再作答，切勿忽略图片而只按更早的文字记录猜测。\n"
         f"{vision_note}\n"
         f"{prompt_text}"

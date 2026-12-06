@@ -140,7 +140,18 @@ def _parse_message_text(
                         ref = appmsg.find("refermsg")
                         ref_type = (ref.findtext("type") or "").strip() if ref is not None else ""
                         ref_user = (ref.findtext("displayname") or "").strip() if ref is not None else ""
-                        ref_content = (ref.findtext("content") or "").strip() if ref is not None else ""
+                        content_el = ref.find("content") if ref is not None else None
+                        ref_content = (content_el.text or "").strip() if content_el is not None else ""
+                        if content_el is not None and len(content_el) > 0:
+                            nested_title = (
+                                content_el.findtext(".//appmsg/title")
+                                or content_el.findtext(".//title")
+                                or ""
+                            ).strip()
+                            if nested_title:
+                                ref_content = nested_title
+                            else:
+                                ref_content = ET.tostring(content_el, encoding="unicode")
                         if ref_type == "3" or ("<img " in ref_content and "md5=" in ref_content):
                             m_md5 = re.search(r'md5="([0-9a-fA-F]{32})"', ref_content)
                             ref_media = m_md5.group(1).lower() if m_md5 else None
@@ -161,6 +172,28 @@ def _parse_message_text(
                                 else f"{title}（引用: {ref_display}）"
                             )
                             return txt, None, "quote", ref_media
+                        # Extract nested appmsg XML inside quoted <refermsg><content> (e.g. native #接龙 type=53)
+                        if ref_type == "49" or any(tag in ref_content for tag in ("<appmsg", "<msg", "&lt;appmsg", "&lt;msg")):
+                            cand_xml = ref_content if ("<appmsg" in ref_content or "<msg" in ref_content) else html.unescape(ref_content)
+                            x0 = cand_xml.find("<msg")
+                            if x0 == -1:
+                                x0 = cand_xml.find("<appmsg")
+                            if x0 != -1:
+                                try:
+                                    rroot = ET.fromstring(cand_xml[x0:])
+                                    rapp = rroot.find("appmsg") if rroot.tag == "msg" else rroot
+                                    if rapp is not None:
+                                        rtitle = (rapp.findtext("title") or "").strip()
+                                        if rtitle:
+                                            ref_content = rtitle
+                                except Exception:
+                                    pass
+                        if "#接龙" in ref_content:
+                            if len(ref_content) > 8000:
+                                ref_content = ref_content[:8000] + "..."
+                            if ref_user:
+                                return f"{title}（引用 {ref_user} 的接龙：\n{ref_content}\n）", None, "quote", None
+                            return f"{title}（引用接龙：\n{ref_content}\n）", None, "quote", None
                         if len(ref_content) > 120:
                             ref_content = ref_content[:120] + "..."
                         if ref_user or ref_content:
@@ -451,9 +484,9 @@ class WCDBReader:
                     stem = _extract_packed_dat_stem(packed_info)
                     if stem:
                         media_url = stem
-                elif kind == "quote" and "[图片]" in text:
+                elif kind == "quote":
                     m_svr = re.search(r"<refermsg>.*?<svrid>(\d+)</svrid>", raw_text, re.S)
-                    if m_svr:
+                    if "[图片]" in text and m_svr:
                         ref_row = con.execute(
                             f'SELECT packed_info_data FROM "{tbl}" WHERE server_id = ? LIMIT 1',
                             (int(m_svr.group(1)),),
@@ -462,6 +495,19 @@ class WCDBReader:
                             stem = _extract_packed_dat_stem(ref_row[0])
                             if stem:
                                 media_url = stem
+                    elif m_svr and "#接龙" not in text:
+                        ref_row = con.execute(
+                            f'SELECT local_type, WCDB_CT_message_content, message_content FROM "{tbl}" WHERE server_id = ? LIMIT 1',
+                            (int(m_svr.group(1)),),
+                        ).fetchone()
+                        if ref_row:
+                            ref_raw = _decode_content(ref_row[2], int(ref_row[1] or 0))
+                            ref_parsed, _, _, _ = _parse_message_text(int(ref_row[0] or 0), ref_raw, is_group)
+                            if ref_parsed.startswith("[卡片/链接] "):
+                                ref_parsed = ref_parsed[len("[卡片/链接] "):]
+                            if "#接龙" in ref_parsed:
+                                head_title = text.split("（引用", 1)[0].strip()
+                                text = f"{head_title}（引用接龙：\n{ref_parsed[:8000]}\n）" 
                 msgs.append(
                     {
                         "local_id": int(lid),
