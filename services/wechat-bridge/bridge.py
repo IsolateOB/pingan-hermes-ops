@@ -157,7 +157,7 @@ class PelorusClient:
             if not m:
                 continue
             wid, title, w, h = int(m.group(1)), m.group(2), int(m.group(3)), int(m.group(4))
-            if title == "WeChat":
+            if title in ("WeChat", "微信"):
                 if w >= 500 and h >= 400 and w * h > best_area:
                     best_main = wid
                     best_area = w * h
@@ -1067,7 +1067,7 @@ class WeChatBridge:
         if state == "login" and wid is not None:
             if self.cfg.get("auto_click_login", False):
                 tree = self.pelorus.call("look", {"window": wid}).get("text", "")
-                m = re.search(r'\[(e\d+)\]\s+button\s+"进入WeChat"', tree)
+                m = re.search(r'\[(e\d+)\]\s+button\s+"进入(?:WeChat|微信)"', tree)
                 if m:
                     log.info("Auto-clicking 进入WeChat (%s)", m.group(1))
                     self.pelorus.call("click", {"ref": m.group(1)})

@@ -209,8 +209,27 @@ def _parse_message_text(
     return f"[消息 type={base_type}]", None, "other", None
 
 
+def infer_v2_xor_key_from_dat(raw: bytes) -> int | None:
+    """Infer the 1-byte V2 tail XOR key from JPEG/PNG/GIF trailer magic bytes."""
+    if len(raw) < 17 or raw[:6] != b"\x07\x08V2\x08\x07":
+        return None
+    _aes_size, xor_size = struct.unpack("<II", raw[6:14])
+    if xor_size <= 0 or xor_size > len(raw) - 15:
+        return None
+    if xor_size >= 2 and (raw[-2] ^ 0xFF) == (raw[-1] ^ 0xD9):
+        return raw[-2] ^ 0xFF
+    if xor_size >= 8:
+        ks = {raw[-8 + i] ^ b for i, b in enumerate(b"IEND\xaeB\x60\x82")}
+        if len(ks) == 1:
+            return next(iter(ks))
+    if xor_size >= 2 and (raw[-2] ^ 0x00) == (raw[-1] ^ 0x3B):
+        return raw[-2] ^ 0x00
+    return None
+
+
 class WCDBReader:
     def __init__(self, keys_path: Path):
+        self.keys_path = keys_path
         data = json.loads(keys_path.read_text(encoding="utf-8"))
         self.db_dir = Path(data["db_dir"])
         self.salt_map: dict[str, str] = data["dbs"]
@@ -226,6 +245,20 @@ class WCDBReader:
         self.self_wxid = m.group(1) if m else ""
         SHM_DIR.mkdir(parents=True, exist_ok=True)
         self._mtimes: dict[str, tuple[float, float]] = {}
+
+    def _persist_img_xor_key(self, xor_key: int) -> None:
+        """Best-effort atomic persistence of inferred img_v2_xor_key into wcdb_keys.json."""
+        try:
+            data = json.loads(self.keys_path.read_text(encoding="utf-8"))
+            if data.get("img_v2_xor_key") == int(xor_key):
+                return
+            data["img_v2_xor_key"] = int(xor_key)
+            tmp = self.keys_path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            os.chmod(tmp, 0o600)
+            os.replace(tmp, self.keys_path)
+        except OSError:
+            pass
 
     def _resolve_dat_candidates(self, img_id: str | None) -> list[str]:
         if not img_id:
@@ -283,7 +316,7 @@ class WCDBReader:
         self, chat_username: str, img_md5: str | None, out_dir: Path
     ) -> str | None:
         """Decrypt a V2 .dat image for chat_username directly from msg/attach/ into out_dir."""
-        if not self.img_aes_key or self.img_xor_key is None:
+        if not self.img_aes_key:
             return None
         attach_root = self.db_dir.parent / "msg" / "attach"
         chat_hash = hashlib.md5(chat_username.encode("utf-8")).hexdigest()
@@ -324,6 +357,26 @@ class WCDBReader:
         raw = target.read_bytes()
         if raw[:6] == b"\x07\x08V2\x08\x07":
             aes_size, xor_size = struct.unpack("<II", raw[6:14])
+            if self.img_xor_key is None and xor_size > 0:
+                inferred = infer_v2_xor_key_from_dat(raw)
+                if inferred is None and attach_root.exists():
+                    recent_dats = sorted(
+                        (p for p in attach_root.rglob("*.dat") if p.is_file() and p.stat().st_size > 100),
+                        key=lambda p: p.stat().st_mtime,
+                        reverse=True,
+                    )[:10]
+                    for dp in recent_dats:
+                        try:
+                            inferred = infer_v2_xor_key_from_dat(dp.read_bytes())
+                        except OSError:
+                            inferred = None
+                        if inferred is not None:
+                            break
+                if inferred is not None:
+                    self.img_xor_key = inferred
+                    self._persist_img_xor_key(inferred)
+            if self.img_xor_key is None and xor_size > 0:
+                return None
             aes_padded = aes_size + (16 - (aes_size % 16))
             dec = Cipher(algorithms.AES(self.img_aes_key), modes.ECB()).decryptor()
             aes_pt = dec.update(raw[15 : 15 + aes_padded]) + dec.finalize()
@@ -331,9 +384,11 @@ class WCDBReader:
             if 1 <= pad_len <= 16 and aes_pt.endswith(bytes([pad_len]) * pad_len):
                 aes_pt = aes_pt[:-pad_len]
             mid = raw[15 + aes_padded : len(raw) - xor_size]
-            tail = bytes(b ^ self.img_xor_key for b in raw[len(raw) - xor_size :])
+            tail = bytes(b ^ self.img_xor_key for b in raw[len(raw) - xor_size :]) if xor_size > 0 else b""
             img_bytes = aes_pt + mid + tail
         else:
+            if self.img_xor_key is None:
+                return None
             img_bytes = bytes(b ^ self.img_xor_key for b in raw)
 
         # Decode WeChat proprietary WXGF (HEVC Annex-B container) directly via ffmpeg — zero screenshots!

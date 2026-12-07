@@ -32,6 +32,7 @@ import os
 import pathlib
 import re
 import shutil
+import signal
 import struct
 import subprocess
 import sys
@@ -311,7 +312,7 @@ def find_hook_offset(binary_path: str | pathlib.Path) -> int:
 
 
 def find_runtime_base(pid: int, binary_path: str | pathlib.Path) -> int:
-    """从 /proc/{pid}/maps 找到微信二进制的运行时基址。"""
+    """从 /proc/{pid}/maps 找到微信二进制的运行时 ELF 加载基址（offset=0 映射）。"""
     binary_path = pathlib.Path(binary_path)
     binary_name = binary_path.name
     maps_path = pathlib.Path(f"/proc/{pid}/maps")
@@ -326,8 +327,11 @@ def find_runtime_base(pid: int, binary_path: str | pathlib.Path) -> int:
             continue
         if not parts[5].endswith("/" + binary_name):
             continue
-        if "r" in parts[1] and "x" in parts[1]:
-            return int(parts[0].split("-")[0], 16)
+        try:
+            if int(parts[2], 16) == 0:
+                return int(parts[0].split("-")[0], 16)
+        except ValueError:
+            continue
 
     for line in maps_text.splitlines():
         parts = line.split()
@@ -343,6 +347,10 @@ def find_runtime_base(pid: int, binary_path: str | pathlib.Path) -> int:
 
 _GDB_SCRIPT_TEMPLATE = textwrap.dedent("""\
     set pagination off
+    handle SIGPIPE nostop noprint pass
+    handle SIGUSR1 nostop noprint pass
+    handle SIGUSR2 nostop noprint pass
+    handle SIGCHLD nostop noprint pass
     attach {pid}
     python
     import gdb
@@ -425,14 +433,19 @@ def _find_wechat_pid() -> int:
 
 
 def _find_wechat_binary(pid: int) -> pathlib.Path:
-    """从 /proc/pid/exe 获取微信二进制路径。"""
+    """从 /proc/pid/exe 获取微信二进制路径（兼容容器命名空间 /proc/pid/root）。"""
     try:
-        return pathlib.Path(os.readlink(f"/proc/{pid}/exe"))
+        target = pathlib.Path(os.readlink(f"/proc/{pid}/exe"))
+        if target.exists():
+            return target
+        ns_target = pathlib.Path(f"/proc/{pid}/root") / str(target).lstrip("/")
+        if ns_target.exists():
+            return ns_target
     except OSError:
         for candidate in [pathlib.Path("/opt/wechat/wechat"), pathlib.Path("/usr/bin/wechat")]:
             if candidate.exists():
                 return candidate
-        raise CaptureError("未找到微信二进制文件")
+    raise CaptureError("未找到微信二进制文件")
 
 
 def _check_tracer(pid: int) -> None:
@@ -497,20 +510,29 @@ def capture_passphrase(pid: int | None = None, timeout: int = 120) -> str:
         script_path.write_text(script_content)
 
         gdb_binary = shutil.which("gdb")
+        proc = subprocess.Popen(
+            [gdb_binary, "-q", "--nx", "-batch", "-x", str(script_path)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
         try:
-            proc = subprocess.run(
-                [gdb_binary, "-q", "--nx", "-batch", "-x", str(script_path)],
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-            )
+            stdout, stderr = proc.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
-            _cleanup_tracer(pid)
+            # Detach gracefully on timeout; never SIGKILL gdb while attached to WeChat.
+            for sig, wait_s in ((signal.SIGINT, 1.5), (signal.SIGTERM, 2.0)):
+                if proc.poll() is not None:
+                    break
+                try:
+                    proc.send_signal(sig)
+                    proc.wait(timeout=wait_s)
+                except (subprocess.TimeoutExpired, OSError):
+                    pass
             raise CaptureError(
                 f"等待 {timeout} 秒后超时。请确保在微信中退出登录并重新登录。"
             )
 
-    combined = proc.stdout + "\n" + proc.stderr
+    combined = (stdout or "") + "\n" + (stderr or "")
 
     if "Operation not permitted" in combined or "ptrace" in combined.lower():
         raise CaptureError(
