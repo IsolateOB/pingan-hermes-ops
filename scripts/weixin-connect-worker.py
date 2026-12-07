@@ -175,6 +175,20 @@ def install(creds, before):
         cli(name,'config','set',k,v)
         if cli(name,'config','get',k) != v:
             raise Blocked('config_readback')
+    try:
+        from ruamel.yaml import YAML
+        _yaml = YAML()
+        _yaml.preserve_quotes = True
+        _rcfg = _yaml.load((root / 'config.yaml').read_text(encoding='utf-8')) or {}
+        _fb = _rcfg.get('fallback_providers')
+        if isinstance(_fb, list) and _fb:
+            _tcfg_path = target / 'config.yaml'
+            _tcfg = _yaml.load(_tcfg_path.read_text(encoding='utf-8')) or {}
+            _tcfg['fallback_providers'] = _fb
+            with _tcfg_path.open('w', encoding='utf-8') as _f:
+                _yaml.dump(_tcfg, _f)
+    except Exception:
+        pass
     soul = target/'SOUL.md'
     soul.write_text('# 凤凰助手\n\n用中文，友善简洁。回答平安业务问题须遵守共享知识库 AGENTS.md。只使用本微信入口的私人会话及记忆。\n',encoding='utf-8')
     (target/'skills').mkdir(exist_ok=True)
@@ -188,6 +202,9 @@ def install(creds, before):
         raise Blocked('profile_already_configured')
     adapter.save_weixin_account(str(target),**creds)
     expected={'WEIXIN_ACCOUNT_ID':bot,'WEIXIN_TOKEN':creds['token'],'WEIXIN_BASE_URL':creds['base_url'], 'WEIXIN_DM_POLICY':'allowlist','WEIXIN_ALLOWED_USERS':user,'WEIXIN_ALLOW_ALL_USERS':'false','WEIXIN_GROUP_POLICY':'disabled','WEIXIN_HOME_CHANNEL':user}
+    root_gemini=(dotenv_values(root/'.env',interpolate=False).get('GEMINI_API_KEY') or '').strip()
+    if root_gemini:
+        expected['GEMINI_API_KEY']=root_gemini
     temp=target/'.weixin-onboarding-env.tmp'
     initial=env_path.read_text(encoding='utf-8') if env_path.exists() else ''
     temp.write_text(initial.rstrip()+'\n'+'\n'.join(f'{k}={json.dumps(v,ensure_ascii=False)}' for k,v in expected.items())+'\n',encoding='utf-8')
