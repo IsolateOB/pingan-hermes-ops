@@ -202,9 +202,11 @@ def install(creds, before):
         raise Blocked('profile_already_configured')
     adapter.save_weixin_account(str(target),**creds)
     expected={'WEIXIN_ACCOUNT_ID':bot,'WEIXIN_TOKEN':creds['token'],'WEIXIN_BASE_URL':creds['base_url'], 'WEIXIN_DM_POLICY':'allowlist','WEIXIN_ALLOWED_USERS':user,'WEIXIN_ALLOW_ALL_USERS':'false','WEIXIN_GROUP_POLICY':'disabled','WEIXIN_HOME_CHANNEL':user}
-    root_gemini=(dotenv_values(root/'.env',interpolate=False).get('GEMINI_API_KEY') or '').strip()
-    if root_gemini:
-        expected['GEMINI_API_KEY']=root_gemini
+    root_env = dotenv_values(root/'.env',interpolate=False)
+    for api_key_name in ('GEMINI_API_KEY', 'DEEPSEEK_API_KEY'):
+        api_key_val = (root_env.get(api_key_name) or '').strip()
+        if api_key_val:
+            expected[api_key_name] = api_key_val
     temp=target/'.weixin-onboarding-env.tmp'
     initial=env_path.read_text(encoding='utf-8') if env_path.exists() else ''
     temp.write_text(initial.rstrip()+'\n'+'\n'.join(f'{k}={json.dumps(v,ensure_ascii=False)}' for k,v in expected.items())+'\n',encoding='utf-8')
