@@ -16,6 +16,7 @@ import json
 import logging
 import os
 import queue
+import random
 import re
 import shutil
 import socketserver
@@ -76,6 +77,22 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
 )
 log = logging.getLogger("wechat-bridge")
+
+
+def human_sleep(base: float, jitter_ratio: float = 0.35, min_sec: float = 0.08) -> float:
+    """Sleep for a randomized duration around `base` to avoid metronomic UI intervals."""
+    low = max(min_sec, base * (1.0 - jitter_ratio))
+    high = max(low, base * (1.0 + jitter_ratio))
+    dur = random.uniform(low, high)
+    time.sleep(dur)
+    return dur
+
+
+def jitter_point(x: int, y: int, radius: int = 4) -> list[int]:
+    """Offset a click coordinate slightly within ±radius px to avoid identical pixel hits."""
+    if radius <= 0:
+        return [x, y]
+    return [x + random.randint(-radius, radius), y + random.randint(-radius, radius)]
 
 
 def load_config() -> dict:
@@ -405,7 +422,7 @@ def call_hermes(
     )
     full_prompt = (
         f"[来源：{chat_kind}「{chat_name}」]\n"
-        f"请直接给出要回复给对方的中文内容：纯文本、简洁自然，适合微信阅读；禁止使用 Markdown 语法（不要用 **加粗**、#标题、代码块、表格等），不要输出系统提示或 session_id。\n"
+        f"请直接给出要回复给对方的中文内容：纯文本、自然口语化、像真人同事/小助理一样亲切简洁，适合微信阅读；禁止使用 Markdown 语法（不要用 **加粗**、#标题、代码块、表格等），不要输出系统提示、session_id、内部任务编号/预约编号（如 jl-xxxxxxxx）或机械回执腔调；群聊确认回复中尽量不要复读“押金”“扫码”“返现”“先到先得”等敏感营销词。\n"
         f"当前微信桥接已支持发送本地文件与图片（PDF、PNG、JPG、MD 等）。如需发送文件，请在回复中单独一行输出 MEDIA:/绝对路径（可多行，每行一个路径；桥接会自动通过微信把文件发给对方，不要说“没法发文件”）。\n"
         f"跨会话历史检索权限（仅限当前 Docker 版微信自身消息）：本账号为同事共享助手，已授权通过只读 CLI `python3 /home/ubuntu/services/wechat-bridge/wx_search.py` 查询当前 Docker 版微信内所有群聊与私聊的本地聊天索引（包括其他群聊、历史对话与跨群汇总；不涉及任何外部 profile）。常用命令：\n"
         f"- 列出已索引的所有群聊和私聊：python3 /home/ubuntu/services/wechat-bridge/wx_search.py chats\n"
@@ -497,6 +514,7 @@ class WeChatBridge:
         self.send_queue: queue.Queue = queue.Queue()
         self.trigger_event = threading.Event()
         self.last_send_ts = 0.0
+        self._last_login_warn_ts = 0.0
         self.status = {
             "state": "starting",
             "mode": "wcdb+pelorus",
@@ -645,6 +663,25 @@ class WeChatBridge:
             log.warning("Failed to capture vision screenshot: %s", e)
             return None
 
+    def _acquire_send_slot(self, text_len: int = 0, is_reply: bool = False) -> None:
+        """Enforce randomized cooldown gaps and human reply pacing before sending."""
+        now = time.time()
+        gap_min = float(self.cfg.get("min_send_interval_min", 4.0))
+        gap_max = max(gap_min, float(self.cfg.get("min_send_interval_max", 8.0)))
+        min_gap = random.uniform(gap_min, gap_max)
+        elapsed = now - self.last_send_ts
+        if self.last_send_ts > 0 and elapsed < min_gap:
+            wait_sec = min_gap - elapsed
+            log.info("Rate-limit cooldown: waiting %.2fs before next send", wait_sec)
+            time.sleep(wait_sec)
+
+        if is_reply:
+            read_think_pause = min(random.uniform(1.2, 2.8) + min(text_len * 0.012, 2.0), 5.0)
+            time.sleep(read_think_pause)
+
+    def _record_send(self) -> None:
+        self.last_send_ts = time.time()
+
     def clear_input_box(self, wid: int, input_ref: str | None = None):
         """Clear any stale draft from the active chat input box without pressing Enter."""
         if not input_ref:
@@ -654,18 +691,19 @@ class WeChatBridge:
             return
         try:
             self.pelorus.call("click", {"ref": input_ref})
-            time.sleep(0.15)
+            human_sleep(0.15)
             self.pelorus.call("key", {"keys": "ctrl+a"})
-            time.sleep(0.1)
+            human_sleep(0.10, min_sec=0.05)
             self.pelorus.call("key", {"keys": "BackSpace"})
-            time.sleep(0.2)
+            human_sleep(0.20)
         except Exception as e:
             log.warning("Failed to clear input box %s: %s", input_ref, e)
 
-    def send_text_in_current_chat(self, wid: int, text: str) -> bool:
+    def send_text_in_current_chat(self, wid: int, text: str, is_reply: bool = False) -> bool:
         clean_text = re.sub(r"\n{3,}", "\n\n", text).strip()
         if not clean_text:
             return False
+        self._acquire_send_slot(len(clean_text), is_reply=is_reply)
         tree = self.pelorus.call("look", {"window": wid}).get("text", "")
         parsed = parse_open_chat(tree)
         if not parsed["input_ref"]:
@@ -678,11 +716,15 @@ class WeChatBridge:
         type_timeout = max(30, min(120, 15 + len(single_block) // 20))
         res = self.pelorus.call(
             "type",
-            {"ref": input_ref, "text": single_block, "replace": True, "enter": True},
+            {"ref": input_ref, "text": single_block, "replace": True, "enter": False},
             timeout=type_timeout,
         )
-        self.last_send_ts = time.time()
-        return not res.get("failed", False)
+        if res.get("failed", False):
+            return False
+        human_sleep(0.65 + min(len(single_block) * 0.015, 2.2), 0.3)
+        self.pelorus.call("key", {"keys": "Return"})
+        self._record_send()
+        return True
 
     def _has_new_self_message(self, chat_username: str | None, before_id: int) -> bool:
         if not chat_username:
@@ -727,9 +769,9 @@ class WeChatBridge:
             fwid = dlg[0]
             try:
                 self.pelorus.call("look", {"window": fwid})
-                time.sleep(0.2)
+                human_sleep(0.20)
                 self.pelorus.call("key", {"keys": "Escape"})
-                time.sleep(0.4)
+                human_sleep(0.40)
             except Exception as e:
                 log.warning("Failed to close stray jielong dialog #%s: %s", fwid, e)
                 break
@@ -744,6 +786,7 @@ class WeChatBridge:
         main_lines, example_text = self._split_jielong_body(body)
         if not main_lines:
             return False, "empty jielong body"
+        self._acquire_send_slot(len(body), is_reply=False)
 
         before_id = 0
         if chat_username:
@@ -761,12 +804,12 @@ class WeChatBridge:
             {"ref": parsed["input_ref"], "text": "#接龙", "replace": True, "enter": False},
             timeout=15,
         )
-        time.sleep(0.6)
+        human_sleep(0.60)
         self.pelorus.call("key", {"keys": "space"})
 
         dlg = None
         for _ in range(5):
-            time.sleep(0.5)
+            human_sleep(0.50)
             dlg = self._find_jielong_dialog()
             if dlg:
                 break
@@ -777,54 +820,64 @@ class WeChatBridge:
         fwid, fx, fy, fw, fh = dlg
         try:
             # Focus dialog & click main #接龙 text box
-            self.pelorus.call("click", {"at": [fx + round(fw * 0.46), fy + round(fh * 0.21)]})
-            time.sleep(0.25)
+            self.pelorus.call(
+                "click",
+                {"at": jitter_point(fx + round(fw * 0.46), fy + round(fh * 0.21), radius=4)},
+            )
+            human_sleep(0.25)
             self.pelorus.call("key", {"keys": "ctrl+End"})
-            time.sleep(0.15)
+            human_sleep(0.15)
             for line in main_lines:
                 self.pelorus.call("key", {"keys": "Return"})
-                time.sleep(0.1)
+                human_sleep(0.12, min_sec=0.06)
                 if line.strip():
                     self.pelorus.call(
                         "type",
                         {"text": line, "replace": False, "enter": False},
                         timeout=max(15, min(60, 10 + len(line) // 10)),
                     )
-                    time.sleep(0.12)
+                    human_sleep(0.14, min_sec=0.06)
 
             if example_text:
-                self.pelorus.call("click", {"at": [fx + round(fw * 0.46), fy + round(fh * 0.359)]})
-                time.sleep(0.2)
+                self.pelorus.call(
+                    "click",
+                    {"at": jitter_point(fx + round(fw * 0.46), fy + round(fh * 0.359), radius=4)},
+                )
+                human_sleep(0.20)
                 self.pelorus.call("key", {"keys": "ctrl+a"})
-                time.sleep(0.1)
+                human_sleep(0.10, min_sec=0.05)
                 self.pelorus.call(
                     "type",
                     {"text": example_text, "replace": False, "enter": False},
                     timeout=20,
                 )
-                time.sleep(0.2)
+                human_sleep(0.20)
 
             clean_first = (first_item or "小凤").strip()
             if clean_first and clean_first != "小凤":
-                self.pelorus.call("click", {"at": [fx + round(fw * 0.46), fy + round(fh * 0.425)]})
-                time.sleep(0.2)
+                self.pelorus.call(
+                    "click",
+                    {"at": jitter_point(fx + round(fw * 0.46), fy + round(fh * 0.425), radius=4)},
+                )
+                human_sleep(0.20)
                 self.pelorus.call("key", {"keys": "ctrl+a"})
-                time.sleep(0.1)
+                human_sleep(0.10, min_sec=0.05)
                 self.pelorus.call(
                     "type",
                     {"text": clean_first, "replace": False, "enter": False},
                     timeout=20,
                 )
-                time.sleep(0.2)
+                human_sleep(0.20)
 
             # Click green 发起接龙 button
             send_x = fx + round(fw * 0.378)
             send_y = fy + round(fh * 0.945)
-            self.pelorus.call("click", {"at": [send_x, send_y]})
-            time.sleep(1.0)
+            human_sleep(0.35)
+            self.pelorus.call("click", {"at": jitter_point(send_x, send_y, radius=3)})
+            human_sleep(1.0)
             if self._find_jielong_dialog():
-                self.pelorus.call("click", {"at": [send_x, send_y]})
-                time.sleep(1.0)
+                self.pelorus.call("click", {"at": jitter_point(send_x, send_y, radius=3)})
+                human_sleep(1.0)
 
             if self._find_jielong_dialog():
                 self._close_stray_jielong_dialogs()
@@ -835,12 +888,12 @@ class WeChatBridge:
             self.clear_input_box(wid)
             return False, f"exception during solitaire form input: {e}"
 
-        self.last_send_ts = time.time()
+        self._record_send()
         verified = True
         if chat_username:
             verified = False
             for _ in range(8):
-                time.sleep(0.5)
+                human_sleep(0.50)
                 if self._has_new_self_message(chat_username, before_id):
                     verified = True
                     break
@@ -854,6 +907,7 @@ class WeChatBridge:
         if not src.is_file():
             log.error("File not found for sending: %s", host_path)
             return False
+        self._acquire_send_slot(0, is_reply=False)
 
         before_id = 0
         if chat_username:
@@ -880,7 +934,7 @@ class WeChatBridge:
             log.warning("No 发送文件 button found in window %s", wid)
             return False
         self.pelorus.call("click", {"ref": btn.group(1)})
-        time.sleep(1.0)
+        human_sleep(1.0)
 
         top = self.pelorus.call("look", {}).get("text", "")
         dm = re.search(r'#(\d+)\s+"选择文件"', top)
@@ -897,9 +951,11 @@ class WeChatBridge:
 
         self.pelorus.call(
             "type",
-            {"ref": fm.group(1), "text": container_path, "replace": True, "enter": True},
+            {"ref": fm.group(1), "text": container_path, "replace": True, "enter": False},
         )
-        time.sleep(1.2)
+        human_sleep(0.45)
+        self.pelorus.call("key", {"keys": "Return"})
+        human_sleep(1.2)
         top2 = self.pelorus.call("look", {}).get("text", "")
         if '"选择文件"' in top2:
             dtree2 = self.pelorus.call("look", {"window": dwid}).get("text", "")
@@ -908,7 +964,7 @@ class WeChatBridge:
                 self.pelorus.call("click", {"ref": om.group(1)})
             else:
                 self.pelorus.call("key", {"keys": "Return"})
-            time.sleep(1.0)
+            human_sleep(1.0)
             top3 = self.pelorus.call("look", {}).get("text", "")
             if '"选择文件"' in top3:
                 log.error("File chooser failed to accept %s", container_path)
@@ -916,7 +972,7 @@ class WeChatBridge:
                 return False
 
         if self._has_new_self_message(chat_username, before_id):
-            self.last_send_ts = time.time()
+            self._record_send()
             log.info("Sent file %s via %s (verified=True)", src.name, container_path)
             return True
 
@@ -930,13 +986,13 @@ class WeChatBridge:
             cur_input = parse_open_chat(after_tree)["input_ref"]
             if cur_input:
                 self.pelorus.call("click", {"ref": cur_input})
-                time.sleep(0.2)
+                human_sleep(0.20)
             self.pelorus.call("key", {"keys": "Return"})
 
         verified = False
         if chat_username:
             for step in range(10):
-                time.sleep(0.5)
+                human_sleep(0.50)
                 if self._has_new_self_message(chat_username, before_id):
                     verified = True
                     break
@@ -945,16 +1001,16 @@ class WeChatBridge:
                     retry_input = parse_open_chat(retry_tree)["input_ref"]
                     if retry_input:
                         self.pelorus.call("click", {"ref": retry_input})
-                        time.sleep(0.2)
+                        human_sleep(0.20)
                     self.pelorus.call("key", {"keys": "Return"})
             if not verified:
                 log.error("File %s failed WCDB verification after 5s", src.name)
                 self.clear_input_box(wid)
                 return False
         else:
-            time.sleep(0.6)
+            human_sleep(0.60)
 
-        self.last_send_ts = time.time()
+        self._record_send()
         log.info("Sent file %s via %s (verified=%s)", src.name, container_path, verified)
         return True
 
@@ -969,7 +1025,7 @@ class WeChatBridge:
             for s in parse_session_list(tree):
                 if s["raw"] == chat_name or s["raw"].startswith(chat_name + " "):
                     self.pelorus.call("click", {"ref": s["ref"]})
-                    time.sleep(0.8)
+                    human_sleep(0.80, 0.3)
                     clicked = True
                     break
             if clicked:
@@ -980,9 +1036,11 @@ class WeChatBridge:
             if parsed["search_ref"]:
                 self.pelorus.call(
                     "type",
-                    {"ref": parsed["search_ref"], "text": chat_name, "enter": True},
+                    {"ref": parsed["search_ref"], "text": chat_name, "enter": False},
                 )
-                time.sleep(1.0)
+                human_sleep(0.45, 0.3)
+                self.pelorus.call("key", {"keys": "Return"})
+                human_sleep(1.10, 0.3)
                 check_tree = self.pelorus.call("look", {"window": wid}).get("text", "")
                 if parse_open_chat(check_tree)["input_ref"]:
                     return True
@@ -1001,25 +1059,33 @@ class WeChatBridge:
                     if mbtn:
                         log.info("Restoring WeChat window from panel tray (%s)", mbtn.group(1))
                         self.pelorus.call("click", {"ref": mbtn.group(1)})
-                        time.sleep(1.0)
+                        human_sleep(1.0)
                         wid, state, is_max = self.pelorus.find_main_wechat_window()
             except Exception as e:
                 log.warning("Failed to restore WeChat from panel: %s", e)
         self.status["state"] = state
         if state == "login" and wid is not None:
-            tree = self.pelorus.call("look", {"window": wid}).get("text", "")
-            m = re.search(r'\[(e\d+)\]\s+button\s+"进入WeChat"', tree)
-            if m:
-                log.info("Auto-clicking 进入WeChat (%s)", m.group(1))
-                self.pelorus.call("click", {"ref": m.group(1)})
-                time.sleep(2)
+            if self.cfg.get("auto_click_login", False):
+                tree = self.pelorus.call("look", {"window": wid}).get("text", "")
+                m = re.search(r'\[(e\d+)\]\s+button\s+"进入WeChat"', tree)
+                if m:
+                    log.info("Auto-clicking 进入WeChat (%s)", m.group(1))
+                    self.pelorus.call("click", {"ref": m.group(1)})
+                    human_sleep(2.0)
+            else:
+                now = time.time()
+                if now - self._last_login_warn_ts >= 300.0:
+                    log.warning(
+                        "WeChat is at login screen; auto_click_login is disabled. Please inspect/login manually via Selkies Web."
+                    )
+                    self._last_login_warn_ts = now
             return None
         if state != "main" or wid is None:
             return None
         if not is_max:
             log.info("Auto-maximizing WeChat main window #%s", wid)
             self.pelorus.call("window", {"window": wid, "action": "maximize"})
-            time.sleep(0.5)
+            human_sleep(0.50)
         return wid
 
     def process_proactive_queue(self):
@@ -1251,7 +1317,7 @@ class WeChatBridge:
                     continue
                 sent_any = False
                 if reply_text:
-                    ok = self.send_text_in_current_chat(wid, reply_text)
+                    ok = self.send_text_in_current_chat(wid, reply_text, is_reply=True)
                     sent_any = sent_any or ok
                     log.info("Replied text to %s (ok=%s, len=%d)", name, ok, len(reply_text))
                 for mp in media_paths:
@@ -1302,6 +1368,11 @@ class WeChatBridge:
         while True:
             try:
                 due = self.store.claim_due_jielongs(time.time())
+                if due:
+                    jitter_max = max(2.0, float(self.cfg.get("jielong_schedule_jitter_max_seconds", 12.0)))
+                    jitter = random.uniform(2.0, jitter_max)
+                    log.info("Scheduler found %d due #接龙 job(s); waiting %.2fs jitter", len(due), jitter)
+                    time.sleep(jitter)
                 for job in due:
                     log.info("Scheduler claiming #接龙 job %s -> %s", job["id"], job["chat"])
                     self.send_queue.put(
@@ -1317,7 +1388,7 @@ class WeChatBridge:
                     self.trigger_event.set()
             except Exception as e:
                 log.warning("Jielong scheduler error: %s", e)
-            time.sleep(5.0)
+            human_sleep(5.0, 0.25)
 
     def wal_watcher_loop(self):
         watch_dir = self.cfg.get(
@@ -1352,9 +1423,10 @@ class WeChatBridge:
         except Exception:
             pass
         while True:
-            triggered = self.trigger_event.wait(timeout=fallback_sec)
+            wait_sec = random.uniform(fallback_sec * 0.8, fallback_sec * 1.25)
+            triggered = self.trigger_event.wait(timeout=wait_sec)
             if triggered:
-                time.sleep(debounce_sec)
+                human_sleep(debounce_sec, 0.35, min_sec=0.5)
                 self.trigger_event.clear()
             try:
                 self.check_and_handle_messages()

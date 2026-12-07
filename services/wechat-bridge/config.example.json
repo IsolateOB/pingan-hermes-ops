@@ -7,6 +7,10 @@
   "wal_watch_dir": "/home/ubuntu/services/wechat-selkies/config/xwechat_files",
   "debounce_seconds": 1.5,
   "fallback_poll_seconds": 20,
+  "auto_click_login": false,
+  "min_send_interval_min": 4.0,
+  "min_send_interval_max": 8.0,
+  "jielong_schedule_jitter_max_seconds": 12.0,
   "index_include_dm": true,
   "mention_triggers": [
     "@助手昵称",
