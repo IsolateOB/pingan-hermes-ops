@@ -16,10 +16,21 @@ DB = ROOT.parent / 'knowledge.sqlite'
 DECISIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/decisions'
 DECISIONS_MODEL = 'gemini-decision-1'
 HTTP_TIMEOUT = 12
+OFFICIAL_TIMEOUT = 20
 ARCHIVE_DIR = '已停售归档'
 ARCHIVE_PENALTY = 1.2
 MAX_RERANK = 16
 NO_RERANK = False
+NO_OFFICIAL = False
+
+OFFICIAL_LIST_URL = 'https://life.pingan.com/ilife-home/product/getProductList'
+OFFICIAL_PDF_URL = 'https://life.pingan.com/ilife-home/product/getPlanClausePdf'
+OFFICIAL_HEADERS = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+    'Referer': 'https://life.pingan.com/gongkaixinxipilu/baoxianchanpinmulujitiaokuan.jsp',
+}
+OFFICIAL_TMP_DIR = Path(os.environ.get('PINGAN_OFFICIAL_PDF_DIR', '/tmp/pingan-official-pdf'))
+GENERIC_TOKENS = {'平安', '保险', '人寿', '条款', '保险条款', '费率', '费率表', '原文件', '原件', '分红', '分红型', '终身', '终身寿险', '医疗', '医疗保险', '年金', '年金保险', '附加', '两全', '重疾'}
 
 # 别名/简称 -> 文件路径中的产品片段。命中别名时，这些产品一定进入候选池。
 PRODUCT_ALIASES = {
@@ -153,6 +164,52 @@ def rerank(query, items):
         score = sum(int(k) * float(p) for k, p in a['probabilities'].items())
         out.append((score, float(a.get('confidence', 0))))
     return out
+
+
+EXACT_CRITERIA = {
+    '0': '完全无关，或明显是名字部分相似的另一款产品（例如 平安福 vs 平安福满分、守护星 vs 守护百分百、御享财富 vs 御享禧越）',
+    '1': '同系列但年份或形态不同，或大概率不是用户点名的同一款产品',
+    '2': '极可能是目标产品，但名称、简称或版本号略有省略',
+    '3': '明确就是用户点名的同一款产品（含已知险种简称、别名或已更名对应产品）',
+}
+
+
+def alias_hint_for(product_name):
+    aliases = []
+    for alias, stems in PRODUCT_ALIASES.items():
+        if any(st in product_name for st in stems) and alias not in product_name:
+            aliases.append(alias)
+    return (' [已知别名/原名: ' + ', '.join(aliases[:4]) + ']') if aliases else ''
+
+
+def verify_and_rank_products(query, candidate_labels):
+    """一次 Decisions 调用完成打分 + 是否存在同一款产品 + 是否存在多版本歧义。"""
+    labels = candidate_labels[:14]
+    if not labels:
+        return None, 0.0, 0.0
+    lines = [f'[c{i}] {t}' for i, t in enumerate(labels)]
+    questions = {
+        f'c{i}': {'type': 'choice', 'instructions': f'候选[c{i}]与用户点名产品的匹配程度', 'criteria': EXACT_CRITERIA}
+        for i in range(len(labels))
+    }
+    questions['has_exact_match'] = {
+        'type': 'noul',
+        'instructions': '候选中是否存在与用户明确指定的同一款产品（含已知简称/原名/更名产品；注意：不同年份如2024 vs 2025，或不同词根如平安福 vs 福满分、守护星 vs 守护百分百，不算同一款产品）？',
+    }
+    questions['is_ambiguous'] = {
+        'type': 'noul',
+        'instructions': '用户只说了宽泛系列名（未定具体年份或具体版本），且候选中存在多个年份/形态都可能符合、必须请用户先确认版本？',
+    }
+    answers = decide('用户消息：' + query + '\n\n候选产品：\n' + '\n'.join(lines), questions)
+    if not answers or 'has_exact_match' not in answers or 'is_ambiguous' not in answers:
+        return None, 0.0, 0.0
+    scores = []
+    for i in range(len(labels)):
+        a = answers.get(f'c{i}')
+        if not a or 'probabilities' not in a:
+            return None, 0.0, 0.0
+        scores.append(sum(int(k) * float(p) for k, p in a['probabilities'].items()))
+    return scores, float(answers['has_exact_match']['noul']), float(answers['is_ambiguous']['noul'])
 
 
 # ---------------------------------------------------------------- intent
@@ -443,13 +500,43 @@ def select_files(query, file_kind, wants_archived):
             continue
         bases.setdefault(product_base(r['name']), []).append(r)
     if not bases:
-        return {'files': [], 'missing_files': [], 'product': None, 'note': '未找到匹配产品文件'}
-    names = list(bases)[:MAX_RERANK]
-    best = names[0]
-    if len(names) > 1:
-        scores = rerank(query, [('【已停售归档】' if any(is_archived(r['path']) for r in bases[n]) else '') + n for n in names])
-        if scores:
-            best = names[max(range(len(names)), key=lambda i: scores[i][0])]
+        return {'files': [], 'missing_files': [], 'product': None, 'near_matches': [], 'note': '本地知识库未找到匹配产品文件'}
+    names = list(bases)[:14]
+    labels = [
+        ('【已停售归档】' if any(is_archived(r['path']) for r in bases[n]) else '') + n + alias_hint_for(n)
+        for n in names
+    ]
+    scores, has_exact, is_ambig = verify_and_rank_products(query, labels)
+    if scores is not None:
+        order = sorted(range(len(names)), key=lambda i: -scores[i])
+        best_idx = order[0]
+        best_score = scores[best_idx]
+        second_score = scores[order[1]] if len(order) > 1 else 0.0
+        best = names[best_idx]
+        near = [names[i] for i in order[:3]]
+        ambig_tie = (is_ambig >= 0.65 and second_score >= 2.0 and (best_score - second_score) <= 0.3)
+        if best_score < 2.2 or has_exact < 0.65 or ambig_tie:
+            return {
+                'files': [],
+                'missing_files': [],
+                'product': None,
+                'near_matches': near,
+                'match_score': round(best_score, 3),
+                'has_exact_match': round(has_exact, 3),
+                'is_ambiguous': round(is_ambig, 3),
+                'note': '本地知识库未精确匹配到该产品，已拒识防误发',
+            }
+    else:
+        # 无 Gemini Decisions 时的离线兜底：必须命中已知别名或含有区分度的 3+ 字特征词
+        stems, _ = alias_stems(query)
+        cleaned = re.sub(r'[（()）\s，。！？?]', '', topic_of(query, []))
+        for w in ('保险条款', '费率表', '保障成本表', '条款', '费率', '原文件', '原件', 'pdf', 'PDF', '文档', '文件', '附件', '资料'):
+            cleaned = cleaned.replace(w, '')
+        distinctive = [s for s in shingles(cleaned, n=3, cap=20) if s not in GENERIC_TOKENS]
+        best = names[0]
+        if not any(st in best for st in stems) and not any(d in best for d in distinctive):
+            return {'files': [], 'missing_files': [], 'product': None, 'near_matches': names[:3], 'note': '离线模式下未精确匹配该产品'}
+
     folder = Path(bases[best][0]['path']).parent
     same = [r for r in rows if product_base(r['name']) == best and Path(r['path']).parent == folder]
     files, missing = [], []
@@ -466,6 +553,207 @@ def select_files(query, file_kind, wants_archived):
     if rate_found:
         missing = [m for m in missing if '-费率表.' not in m]
     return {'files': files, 'missing_files': missing, 'product': best, 'archived': any(is_archived(f) for f in files)}
+
+
+# ---------------------------------------------------------------- official Ping An API fallback
+
+def extract_official_keywords(query):
+    t = query
+    for w in sorted(FILLERS + ['保险条款', '费率表', '保障成本表', '费率信息', '原文件', '原件', '条款', '费率', 'pdf', 'PDF', '文档', '文件', '附件', '资料', '版本', '官网', '公开信息', '下载', '查一下'], key=len, reverse=True):
+        t = t.replace(w, ' ')
+    t = re.sub(r'[（()）\[\]【】《》“”"\'，。！？?、\s]+', '', t).strip()
+    if not t:
+        return []
+    out = [t]
+    no_pa = t[2:] if t.startswith('平安') and len(t) > 2 else t
+    if no_pa not in out:
+        out.append(no_pa)
+    # 官网年份多带全角括号如 平安御享财富（2025），去掉尾部年份数字才能查出全系
+    base = re.sub(r'(?:19|20)\d{2}[版ⅡⅢ]*$', '', no_pa).strip()
+    if base and base not in out and len(base) >= 2:
+        out.append(base)
+        if not base.startswith('平安'):
+            out.append('平安' + base)
+    return out
+
+
+def query_official_products(keyword, sale_flag):
+    payload = json.dumps({
+        'isOrNotSale': sale_flag,
+        'planSalesStatus': sale_flag,
+        'sourceCode': 'ilife-core',
+        'planCode': '',
+        'planDesc': keyword,
+        'isOnlyNew': 'N',
+    }, ensure_ascii=False).encode('utf-8')
+    req = urllib.request.Request(
+        OFFICIAL_LIST_URL,
+        data=payload,
+        method='POST',
+        headers={**OFFICIAL_HEADERS, 'Content-Type': 'application/json'},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=OFFICIAL_TIMEOUT) as r:
+            obj = json.loads(r.read().decode('utf-8', errors='replace'))
+        return obj.get('DATA') or []
+    except (urllib.error.URLError, OSError, ValueError):
+        return []
+
+
+def _official_pre_rank(items, query, kws, prefer_off_sale):
+    q_years = set(re.findall(r'(?:19|20)\d{2}', query))
+    clean_kw = kws[0] if kws else ''
+    shs = shingles(re.sub(r'[（()）\s]', '', clean_kw), n=2, cap=30)
+
+    def key(it):
+        cn = it.get('clauseName') or ''
+        s = 0.0
+        for y in q_years:
+            if y in cn:
+                s += 50.0
+        if clean_kw and clean_kw in cn.replace('（', '').replace('）', ''):
+            s += 30.0
+        s += sum(2.0 for sh in shs if sh in cn)
+        is_off = (it.get('planSalesStatus') == '停售')
+        if prefer_off_sale and is_off:
+            s += 3.0
+        elif not prefer_off_sale and not is_off:
+            s += 3.0
+        # 短名称通常更贴近主产品本身，避免长前缀干扰挤占前14名
+        s -= 0.1 * len(cn)
+        dt = it.get('endDate') or it.get('startDate') or ''
+        return (-s, dt == '', dt)
+
+    return sorted(items, key=key)[:14]
+
+
+def _search_official_pool(query, kws, sale_flag):
+    pool = {}
+    for kw in kws:
+        hits = query_official_products(kw, sale_flag)
+        for it in hits:
+            k = (it.get('actualPlanCode') or it.get('planCode', '').split('/')[0], it.get('versionNo', ''))
+            if k not in pool:
+                pool[k] = it
+        if len(pool) >= 4:
+            break
+    return list(pool.values())
+
+
+def _official_label(it):
+    status = it.get('planSalesStatus') or '未知'
+    dt = it.get('endDate') if status == '停售' else it.get('startDate')
+    tag = f'已停售 {dt}' if status == '停售' and dt else status
+    code = it.get('actualPlanCode') or it.get('planCode', '')
+    return f"[{tag} | 代码:{code}] {it.get('clauseName', '')}"
+
+
+def download_official_pdfs(item, file_kind):
+    OFFICIAL_TMP_DIR.mkdir(parents=True, exist_ok=True)
+    code = item.get('actualPlanCode') or item['planCode'].split('/')[0]
+    ver = item['versionNo']
+    cname = re.sub(r'[\\/:*?"<>|]+', '_', item['clauseName'])
+    want = [('1', '保险条款', 'clauseContent')] if file_kind == 'clause' else (
+        [('2', '费率表', 'premAttachment')] if file_kind == 'rate' else [('1', '保险条款', 'clauseContent'), ('2', '费率表', 'premAttachment')]
+    )
+    files, missing = [], []
+    for atype, label, flag in want:
+        if item.get(flag) != '1':
+            missing.append(f'{cname}-{label}.pdf（官网未提供该附件）')
+            continue
+        url = f'{OFFICIAL_PDF_URL}?planCode={code}&versionNo={ver}&attachmentType={atype}'
+        dest = OFFICIAL_TMP_DIR / f'{cname}-{label}.pdf'
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=OFFICIAL_HEADERS), timeout=60) as r:
+                data = r.read()
+            if data[:5] == b'%PDF-' and len(data) > 500:
+                dest.write_bytes(data)
+                files.append(str(dest))
+            else:
+                missing.append(f'{cname}-{label}.pdf（官网返回非 PDF 内容）')
+        except (urllib.error.URLError, OSError):
+            missing.append(f'{cname}-{label}.pdf（下载失败）')
+    return files, missing
+
+
+def official_fallback(query, file_kind, wants_archived):
+    kws = extract_official_keywords(query)
+    if not kws:
+        return {'status': 'not_found', 'official_candidates': []}
+    q_years = set(re.findall(r'(?:19|20)\d{2}', query))
+    prefer_off = bool(wants_archived or any(int(y) <= 2025 for y in q_years))
+
+    pool_y = _search_official_pool(query, kws, 'Y')
+    ranked_y = _official_pre_rank(pool_y, query, kws, prefer_off)
+    # 若在售无精确命中（或明确询问历史年份），补查停售库 N
+    pool_n = []
+    if not ranked_y or prefer_off:
+        pool_n = _search_official_pool(query, kws, 'N')
+
+    def evaluate(items):
+        if not items:
+            return None
+        labels = [_official_label(it) for it in items]
+        scores, has_exact, is_ambig = verify_and_rank_products(query, labels)
+        if scores is None:
+            return None
+        order = sorted(range(len(items)), key=lambda i: -scores[i])
+        return scores, has_exact, is_ambig, order
+
+    # 第一轮：优先看在售（除非明确偏向历史停售）
+    combined = (ranked_y + [it for it in pool_n if it not in ranked_y]) if not prefer_off else (pool_n + ranked_y)
+    combined = _official_pre_rank(combined, query, kws, prefer_off)
+    if not combined and not pool_n:
+        pool_n = _search_official_pool(query, kws, 'N')
+        combined = _official_pre_rank(pool_n, query, kws, True)
+    if not combined:
+        return {'status': 'not_found', 'official_candidates': []}
+
+    ev = evaluate(combined)
+    if ev is None:
+        return {'status': 'ambiguous', 'official_candidates': [_official_label(it) for it in combined[:6]]}
+    scores, has_exact, is_ambig, order = ev
+    # 若仅查了 Y 没精确命中且还没查 N，再补查 N 重评一次
+    if (scores[order[0]] < 2.2 or has_exact < 0.65) and not pool_n:
+        pool_n = _search_official_pool(query, kws, 'N')
+        if pool_n:
+            combined = _official_pre_rank(pool_y + pool_n, query, kws, prefer_off)
+            ev2 = evaluate(combined)
+            if ev2 is not None:
+                scores, has_exact, is_ambig, order = ev2
+
+    top_items = [combined[i] for i in order[:6]]
+    top_labels = [_official_label(it) for it in top_items]
+    best = combined[order[0]]
+    best_score = scores[order[0]]
+    second_score = scores[order[1]] if len(order) > 1 else 0.0
+
+    # 年份硬校验：用户指定了年份但最佳候选名称不含该年份，绝不强发错年份版本
+    year_mismatch = bool(q_years and not any(y in (best.get('clauseName') or '') for y in q_years))
+    ambig_tie = (len(order) > 1 and second_score >= 2.0 and (best_score - second_score) <= 0.3)
+
+    if year_mismatch or is_ambig >= 0.65 or ambig_tie:
+        if any(s >= 1.2 for s in scores):
+            return {'status': 'ambiguous', 'official_candidates': top_labels}
+        return {'status': 'not_found', 'official_candidates': top_labels[:4]}
+
+    if best_score < 2.2 or has_exact < 0.65:
+        return {'status': 'not_found', 'official_candidates': top_labels[:4]}
+
+    files, missing = download_official_pdfs(best, file_kind)
+    return {
+        'status': 'found' if files else 'not_found',
+        'product': best.get('clauseName'),
+        'plan_code': best.get('planCode'),
+        'version_no': best.get('versionNo'),
+        'sccode': best.get('sccode'),
+        'sale_status': best.get('planSalesStatus'),
+        'start_date': best.get('startDate'),
+        'end_date': best.get('endDate'),
+        'files': files,
+        'missing_files': missing,
+        'official_candidates': top_labels[:4],
+    }
 
 
 def search_files(query, limit):
@@ -506,13 +794,48 @@ def route(text, limit):
         sel = select_files(text, intent['file_kind'], intent['wants_archived'])
         res.update(product=sel.get('product'), files=sel['files'], missing_files=sel['missing_files'],
                    recommended_media=[media(p) for p in sel['files']])
-        if mode == 'qa_and_files':
-            res['action'] = 'ANSWER_AND_SEND_MEDIA'
-            res['results'] = search_sections(text, limit, intent['wants_archived'])
-        elif sel['files']:
-            res['action'] = 'SEND_MEDIA_ONLY'
+        if sel['files']:
+            res['action'] = 'ANSWER_AND_SEND_MEDIA' if mode == 'qa_and_files' else 'SEND_MEDIA_ONLY'
+            if mode == 'qa_and_files':
+                res['results'] = search_sections(text, limit, intent['wants_archived'])
+        elif not NO_OFFICIAL and intent['file_kind'] in ('clause', 'rate', 'clause_and_rate'):
+            off = official_fallback(text, intent['file_kind'], intent['wants_archived'])
+            if off['status'] == 'found' and off.get('files'):
+                res.update(
+                    action='ANSWER_AND_SEND_MEDIA' if mode == 'qa_and_files' else 'SEND_OFFICIAL_MEDIA',
+                    source='pingan_official_api',
+                    product=off['product'],
+                    plan_code=off.get('plan_code'),
+                    version_no=off.get('version_no'),
+                    sccode=off.get('sccode'),
+                    sale_status=off.get('sale_status'),
+                    start_date=off.get('start_date'),
+                    end_date=off.get('end_date'),
+                    files=off['files'],
+                    missing_files=off.get('missing_files', []),
+                    recommended_media=[media(p) for p in off['files']],
+                )
+            elif off['status'] == 'ambiguous':
+                res.update(
+                    action='NEED_CLARIFICATION',
+                    recommended_media=[],
+                    official_candidates=off.get('official_candidates', []),
+                    near_matches=sel.get('near_matches', []),
+                    note='存在多个相近版本/年份或指定年份未收录，请先列出候选版本让用户确认，不得盲猜发送文件',
+                )
+            else:
+                res.update(
+                    action='NO_FILE_FOUND',
+                    recommended_media=[],
+                    official_candidates=off.get('official_candidates', []),
+                    near_matches=sel.get('near_matches', []),
+                    note='本地知识库及平安人寿官网在售/停售目录均未精确匹配该产品，不得编造路径或硬发其他产品',
+                )
+            if mode == 'qa_and_files':
+                res['results'] = search_sections(text, limit, intent['wants_archived'])
         else:
             res['action'] = 'NO_FILE_FOUND'
+            res['near_matches'] = sel.get('near_matches', [])
             res['note'] = sel.get('note') or '本地没有对应文件，不得编造路径'
             res['results'] = search_sections(text, limit, intent['wants_archived'])
     else:
@@ -533,14 +856,20 @@ if __name__ == '__main__':
     parser.add_argument('--files', action='store_true')
     parser.add_argument('--intent', action='store_true', help='只做意图判断')
     parser.add_argument('--route', action='store_true', help='意图判断 + 自动选文件/检索')
+    parser.add_argument('--official', action='store_true', help='直接查询官网在售/停售公开目录并下载 PDF')
+    parser.add_argument('--kind', choices=['clause', 'rate', 'clause_and_rate'], default='clause')
     parser.add_argument('--no-rerank', action='store_true')
+    parser.add_argument('--no-official', action='store_true')
     parser.add_argument('--limit', type=int, default=8)
     args = parser.parse_args()
     NO_RERANK = args.no_rerank
+    NO_OFFICIAL = args.no_official
     if args.rebuild:
         rebuild()
     elif args.intent:
         print(json.dumps(classify_intent(args.query), ensure_ascii=False, indent=2))
+    elif args.official:
+        print(json.dumps(official_fallback(args.query, args.kind, True), ensure_ascii=False, indent=2))
     elif args.route:
         route(args.query, args.limit)
     elif args.files:

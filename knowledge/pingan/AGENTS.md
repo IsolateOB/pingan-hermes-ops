@@ -19,9 +19,11 @@
 ```
 
 - `SEND_MEDIA_ONLY`：用户只要文件。最终回复只输出 `recommended_media` 中的 `MEDIA:` 行，不加正文。`missing_files` 不为空时只发已有文件，不编造路径；若用户需要说明，再告知缺哪个文件。
+- `SEND_OFFICIAL_MEDIA`：本地未收录，路由器已从平安人寿官网（在售/停售公开目录）抓取官方原版 PDF 到临时目录。发送前建议用 `read_file` 核对首页全称与备案号再输出 `recommended_media`；若 `sale_status` 为“停售”，须附一句简短提示注明该产品已停售及停售日期（`end_date`）。
 - `ANSWER_AND_SEND_MEDIA`：先读 `results` 中的 Markdown 回答问题，再附上 `recommended_media`。
 - `ANSWER_FROM_MD_ONLY`：用 `results` 回答，不发附件。
-- `NO_FILE_FOUND`：本地没有对应文件，如实说明，可参考 `results`，不得编造路径。
+- `NEED_CLARIFICATION`：存在多个同名版本/年份或用户指定年份未收录，**严禁盲猜发送文件**，直接列举 `official_candidates`（带在售/停售状态）请用户确认具体版本后再查发。
+- `NO_FILE_FOUND`：本地及平安人寿官网在售/停售库均未精确查到，如实告知用户，可参考 `official_candidates` / `near_matches` 提示相近名称，绝不编造路径或硬发其他产品。
 - `NO_KB_SEARCH`：与知识库无关，正常聊天。
 
 路由器服务不可用时会自动降级为本地规则，仍会返回同样的字段。下面的关键词检索和 `--files` 仍可手动使用。
