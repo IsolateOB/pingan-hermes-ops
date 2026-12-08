@@ -3,6 +3,7 @@ import json
 import os
 import re
 import sqlite3
+import subprocess
 import sys
 import time
 import urllib.error
@@ -12,16 +13,17 @@ from pathlib import Path
 _SERVER_ROOT = Path('/home/ubuntu/knowledge/pingan/知识库')
 ROOT = _SERVER_ROOT if _SERVER_ROOT.exists() else Path(__file__).resolve().parent / '知识库'
 DB = ROOT.parent / 'knowledge.sqlite'
+CATALOG_PATH = ROOT.parent / 'product_catalog.json'
 
 DECISIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/decisions'
 DECISIONS_MODEL = 'gemini-decision-1'
 HTTP_TIMEOUT = 12
-OFFICIAL_TIMEOUT = 20
-ARCHIVE_DIR = '已停售归档'
+OFFICIAL_TIMEOUT = 15
 ARCHIVE_PENALTY = 1.2
 MAX_RERANK = 16
 NO_RERANK = False
 NO_OFFICIAL = False
+NO_INGEST = False
 
 OFFICIAL_LIST_URL = 'https://life.pingan.com/ilife-home/product/getProductList'
 OFFICIAL_PDF_URL = 'https://life.pingan.com/ilife-home/product/getPlanClausePdf'
@@ -30,6 +32,9 @@ OFFICIAL_HEADERS = {
     'Referer': 'https://life.pingan.com/gongkaixinxipilu/baoxianchanpinmulujitiaokuan.jsp',
 }
 OFFICIAL_TMP_DIR = Path(os.environ.get('PINGAN_OFFICIAL_PDF_DIR', '/tmp/pingan-official-pdf'))
+PDF_CACHE_TTL = 7 * 86400
+INSALE_CACHE_PATH = Path('/tmp/pingan-official-insale-cache.json')
+INSALE_CACHE_TTL = 6 * 3600
 GENERIC_TOKENS = {'平安', '保险', '人寿', '条款', '保险条款', '费率', '费率表', '原文件', '原件', '分红', '分红型', '终身', '终身寿险', '医疗', '医疗保险', '年金', '年金保险', '附加', '两全', '重疾'}
 
 # 别名/简称 -> 文件路径中的产品片段。命中别名时，这些产品一定进入候选池。
@@ -224,6 +229,7 @@ INTENT_QUESTIONS = {
         'criteria': {
             'send_files_only': '仅索要条款/费率表/原文件/PDF/基本法/服务手册/全景图等文件，没有要求解释、计算、比较、总结、摘录或具体数值',
             'qa_and_files': '既要求解释、计算、比较、总结或回答具体规则问题，又明确要求发送原文件或附件',
+            'check_sale_status': '专门询问某款保险产品目前是否在售、是否停售/下架、何时停售，或询问平安目前有哪些在售产品（如在售的医疗险、增额寿、年金险、分红险有哪些）',
             'qa_only': '询问产品责任、等待期、红利、领取、核保、费率试算、产品对比、权益细则或基本法规则，没有索要文件附件',
             'non_kb': '日常问候、闲聊、确认回复，或与平安保险产品、权益、基本法资料无关',
         }},
@@ -249,9 +255,12 @@ INTENT_QUESTIONS = {
 def heuristic_intent(text):
     file_word = re.search(r'条款|费率|原文件|pdf|PDF|基本法|全景图|手册|文件|附件|资料', text)
     ask = re.search(r'发|给我|要|来一份|下载|传|看看', text)
+    sale_q = re.search(r'在售吗|停售了吗|停售了没|下架了吗|下架了没|还在卖|还能买|在售的.*(有哪些|有什么|清单|产品)|有哪些在售', text)
     explain = re.search(r'多少|怎么|如何|为什么|计算|比较|对比|区别|总结|解释|[?？]|几天|几年|算|是否|能不能|会不会', text)
     known = any(a in text.lower() for a in PRODUCT_ALIASES) or re.search(r'平安|保险|条款|基本法|安医保|e生保|权益|分红|年金', text, re.I)
-    if file_word and ask and not explain:
+    if sale_q:
+        mode = 'check_sale_status'
+    elif file_word and ask and not explain:
         mode = 'send_files_only'
     elif file_word and ask and explain:
         mode = 'qa_and_files'
@@ -338,8 +347,74 @@ def fts_or(shs):
     return ' OR '.join('"' + s.replace('"', '""') + '"' for s in shs)
 
 
+_CATALOG_CACHE = None
+
+
+def load_product_catalog():
+    global _CATALOG_CACHE
+    if _CATALOG_CACHE is None:
+        try:
+            _CATALOG_CACHE = json.loads(CATALOG_PATH.read_text(encoding='utf-8')) if CATALOG_PATH.exists() else {}
+        except (OSError, ValueError):
+            _CATALOG_CACHE = {}
+    return _CATALOG_CACHE
+
+
+def is_product_path(path):
+    p = str(path).replace('\\', '/')
+    return '/产品/' in p
+
+
+def get_live_insale_list(force_refresh=False):
+    if not force_refresh and INSALE_CACHE_PATH.exists():
+        try:
+            age = time.time() - INSALE_CACHE_PATH.stat().st_mtime
+            obj = json.loads(INSALE_CACHE_PATH.read_text(encoding='utf-8'))
+            if age < INSALE_CACHE_TTL and obj.get('items'):
+                return obj['items'], obj.get('fetched_at')
+        except (OSError, ValueError):
+            pass
+    if not NO_OFFICIAL:
+        items = query_official_products('', 'Y', is_only_new='Y')
+        if items:
+            fetched_at = time.strftime('%Y-%m-%d %H:%M:%S')
+            try:
+                INSALE_CACHE_PATH.write_text(json.dumps({'fetched_at': fetched_at, 'items': items}, ensure_ascii=False), encoding='utf-8')
+            except OSError:
+                pass
+            return items, fetched_at
+    if INSALE_CACHE_PATH.exists():
+        try:
+            obj = json.loads(INSALE_CACHE_PATH.read_text(encoding='utf-8'))
+            return obj.get('items', []), obj.get('fetched_at')
+        except (OSError, ValueError):
+            pass
+    return [], None
+
+
+def _insale_sets():
+    items, _ = get_live_insale_list()
+    if not items:
+        return set(), set()
+    codes = {str(it.get('actualPlanCode') or it.get('planCode', '').split('/')[0]) for it in items}
+    names = {it.get('clauseName', '') for it in items}
+    return codes, names
+
+
+def live_sale_status_for_local(pbase):
+    codes, names = _insale_sets()
+    if not codes and not names:
+        return '未知'
+    cat = load_product_catalog().get(pbase)
+    if cat:
+        if str(cat.get('actualPlanCode', '')) in codes or cat.get('officialName', '') in names:
+            return '在售'
+        return '停售'
+    return '在售' if pbase in names else '停售'
+
+
 def is_archived(path):
-    return ARCHIVE_DIR in str(path)
+    return False
 
 
 def connect():
@@ -398,19 +473,28 @@ def search_sections(query, limit, wants_archived=None):
         wants_archived = bool(ARCHIVE_HINT.search(query))
     cands = coarse_sections(con, query, max(limit * 3, 18))
     con.close()
+
+    def _c_status(c):
+        if not is_product_path(c['path']):
+            return None
+        return live_sale_status_for_local(product_base(Path(c['path']).name))
+
     if not wants_archived:
-        cands.sort(key=lambda c: is_archived(c['path']))
+        cands.sort(key=lambda c: _c_status(c) == '停售')
     cands = cands[:MAX_RERANK]
-    texts = [f"{'【已停售归档】' if is_archived(c['path']) else ''}{Path(c['path']).stem} | {c['heading']} | {c['content'][:220].replace(chr(10), ' ')}" for c in cands]
+    texts = [f"{'【已停售】' if _c_status(c) == '停售' else ''}{Path(c['path']).stem} | {c['heading']} | {c['content'][:220].replace(chr(10), ' ')}" for c in cands]
     scores = rerank(query, texts)
     out = []
     for i, c in enumerate(cands):
-        item = {'path': c['path'], 'heading': c['heading'], 'excerpt': c['content'][:500], 'archived': is_archived(c['path'])}
+        st = _c_status(c)
+        item = {'path': c['path'], 'heading': c['heading'], 'excerpt': c['content'][:500]}
+        if st is not None:
+            item['live_sale_status'] = st
         if scores:
             s, conf = scores[i]
             item['decision_score'] = round(s, 3)
             item['decision_confidence'] = round(conf, 3)
-            item['_rank'] = s - (0 if wants_archived or not item['archived'] else ARCHIVE_PENALTY)
+            item['_rank'] = s - (ARCHIVE_PENALTY if (not wants_archived and st == '停售') else 0)
         else:
             item['_rank'] = -i
         out.append(item)
@@ -496,14 +580,15 @@ def select_files(query, file_kind, wants_archived):
     for r in file_candidates(rows, query):
         if r['extension'] not in ('.pdf', '.md') or doc_kind(r['name']) == 'other':
             continue
-        if is_archived(r['path']) and not wants_archived:
-            continue
         bases.setdefault(product_base(r['name']), []).append(r)
     if not bases:
         return {'files': [], 'missing_files': [], 'product': None, 'near_matches': [], 'note': '本地知识库未找到匹配产品文件'}
-    names = list(bases)[:14]
+    names = list(bases)
+    if not wants_archived:
+        names.sort(key=lambda n: live_sale_status_for_local(n) == '停售')
+    names = names[:14]
     labels = [
-        ('【已停售归档】' if any(is_archived(r['path']) for r in bases[n]) else '') + n + alias_hint_for(n)
+        ('【已停售】' if live_sale_status_for_local(n) == '停售' else '') + n + alias_hint_for(n)
         for n in names
     ]
     scores, has_exact, is_ambig = verify_and_rank_products(query, labels)
@@ -527,7 +612,6 @@ def select_files(query, file_kind, wants_archived):
                 'note': '本地知识库未精确匹配到该产品，已拒识防误发',
             }
     else:
-        # 无 Gemini Decisions 时的离线兜底：必须命中已知别名或含有区分度的 3+ 字特征词
         stems, _ = alias_stems(query)
         cleaned = re.sub(r'[（()）\s，。！？?]', '', topic_of(query, []))
         for w in ('保险条款', '费率表', '保障成本表', '条款', '费率', '原文件', '原件', 'pdf', 'PDF', '文档', '文件', '附件', '资料'):
@@ -539,20 +623,55 @@ def select_files(query, file_kind, wants_archived):
 
     folder = Path(bases[best][0]['path']).parent
     same = [r for r in rows if product_base(r['name']) == best and Path(r['path']).parent == folder]
+    is_prod = any(is_product_path(r['path']) for r in same)
     files, missing = [], []
-    rate_found = False
+    rate_kind = '保障成本表' if any(doc_kind(r['name']) == '保障成本表' for r in same) else '费率表'
+
+    if is_prod and file_kind in ('clause', 'rate', 'clause_and_rate'):
+        # 产品目录只存 MD；PDF 走官网映射按需下载并缓存
+        cat = load_product_catalog().get(best)
+        if not cat and not NO_OFFICIAL:
+            # 兜底用官方名称查一次
+            for flag in ('Y', 'N'):
+                hits = query_official_products(best, flag)
+                if hits:
+                    it0 = hits[0]
+                    cat = {
+                        'planCode': it0.get('planCode', ''),
+                        'actualPlanCode': it0.get('actualPlanCode') or it0.get('planCode', '').split('/')[0],
+                        'versionNo': it0.get('versionNo', ''),
+                        'officialName': it0.get('clauseName', best),
+                        'clauseContent': it0.get('clauseContent', '1'),
+                        'premAttachment': it0.get('premAttachment', '1'),
+                    }
+                    break
+        if cat and not NO_OFFICIAL:
+            pdf_paths, pdf_miss = download_official_pdfs(cat, file_kind, save_stem=best, rate_label=rate_kind)
+            files.extend(pdf_paths)
+            missing.extend(pdf_miss)
+        elif not NO_OFFICIAL:
+            for k in wanted:
+                if k != '保障成本表' or rate_kind == '保障成本表':
+                    missing.append(f'{best}-{k}.pdf（未找到官方产品代码映射）')
+        for kind in wanted:
+            if kind == '保障成本表' and rate_kind != '保障成本表':
+                continue
+            if kind == '费率表' and rate_kind != '费率表':
+                continue
+            m = [r for r in same if doc_kind(r['name']) == kind and r['extension'] == '.md']
+            if m:
+                files.append(m[0]['path'])
+            else:
+                missing.append(f'{best}-{kind}.md')
+        st = live_sale_status_for_local(best)
+        return {'files': files, 'missing_files': missing, 'product': best, 'sale_status': st, 'official_pdf': True}
+
     for kind in wanted:
         for ext in ('.pdf', '.md'):
             m = [r for r in same if doc_kind(r['name']) == kind and r['extension'] == ext]
             if m:
                 files.append(m[0]['path'])
-                if kind in ('费率表', '保障成本表'):
-                    rate_found = True
-            elif kind == '保险条款' or (kind == '费率表' and not any(doc_kind(r['name']) == '保障成本表' for r in same)):
-                missing.append(f'{best}-{kind}{ext}')
-    if rate_found:
-        missing = [m for m in missing if '-费率表.' not in m]
-    return {'files': files, 'missing_files': missing, 'product': best, 'archived': any(is_archived(f) for f in files)}
+    return {'files': files, 'missing_files': missing, 'product': best}
 
 
 # ---------------------------------------------------------------- official Ping An API fallback
@@ -577,27 +696,30 @@ def extract_official_keywords(query):
     return out
 
 
-def query_official_products(keyword, sale_flag):
+def query_official_products(keyword, sale_flag, is_only_new=None, plan_code=''):
     payload = json.dumps({
         'isOrNotSale': sale_flag,
         'planSalesStatus': sale_flag,
         'sourceCode': 'ilife-core',
-        'planCode': '',
+        'planCode': plan_code,
         'planDesc': keyword,
-        'isOnlyNew': 'N',
+        'isOnlyNew': is_only_new if is_only_new is not None else ('N' if (keyword or plan_code) else 'Y'),
     }, ensure_ascii=False).encode('utf-8')
-    req = urllib.request.Request(
-        OFFICIAL_LIST_URL,
-        data=payload,
-        method='POST',
-        headers={**OFFICIAL_HEADERS, 'Content-Type': 'application/json'},
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=OFFICIAL_TIMEOUT) as r:
-            obj = json.loads(r.read().decode('utf-8', errors='replace'))
-        return obj.get('DATA') or []
-    except (urllib.error.URLError, OSError, ValueError):
-        return []
+    for attempt in range(2):
+        req = urllib.request.Request(
+            OFFICIAL_LIST_URL,
+            data=payload,
+            method='POST',
+            headers={**OFFICIAL_HEADERS, 'Content-Type': 'application/json'},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=OFFICIAL_TIMEOUT) as r:
+                obj = json.loads(r.read().decode('utf-8', errors='replace'))
+            return obj.get('DATA') or []
+        except (urllib.error.URLError, OSError, ValueError):
+            if attempt == 0:
+                time.sleep(0.5)
+    return []
 
 
 def _official_pre_rank(items, query, kws, prefer_off_sale):
@@ -648,32 +770,174 @@ def _official_label(it):
     return f"[{tag} | 代码:{code}] {it.get('clauseName', '')}"
 
 
-def download_official_pdfs(item, file_kind):
+def download_official_pdfs(item, file_kind, save_stem=None, rate_label='费率表'):
     OFFICIAL_TMP_DIR.mkdir(parents=True, exist_ok=True)
     code = item.get('actualPlanCode') or item['planCode'].split('/')[0]
     ver = item['versionNo']
-    cname = re.sub(r'[\\/:*?"<>|]+', '_', item['clauseName'])
+    raw_name = save_stem or item.get('officialName') or item['clauseName']
+    cname = re.sub(r'[\\/:*?"<>|]+', '_', raw_name)
     want = [('1', '保险条款', 'clauseContent')] if file_kind == 'clause' else (
-        [('2', '费率表', 'premAttachment')] if file_kind == 'rate' else [('1', '保险条款', 'clauseContent'), ('2', '费率表', 'premAttachment')]
+        [('2', rate_label, 'premAttachment')] if file_kind == 'rate' else [('1', '保险条款', 'clauseContent'), ('2', rate_label, 'premAttachment')]
     )
     files, missing = [], []
+    now = time.time()
     for atype, label, flag in want:
         if item.get(flag) != '1':
             missing.append(f'{cname}-{label}.pdf（官网未提供该附件）')
             continue
-        url = f'{OFFICIAL_PDF_URL}?planCode={code}&versionNo={ver}&attachmentType={atype}'
         dest = OFFICIAL_TMP_DIR / f'{cname}-{label}.pdf'
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=OFFICIAL_HEADERS), timeout=60) as r:
-                data = r.read()
-            if data[:5] == b'%PDF-' and len(data) > 500:
-                dest.write_bytes(data)
-                files.append(str(dest))
-            else:
-                missing.append(f'{cname}-{label}.pdf（官网返回非 PDF 内容）')
-        except (urllib.error.URLError, OSError):
-            missing.append(f'{cname}-{label}.pdf（下载失败）')
+        if dest.exists() and (now - dest.stat().st_mtime) < PDF_CACHE_TTL and dest.stat().st_size > 500:
+            try:
+                if dest.read_bytes()[:5] == b'%PDF-':
+                    files.append(str(dest))
+                    continue
+            except OSError:
+                pass
+        url = f'{OFFICIAL_PDF_URL}?planCode={code}&versionNo={ver}&attachmentType={atype}'
+        ok = False
+        for attempt in range(2):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers=OFFICIAL_HEADERS), timeout=60) as r:
+                    data = r.read()
+                if data[:5] == b'%PDF-' and len(data) > 500:
+                    dest.write_bytes(data)
+                    files.append(str(dest))
+                    ok = True
+                    break
+            except (urllib.error.URLError, OSError):
+                if attempt == 0:
+                    time.sleep(0.5)
+        if not ok:
+            missing.append(f'{cname}-{label}.pdf（下载失败或官网返回非 PDF 内容）')
     return files, missing
+
+
+def spawn_auto_ingest(files, item):
+    if NO_INGEST:
+        return False
+    script = ROOT.parent / 'auto_ingest_pdf.py'
+    uv_bin = Path('/home/ubuntu/.hermes/bin/uv')
+    if not script.exists() or not uv_bin.exists():
+        return False
+    started = False
+    code = item.get('actualPlanCode') or item.get('planCode', '').split('/')[0]
+    for f in files:
+        kind = '保险条款' if f.endswith('-保险条款.pdf') else ('费率表' if f.endswith('-费率表.pdf') else None)
+        if not kind:
+            continue
+        cmd = [
+            str(uv_bin), 'run', '--no-project', '--with', 'pymupdf', 'python', str(script),
+            '--pdf', f,
+            '--product', item.get('clauseName', ''),
+            '--kind', kind,
+            '--plan-code', str(item.get('planCode', code)),
+            '--actual-code', str(code),
+            '--version', str(item.get('versionNo', '')),
+            '--sccode', str(item.get('sccode', '') or ''),
+            '--clause-flag', str(item.get('clauseContent', '1') or '1'),
+            '--rate-flag', str(item.get('premAttachment', '1') or '1'),
+        ]
+        try:
+            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            started = True
+        except OSError:
+            pass
+    return started
+
+
+def handle_sale_status(query):
+    insale_items, checked_at = get_live_insale_list()
+    if not insale_items:
+        return {'action': 'ANSWER_SALE_STATUS', 'error': '无法连接平安人寿官网获取实时在售目录', 'recommended_media': [], 'missing_files': []}
+
+    ans = decide(query, {'is_category': {'type': 'noul', 'instructions': '用户是否是在询问某一险种大类目前在售的产品列表（如“在售的医疗险有哪些”“现在有哪些分红险/增额寿”），而不是点名查某一款具体产品的在售状态？'}})
+    is_cat = float(ans['is_category']['noul']) > 0.5 if (ans and 'is_category' in ans) else bool(re.search(r'有哪些|有什么|清单|列表|目录', query))
+
+    if is_cat:
+        cat_map = {
+            '医疗': ['医疗'], '增额寿': ['终身寿'], '终身寿': ['终身寿'], '寿险': ['寿险'],
+            '年金': ['年金'], '养老': ['养老'], '重疾': ['重疾', '重大疾病'],
+            '意外': ['意外'], '护理': ['护理'], '万能': ['万能'], '分红': ['分红'], '两全': ['两全'],
+        }
+        matched_terms = []
+        for k, vs in cat_map.items():
+            if k in query:
+                matched_terms.extend(vs)
+        matched_terms = list(dict.fromkeys(matched_terms))
+        filtered = [
+            it for it in insale_items
+            if not matched_terms or any(t in (it.get('clauseName', '') + (it.get('planPlanType') or '')) for t in matched_terms)
+        ]
+        if '附加' not in query:
+            filtered.sort(key=lambda it: ('附加' in it.get('clauseName', ''), '个人代理' not in (it.get('planSalesChannel') or ''), -(len(it.get('startDate') or '')), it.get('clauseName', '')))
+        return {
+            'action': 'ANSWER_SALE_STATUS',
+            'query_type': 'category_list',
+            'checked_at': checked_at,
+            'total_insale_catalog': len(insale_items),
+            'matched_count': len(filtered),
+            'products': [
+                {
+                    'clauseName': it.get('clauseName'),
+                    'planCode': it.get('planCode'),
+                    'planPlanType': it.get('planPlanType'),
+                    'startDate': it.get('startDate'),
+                    'planSalesChannel': it.get('planSalesChannel'),
+                }
+                for it in filtered[:40]
+            ],
+            'recommended_media': [],
+            'missing_files': [],
+        }
+
+    # 具体产品在售状态查询：展开别名 + 关键词搜索在售全表 + 停售接口
+    stems, _ = alias_stems(query)
+    kws = list(dict.fromkeys(extract_official_keywords(query) + stems))
+    # 别名如果指向“安医保（颐享版”，官网原名叫 e生保（颐享版）
+    expanded_kws = list(kws)
+    for k in kws:
+        if '安医保' in k:
+            expanded_kws.append(k.replace('安医保', 'e生保'))
+    pool = {}
+    for it in insale_items:
+        cn = it.get('clauseName', '')
+        if any(k in cn for k in expanded_kws if len(k) >= 2):
+            key = (it.get('actualPlanCode') or it.get('planCode', ''), it.get('versionNo', ''))
+            pool[key] = it
+    # 若在售未完全命中，或查到可能是历史产品，同时查停售接口
+    if not pool or ARCHIVE_HINT.search(query) or re.search(r'(?:19|20)\d{2}', query):
+        for it in _search_official_pool(query, expanded_kws, 'N'):
+            key = (it.get('actualPlanCode') or it.get('planCode', ''), it.get('versionNo', ''))
+            pool.setdefault(key, it)
+    cands = _official_pre_rank(list(pool.values()), query, expanded_kws, prefer_off_sale=bool(ARCHIVE_HINT.search(query)))
+    if not cands:
+        # 再做一次在售 2-gram 模糊兜底
+        for it in _official_pre_rank(insale_items, query, expanded_kws, prefer_off_sale=False)[:6]:
+            cands.append(it)
+    labels = [_official_label(it) for it in cands]
+    scores, _, _ = verify_and_rank_products(query, labels)
+    if scores:
+        cands = [cands[i] for i in sorted(range(len(cands)), key=lambda i: -scores[i]) if scores[i] >= 1.2]
+    return {
+        'action': 'ANSWER_SALE_STATUS',
+        'query_type': 'single_product',
+        'checked_at': checked_at,
+        'matches': [
+            {
+                'clauseName': it.get('clauseName'),
+                'planCode': it.get('planCode'),
+                'sale_status': it.get('planSalesStatus'),
+                'startDate': it.get('startDate'),
+                'endDate': it.get('endDate'),
+                'sccode': it.get('sccode'),
+                'planSalesChannel': it.get('planSalesChannel'),
+            }
+            for it in cands[:6]
+        ],
+        'recommended_media': [],
+        'missing_files': [],
+        'note': '以上为平安人寿官网公开信息披露实时状态，需提醒区分官网全国披露与当地分公司/具体渠道投保权限。',
+    }
 
 
 def official_fallback(query, file_kind, wants_archived):
@@ -743,6 +1007,7 @@ def official_fallback(query, file_kind, wants_archived):
     files, missing = download_official_pdfs(best, file_kind)
     return {
         'status': 'found' if files else 'not_found',
+        'item': best,
         'product': best.get('clauseName'),
         'plan_code': best.get('planCode'),
         'version_no': best.get('versionNo'),
@@ -790,9 +1055,12 @@ def route(text, limit):
     res = {'intent': intent}
     if mode == 'non_kb':
         res.update(action='NO_KB_SEARCH', recommended_media=[], missing_files=[])
+    elif mode == 'check_sale_status':
+        res.update(handle_sale_status(text))
     elif mode in ('send_files_only', 'qa_and_files'):
         sel = select_files(text, intent['file_kind'], intent['wants_archived'])
         res.update(product=sel.get('product'), files=sel['files'], missing_files=sel['missing_files'],
+                   sale_status=sel.get('sale_status'),
                    recommended_media=[media(p) for p in sel['files']])
         if sel['files']:
             res['action'] = 'ANSWER_AND_SEND_MEDIA' if mode == 'qa_and_files' else 'SEND_MEDIA_ONLY'
@@ -801,6 +1069,7 @@ def route(text, limit):
         elif not NO_OFFICIAL and intent['file_kind'] in ('clause', 'rate', 'clause_and_rate'):
             off = official_fallback(text, intent['file_kind'], intent['wants_archived'])
             if off['status'] == 'found' and off.get('files'):
+                ingested = spawn_auto_ingest(off['files'], off['item'])
                 res.update(
                     action='ANSWER_AND_SEND_MEDIA' if mode == 'qa_and_files' else 'SEND_OFFICIAL_MEDIA',
                     source='pingan_official_api',
@@ -811,6 +1080,7 @@ def route(text, limit):
                     sale_status=off.get('sale_status'),
                     start_date=off.get('start_date'),
                     end_date=off.get('end_date'),
+                    auto_ingest_started=ingested,
                     files=off['files'],
                     missing_files=off.get('missing_files', []),
                     recommended_media=[media(p) for p in off['files']],
@@ -856,20 +1126,27 @@ if __name__ == '__main__':
     parser.add_argument('--files', action='store_true')
     parser.add_argument('--intent', action='store_true', help='只做意图判断')
     parser.add_argument('--route', action='store_true', help='意图判断 + 自动选文件/检索')
+    parser.add_argument('--sale-status', action='store_true', help='实时查询官网在售/停售状态')
     parser.add_argument('--official', action='store_true', help='直接查询官网在售/停售公开目录并下载 PDF')
     parser.add_argument('--kind', choices=['clause', 'rate', 'clause_and_rate'], default='clause')
     parser.add_argument('--no-rerank', action='store_true')
     parser.add_argument('--no-official', action='store_true')
+    parser.add_argument('--no-ingest', action='store_true')
     parser.add_argument('--limit', type=int, default=8)
     args = parser.parse_args()
     NO_RERANK = args.no_rerank
     NO_OFFICIAL = args.no_official
+    NO_INGEST = args.no_ingest
     if args.rebuild:
         rebuild()
     elif args.intent:
         print(json.dumps(classify_intent(args.query), ensure_ascii=False, indent=2))
+    elif args.sale_status:
+        print(json.dumps(handle_sale_status(args.query), ensure_ascii=False, indent=2))
     elif args.official:
-        print(json.dumps(official_fallback(args.query, args.kind, True), ensure_ascii=False, indent=2))
+        out = official_fallback(args.query, args.kind, True)
+        out.pop('item', None)
+        print(json.dumps(out, ensure_ascii=False, indent=2))
     elif args.route:
         route(args.query, args.limit)
     elif args.files:

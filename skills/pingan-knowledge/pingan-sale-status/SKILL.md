@@ -1,11 +1,15 @@
 ---
 name: pingan-sale-status
-description: Use when 核验平安人寿在售状态。逐页对照官网及本地产品名。
+description: Use when 核验平安人寿在售/停售状态或查目前在售产品清单。优先直连官网实时接口。
 ---
 
-# 核验平安人寿在售状态
+# 核验平安人寿实时在售状态
 
-- 先按共享知识库规则检索。产品全景图用于区分产品类别和简称，条款用于核对正式名称。全景图、库内条款、备案和历史上市新闻不证明实时在售。
-- 本地无实时状态时，使用平安人寿官网公开信息披露的[在售保险产品目录](https://life.pingan.com/gongkaixinxipilu/baoxianchanpinmulujitiaokuan.jsp)。目录动态分页，静态抽取往往仅有首屏。先确认选中在售，读取页数和表格；分页后等待数据更新，再批量收集产品名称、产品代码和发布时间到浏览器工作区。逐页核对覆盖和重复情况。
-- 按正式产品名匹配，分别核对分红/非分红、不同版本、创享、互联网等字样。同名多个产品代码可合并显示。未匹配到不能直接断言停售，需要另核官网停售页。
-- 在答复区分官网披露和当地分公司或渠道的投保权限，限定列表范围和核验时点。用户要财富类保险时排除纯医疗、护理、重疾产品，不因同属分红型就将保障型产品并入财富类。
+- 知识库本身不再区分在售与停售目录；一切在售/停售判断必须以平安人寿官网公开信息披露的实时数据为准。
+- 优先使用前置意图路由器或 `--sale-status` 直接请求官方接口（`POST https://life.pingan.com/ilife-home/product/getProductList`，自动联查在售 `isOrNotSale="Y"` 与停售 `isOrNotSale="N"` 含精确停售日期 `endDate`）：
+  ```bash
+  /home/ubuntu/.hermes/bin/uv run --no-project --python /usr/bin/python3 python /home/ubuntu/knowledge/pingan/knowledge_search.py --route "用户原话"
+  ```
+  或手动查询：`knowledge_search.py --sale-status "产品名或险种类别"`。
+- 官网接口不可达时，再兜底使用浏览器打开 [在售保险产品目录](https://life.pingan.com/gongkaixinxipilu/baoxianchanpinmulujitiaokuan.jsp) 逐页核对。
+- 答复时须注明核验时点（`checked_at`），并明确区分**全国官网公开披露状态**与**当地分公司/特定渠道实际投保权限**。用户要财富类保险时排除纯医疗、护理、重疾产品，不因同属分红型就将保障型产品并入财富类。

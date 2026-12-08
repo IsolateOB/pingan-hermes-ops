@@ -1,0 +1,402 @@
+{
+  "平安e生保（加享版）医疗保险": {
+    "planCode": "595",
+    "actualPlanCode": "595",
+    "versionNo": "595-1",
+    "officialName": "平安e生保（加享版）医疗保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安e生保（惠享版）长期医疗保险": {
+    "planCode": "594",
+    "actualPlanCode": "594",
+    "versionNo": "594-1",
+    "officialName": "平安e生保（惠享版）长期医疗保险（费率可调）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安倍佑福终身寿险（分红型）": {
+    "planCode": "1856",
+    "actualPlanCode": "1856",
+    "versionNo": "1856-1",
+    "officialName": "平安倍佑福终身寿险（分红型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安守护百分百（2026）两全保险": {
+    "planCode": "1826",
+    "actualPlanCode": "1826",
+    "versionNo": "1826-1",
+    "officialName": "平安守护百分百（2026）两全保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安安佑福重大疾病保险": {
+    "planCode": "1836",
+    "actualPlanCode": "1836",
+    "versionNo": "1836-1",
+    "officialName": "平安安佑福重大疾病保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安安佑福（全能版）重大疾病保险": {
+    "planCode": "1828",
+    "actualPlanCode": "1828",
+    "versionNo": "1828-1",
+    "officialName": "平安安佑福（全能版）重大疾病保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安安佑福（惠享版）定期重大疾病保险": {
+    "planCode": "1813",
+    "actualPlanCode": "1813",
+    "versionNo": "1813-1",
+    "officialName": "平安安佑福（惠享版）定期重大疾病保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安安医保（尊享易核版）医疗保险": {
+    "planCode": "2659",
+    "actualPlanCode": "2659",
+    "versionNo": "2659-1",
+    "officialName": "平安安医保（尊享易核版）医疗保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安安医保（尊享版）医疗保险": {
+    "planCode": "2653",
+    "actualPlanCode": "2653",
+    "versionNo": "2653-1",
+    "officialName": "平安安医保（尊享版）医疗保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安安医保（悦享版）医疗保险": {
+    "planCode": "2650",
+    "actualPlanCode": "2650",
+    "versionNo": "2650-1",
+    "officialName": "平安e生保（悦享版）医疗保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安安医保（易核26）医疗保险": {
+    "planCode": "2656",
+    "actualPlanCode": "2656",
+    "versionNo": "2656-1",
+    "officialName": "平安安医保（易核26）医疗保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安安医保（颐享版）医疗保险": {
+    "planCode": "597",
+    "actualPlanCode": "597",
+    "versionNo": "597-1",
+    "officialName": "平安e生保（颐享版）医疗保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安安心百分百（智享版 A）两全保险": {
+    "planCode": "1852",
+    "actualPlanCode": "1852",
+    "versionNo": "1852-1",
+    "officialName": "平安安心百分百（智享版A）两全保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安尊享安心百分百（2026）两全保险": {
+    "planCode": "1831",
+    "actualPlanCode": "1831",
+    "versionNo": "1831-1",
+    "officialName": "平安尊享安心百分百（2026）两全保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安御享禧越养老年金保险（分红型）": {
+    "planCode": "1859/1859H",
+    "actualPlanCode": "1859",
+    "versionNo": "1859-1",
+    "officialName": "平安御享禧越养老年金保险（分红型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安御享禧越终身寿险（分红型）": {
+    "planCode": "1858/1858H",
+    "actualPlanCode": "1858",
+    "versionNo": "1858-1",
+    "officialName": "平安御享禧越终身寿险（分红型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安御享金越年金保险（分红型）": {
+    "planCode": "1842/1842H",
+    "actualPlanCode": "1842",
+    "versionNo": "1842-2",
+    "officialName": "平安御享金越年金保险（分红型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安御享金越（2026）终身寿险（分红型）": {
+    "planCode": "1843/1843H",
+    "actualPlanCode": "1843",
+    "versionNo": "1843-1",
+    "officialName": "平安御享金越（2026）终身寿险（分红型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安招财宝（2026）终身寿险（万能型）": {
+    "planCode": "890/890D",
+    "actualPlanCode": "890",
+    "versionNo": "890-1",
+    "officialName": "平安招财宝（2026）终身寿险（万能型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安智盈倍护（2026）终身护理保险": {
+    "planCode": "2648",
+    "actualPlanCode": "2648",
+    "versionNo": "2648-1",
+    "officialName": "平安智盈倍护（2026）终身护理保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安爱满分（2026）两全保险": {
+    "planCode": "1818",
+    "actualPlanCode": "1818",
+    "versionNo": "1818-1",
+    "officialName": "平安爱满分（2026）两全保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安生财宝（2026）终身寿险（万能型）": {
+    "planCode": "891/891D",
+    "actualPlanCode": "891",
+    "versionNo": "891-1",
+    "officialName": "平安生财宝（2026）终身寿险（万能型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安盛世优享（2026）养老年金保险（分红型）": {
+    "planCode": "1823",
+    "actualPlanCode": "1823",
+    "versionNo": "1823-1",
+    "officialName": "平安盛世优享（2026）养老年金保险（分红型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安盛世金越养老年金保险（分红型）": {
+    "planCode": "1847",
+    "actualPlanCode": "1847",
+    "versionNo": "1847-1",
+    "officialName": "平安盛世金越养老年金保险（分红型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安盛世金越未来年金保险（分红型）": {
+    "planCode": "1854",
+    "actualPlanCode": "1854",
+    "versionNo": "1854-1",
+    "officialName": "平安盛世金越未来年金保险（分红型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安盛世金越（尊享版26Ⅱ）终身寿险（分红型）": {
+    "planCode": "1846",
+    "actualPlanCode": "1846",
+    "versionNo": "1846-1",
+    "officialName": "平安盛世金越（尊享版26Ⅱ）终身寿险（分红型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安盛世金越（尊享版26）终身寿险（分红型）": {
+    "planCode": "1837",
+    "actualPlanCode": "1837",
+    "versionNo": "1837-1",
+    "officialName": "平安盛世金越（尊享版26）终身寿险（分红型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安盛世金越（至尊版26）年金保险（分红型）": {
+    "planCode": "1830",
+    "actualPlanCode": "1830",
+    "versionNo": "1830-2",
+    "officialName": "平安盛世金越（至尊版26）年金保险（分红型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安福满分（2026）养老年金保险": {
+    "planCode": "1820",
+    "actualPlanCode": "1820",
+    "versionNo": "1820-1",
+    "officialName": "平安福满分（2026）养老年金保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加住院日额（2021）医疗保险": {
+    "planCode": "589",
+    "actualPlanCode": "589",
+    "versionNo": "589-2",
+    "officialName": "平安附加住院日额（2021）医疗保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加倍佑福提前给付重大疾病保险": {
+    "planCode": "1857",
+    "actualPlanCode": "1857",
+    "versionNo": "1857-1",
+    "officialName": "平安附加倍佑福提前给付重大疾病保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加守护百分百（2026）提前给付重大疾病保险": {
+    "planCode": "1827",
+    "actualPlanCode": "1827",
+    "versionNo": "1827-1",
+    "officialName": "平安附加守护百分百（2026）提前给付重大疾病保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加安佑福（超能版）多次给付重大疾病保险": {
+    "planCode": "1829",
+    "actualPlanCode": "1829",
+    "versionNo": "1829-1",
+    "officialName": "平安附加安佑福（超能版）多次给付重大疾病保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加少儿特疾豁免保险费疾病保险": {
+    "planCode": "1784",
+    "actualPlanCode": "1784",
+    "versionNo": "1784-1",
+    "officialName": "平安附加少儿特疾豁免保险费疾病保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加意外伤害医疗保险（A）": {
+    "planCode": "527",
+    "actualPlanCode": "527",
+    "versionNo": "527-4",
+    "officialName": "平安附加意外伤害医疗保险（A）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加意外伤害医疗保险（B）": {
+    "planCode": "528",
+    "actualPlanCode": "528",
+    "versionNo": "528-3",
+    "officialName": "平安附加意外伤害医疗保险（B）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加按守护护理保险": {
+    "planCode": "1855",
+    "actualPlanCode": "1855",
+    "versionNo": "1855-1",
+    "officialName": "平安附加安守护护理保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加爱满分（2026）提前给付重大疾病保险": {
+    "planCode": "1819",
+    "actualPlanCode": "1819",
+    "versionNo": "1819-1",
+    "officialName": "平安附加爱满分（2026）提前给付重大疾病保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加生命尊严（A款）提前给付护理保险": {
+    "planCode": "1868",
+    "actualPlanCode": "1868",
+    "versionNo": "1868-1",
+    "officialName": "平安附加生命尊严（A款）提前给付护理保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加福满分（2026）提前给付重大疾病保险": {
+    "planCode": "1821",
+    "actualPlanCode": "1821",
+    "versionNo": "1821-1",
+    "officialName": "平安附加福满分（2026）提前给付重大疾病保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加舒享住院费用医疗保险": {
+    "planCode": "598",
+    "actualPlanCode": "598",
+    "versionNo": "598-1",
+    "officialName": "平安附加舒享住院费用医疗保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加轻中重豁免保险费（A）重大疾病保险": {
+    "planCode": "1811",
+    "actualPlanCode": "1811",
+    "versionNo": "1811-1",
+    "officialName": "平安附加轻中重豁免保险费（A）重大疾病保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加轻中重豁免保险费（B）重大疾病保险": {
+    "planCode": "1786",
+    "actualPlanCode": "1786",
+    "versionNo": "1786-1",
+    "officialName": "平安附加轻中重豁免保险费（B）重大疾病保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加重疾豁免保险费（A）重大疾病保险": {
+    "planCode": "1810",
+    "actualPlanCode": "1810",
+    "versionNo": "1810-1",
+    "officialName": "平安附加重疾豁免保险费（A）重大疾病保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加重疾豁免保险费（B）重大疾病保险": {
+    "planCode": "1809",
+    "actualPlanCode": "1809",
+    "versionNo": "1809-1",
+    "officialName": "平安附加重疾豁免保险费（B）重大疾病保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加（2026）定期寿险": {
+    "planCode": "1815",
+    "actualPlanCode": "1815",
+    "versionNo": "1815-1",
+    "officialName": "平安附加（2026）定期寿险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安附加（2026）意外伤害保险": {
+    "planCode": "1814",
+    "actualPlanCode": "1814",
+    "versionNo": "1814-1",
+    "officialName": "平安附加（2026）意外伤害保险",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安颐享世家终身寿险（分红型）": {
+    "planCode": "1838",
+    "actualPlanCode": "1838",
+    "versionNo": "1838-1",
+    "officialName": "平安颐享世家终身寿险（分红型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安颐享天年养老年金保险（分红型）": {
+    "planCode": "1845",
+    "actualPlanCode": "1845",
+    "versionNo": "1845-2",
+    "officialName": "平安颐享天年养老年金保险（分红型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  },
+  "平安颐享延年（2026）养老年金保险（分红型）": {
+    "planCode": "1841",
+    "actualPlanCode": "1841",
+    "versionNo": "1841-2",
+    "officialName": "平安颐享延年（2026）养老年金保险（分红型）",
+    "clauseContent": "1",
+    "premAttachment": "1"
+  }
+}
