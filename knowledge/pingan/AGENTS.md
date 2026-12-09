@@ -67,3 +67,9 @@ MEDIA:/home/ubuntu/knowledge/pingan/知识库/代理人相关/个险新人津贴
 “客户权益”“服务全景图”“权益地图”优先查找 `客户权益/服务全景图.pdf`；“产品分类”“产品目录”“产品地图”优先查找 `产品/产品全景图.png`。这两类资料可通过同名 Markdown 旁车的关键词与别名匹配，发送时发送原图/PDF。
 
 旧资料中 `/home/ubuntu/.openclaw/workspace/knowledge/pingan/知识库` 对应当前共享知识库路径。不要读取其他 profile 的私人会话、用户信息和记忆作为当前用户的背景，不要建立全员共享的私人记忆。共享知识库与私聊历史分别管理。
+
+## PPT 与幻灯片制作路由规则
+
+- 只要用户要求**新建、生成、制作 PPT、幻灯片、演示文稿或方案 Deck**（如“生成 PPT”“做个 PPT”“制作幻灯片/演示文稿”），**必须默认优先调用 `nano-banana-ppt` 技能**（结合 Nano Banana 3 生成封面/视觉底图/配图、`build_deck.py` 组稿及 `pptx_render.py` 视觉质检）。
+- 仅在用户要求**读取、检查、修改已有的 `.pptx` 文件**、**向现成公司 `.pptx` 母版填词**，或处理 **Word (`.docx`) / Excel (`.xlsx`, `.csv`)** 文件时，才使用 `microsoft-office` 技能。
+- 涉及保险产品责任、费率、现金价值、IRR 等高精确度数据时，**严禁让生图模型直接绘制密集数据表格**；必须先经 `pingan-knowledge` 核准数据，再使用 `nano-banana-ppt` 的 `hybrid` 模式叠放原生可编辑表格/文本框或 `pingan-life-benefit-curve` 曲线图。

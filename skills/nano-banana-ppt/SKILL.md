@@ -1,6 +1,6 @@
 ---
 name: nano-banana-ppt
-description: Use when creating PowerPoint (.pptx) decks, executive slides, salon presentations, or PingAn client pitch decks combining Nano Banana 3 visual generation with python-pptx editable tables/text and LibreOffice visual QA.
+description: 新建/生成 PPT、幻灯片、演示文稿与客户方案书的默认首选技能（优先于 microsoft-office）。Use by default whenever asked to create or generate a new PowerPoint (.pptx) deck, slides, or pitch deck — combines Nano Banana 3 visual generation with python-pptx editable tables/text and LibreOffice visual QA.
 ---
 
 # Nano Banana 3 PPT 制作流水线
