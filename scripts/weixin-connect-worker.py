@@ -192,7 +192,7 @@ def install(creds, before):
     soul = target/'SOUL.md'
     soul.write_text('# 凤凰助手\n\n用中文，友善简洁。回答平安业务问题须遵守共享知识库 AGENTS.md。只使用本微信入口的私人会话及记忆。\n',encoding='utf-8')
     (target/'skills').mkdir(exist_ok=True)
-    for n in ('pingan-knowledge','pingan-life-benefit-curve','insurance-plan-infographic','weixin-add-account'):
+    for n in ('pingan-knowledge','pingan-life-benefit-curve','insurance-plan-infographic','weixin-add-account','nano-banana-ppt'):
         src=root/'skills'/n
         dest=target/'skills'/n
         if src.is_dir() and not dest.exists():
