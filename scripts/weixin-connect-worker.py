@@ -47,7 +47,7 @@ qr = work / '微信连接二维码.png'
 progress = work / 'progress.json'
 claim = work / 'claim.json'
 hermes = '/home/ubuntu/.local/bin/hermes'
-config = {'model.default':'gpt-6.2-sol','model.provider':'openai-codex','terminal.cwd':'/home/ubuntu/knowledge/pingan','terminal.backend':'local','platforms.weixin.enabled':'true'}
+config = {'model.default':'deepseek-flash','model.provider':'deepseek','terminal.cwd':'/home/ubuntu/knowledge/pingan','terminal.backend':'local','platforms.weixin.enabled':'true'}
 
 class Expired(Exception):
     pass
