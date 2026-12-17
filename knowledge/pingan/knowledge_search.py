@@ -16,7 +16,7 @@ DB = ROOT.parent / 'knowledge.sqlite'
 CATALOG_PATH = ROOT.parent / 'product_catalog.json'
 
 DECISIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/decisions'
-DECISIONS_MODEL = 'gemini-decision-1'
+DECISIONS_MODEL = 'gemini-decision-2'
 HTTP_TIMEOUT = 12
 OFFICIAL_TIMEOUT = 15
 ARCHIVE_PENALTY = 1.2
@@ -126,7 +126,7 @@ def _api_key():
 
 
 def decide(text, questions):
-    """调用 gemini-decision-1。任何失败返回 None，调用方必须有本地兜底。"""
+    """调用 gemini-decision-2。任何失败返回 None，调用方必须有本地兜底。"""
     key = _api_key()
     if not key or NO_RERANK:
         return None

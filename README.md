@@ -12,17 +12,23 @@
 ```text
 pingan-hermes-ops/
 ├── docs/architecture/          # 全景架构说明文档与 4 张高清架构图
-├── knowledge/pingan/           # 平安业务知识库原文 + FTS5 检索引擎 (knowledge_search.py / AGENTS.md)
-├── skills/                     # 团队原创业务 & 运维 Skills（6 套）
+├── knowledge/pingan/           # 轻量化纯 MD 产品知识库 + FTS5/Gemini Decisions 路由检索
+│   ├── 知识库/                 # 产品纯 MD + 非产品类 22 份 PDF（代理人/客户权益/品牌宣传）
+│   ├── knowledge_search.py     # 意图路由 (--route) / 官网在售查验 (--sale-status) / FTS5 检索
+│   ├── product_catalog.json    # 50 款常用产品与官网险种编码映射表
+│   ├── auto_ingest_pdf.py      # 未收录产品官网 PDF 下载后后台自动转制 Markdown 入库
+│   └── AGENTS.md               # 知识库检索、官网直拉与文件发送铁律
+├── skills/                     # 团队原创业务 & 运维 Skills（7 套）
 │   ├── pingan-knowledge/       # 知识库总控检索及 7 个业务子技能
 │   ├── pingan-life-benefit-curve/   # 寿险/养老生存总利益曲线图生成器 (Node + sharp)
 │   ├── insurance-plan-infographic/  # 保险方案/权益一页纸长图生成器 (Python + Pillow)
+│   ├── nano-banana-ppt/        # Nano Banana 3 视觉生成 + python-pptx 可编辑 PPT 制作
 │   ├── pingan-product-pdf-to-md/    # 新产品条款/费率 PDF -> 结构化 MD 入库规范
-│   ├── weixin-add-account/     # 自助扫码绑定微信独立 Hermes Profile 的运维技能
-│   └── wechat-jielong/         # 微信群原生 `#接龙` 即时/定时发起技能
-├── scripts/                    # 定时打卡、原生接龙与微信多租户自助接入脚本
+│   ├── weixin-add-account/     # 先问姓名 → 拼音建档的微信自助扫码隔离入驻技能
+│   └── wechat-jielong/         # 微信群原生 `#接龙` 即时/定时发起与引用计数技能
+├── scripts/                    # 定时打卡、周四周五扫码提醒、原生接龙与微信实名扩容脚本
 └── services/
-    ├── wechat-bridge/          # Docker 微信群消息监听、WCDB 解密读取与自动化回复桥接
+    ├── wechat-bridge/          # Docker 微信群监听、WCDB 解密、拟人化发信与一键换号重绑 (rebind_account.py)
     └── wechat-selkies/         # Docker 桌面版微信编排模板 (compose.yaml / .env.example / 路由策略)
 ```
 
@@ -32,8 +38,8 @@ pingan-hermes-ops/
 
 本仓库聚焦于**团队原创的业务知识、Skill、桥接代码与运维脚本**，不能单独直接构成一台可运行的完整主机，以下 4 类上游软件、宿主机配置与敏感运行态数据**有意未纳入本仓库**：
 
-1. **上游 AI 框架与运行环境**：`hermes-agent` 本体及其官方 `weixin`（iLink）/ `feishu` 插件、Python / `uv`、Node.js、`sharp` / `Pillow` 依赖包、`ffmpeg`、`gdb` 以及渲染用思源中文字体文件（`NotoSansSC-VF.ttf` / `NotoSerifSC-VF.ttf`）。
-2. **大模型接入与代理网络**：大模型 API Key（支持国产直连模型或海外模型）、`sing-box` 透明代理与订阅节点配置（若选国产模型或直接使用海外云主机，整套跨境代理均无需安装）。
+1. **上游 AI 框架与运行环境**：`hermes-agent` 本体及其官方 `weixin`（iLink）/ `feishu` 插件、Python / `uv`、Node.js、`sharp` / `Pillow` / `PyMuPDF` / `python-pptx` 依赖包、LibreOffice（`soffice`）、`pdftoppm`、`ffmpeg`、`gdb` 以及渲染用思源/文泉驿中文字体文件（`NotoSansSC-VF.ttf` / `NotoSerifSC-VF.ttf` / `WenQuanYi Zen Hei`）。
+2. **大模型接入与代理网络**：大模型 API Key（新接入个人微信默认国产直连 `deepseek-flash`，同时支持按需配置海外模型及 `GEMINI_API_KEY` 用于 `gemini-decision-2` 意图路由与 `gemini-nano-banana-3` PPT 生图）、`sing-box` 透明代理与订阅节点配置（若全部走国产直连模型或直接使用海外云主机，整套跨境代理均无需安装）。
 3. **第三方容器镜像与宿主机运维配置**：`wechat-selkies` 容器镜像本体、Docker 引擎，以及 `systemd` / `journald`、策略路由、内网穿透（如 Tailscale）等宿主机层配置（若不需要在普通微信群内响应 `@助手`，Docker 桌面微信与 `wechat-bridge` 可整套省略）。
 4. **租户运行态、人设与敏感凭据**：`~/.hermes/profiles/` 多租户隔离目录、助手人设 `SOUL.md`、`wcdb_keys.json` / `.env` / `auth.json` / `*.pem` 等密钥凭据、真实聊天记录与状态库（`wechat_history.sqlite` / `state.db` / `wechat-selkies/config/`），以及可通过 `--rebuild` 本地生成的 `knowledge.sqlite`。
 
@@ -55,27 +61,34 @@ pingan-hermes-ops/
 ## 各模块启用说明
 
 ### 1. 平安业务知识库（`knowledge/pingan/`）
-- 包含条款、费率、代理人制度、客户权益、品牌宣传等 Markdown 与官方 PDF 原件，以及检索脚本 [knowledge_search.py](knowledge/pingan/knowledge_search.py)。
-- 为减小仓库体积并保证索引环境一致，生成的 SQLite 数据库 `knowledge.sqlite` 已通过 `.gitignore` 排除。首次部署或更新文档后执行以下命令重建 FTS5 全文索引：
+- **轻量化纯 Markdown 产品库**：`知识库/产品/` 目录统一按险种归类、不再冗余保存大体积产品 PDF（已移除历史产品 PDF 与人工 `已停售归档/` 分类，仅在 `代理人相关/`、`客户权益/`、`品牌宣传/` 保留 22 份非产品原件 PDF 及 `产品全景图.png`）。
+- **前置意图决策 + 官网按需直拉 + 后台自生长**：
+  - [knowledge_search.py](knowledge/pingan/knowledge_search.py) 优先调用 **Gemini Decisions API（`gemini-decision-2`）** 对用户消息做前置意图分类（`--route` / `--intent`）与候选语义重排，并执行严格产品精确匹配防误发校验（不可用时自动降级为本地规则）。
+  - 索要产品条款/费率 PDF 时，依据 [product_catalog.json](knowledge/pingan/product_catalog.json)（50 款常用产品映射）或实时查询平安人寿官网在售（349 款，6 小时缓存）/停售双公开接口直接拉取原版 PDF 缓存至 `/tmp/pingan-official-pdf/`（保留 7 天）；遇到本地未收录产品时，自动拉起 [auto_ingest_pdf.py](knowledge/pingan/auto_ingest_pdf.py) 在后台抽取正文并沉淀 Markdown 至 `知识库/产品/自动收录/` 同时更新 `knowledge.sqlite`。
+  - 询问产品是否在售/停售时，支持 `--sale-status` 直接联动官网实时接口返回准确在售状态与停售日期，不再依赖本地静态归档目录。
+- 为减小仓库体积并保证索引环境一致，生成的 SQLite 数据库 `knowledge.sqlite` 已通过 `.gitignore` 排除。首次部署或更新文档后可执行以下命令重建索引并测试：
 
 ```bash
 # 注意：knowledge_search.py 默认读取 /home/ubuntu/knowledge/pingan 路径；
 # 若部署到其他目录，请按需调整脚本内的 ROOT 与 DB 常量。
 python3 knowledge/pingan/knowledge_search.py --rebuild
 
-# 检索测试
+# 前置意图路由 & 检索测试
+python3 knowledge/pingan/knowledge_search.py --route "发一下御享禧越分红的条款和费率表"
+python3 knowledge/pingan/knowledge_search.py --sale-status "御享金越2026现在还能买吗"
 python3 knowledge/pingan/knowledge_search.py "盛世金越" --limit 5
 python3 knowledge/pingan/knowledge_search.py "居家养老" --files
 ```
 
-### 2. 原创业务 Skills（`skills/`）
+### 2. 原创业务 Skills（`skills/`，共 7 套）
 | Skill 目录 | 用途 | 运行依赖 |
 | --- | --- | --- |
-| `pingan-knowledge` | 知识库路由、产品在售状态、核保/保单/红利/分红演示等 7 个子技能 | Python 3 + `knowledge.sqlite` |
+| `pingan-knowledge` | 前置意图路由、官网在售状态查询、产品条款/费率直拉及核保/红利/分红演示等 7 个子技能 | Python 3 + `knowledge.sqlite` + 可选 `GEMINI_API_KEY` |
 | `pingan-life-benefit-curve` | 寿险/年金逐年利益曲线 PNG 生成与自测脚本 | Node.js + `sharp` |
 | `insurance-plan-infographic` | 产品权益一页纸中文长图渲染 | Python 3 + `Pillow` + 思源黑/宋体 ([Noto CJK](https://github.com/notofonts/noto-cjk)：`NotoSansSC-VF.ttf` / `NotoSerifSC-VF.ttf`，或 `apt install fonts-noto-cjk`) |
+| `nano-banana-ppt` | 结合 Google Nano Banana 3（`gemini-nano-banana-3`）视觉生成与 `python-pptx` 可编辑排版制作 16:9 PPTX/PDF | Python 3 + `python-pptx` + `GEMINI_API_KEY` + LibreOffice (`soffice`) + `pdftoppm` |
 | `pingan-product-pdf-to-md` | 保险条款与费率 PDF 逐页核对入库流程 | 知识库写入环境 + PDF 阅读工具 |
-| `weixin-add-account` | 引导团队成员自助拉取微信绑定二维码并生成隔离 Profile | 配合 `scripts/weixin-connect-worker.py` |
+| `weixin-add-account` | 先问扫码人姓名再出码，按小写 `xing_ming` 拼音自动建档并软链 5 套技能 | 配合 `scripts/weixin-connect-worker.py` |
 | `wechat-jielong` | 群内按指令立即/定时发起、查询、取消原生 `#接龙` 卡片，并支持统计引用接龙中的客户人数 | 配合 `scripts/wechat-jielong.py` 与 `wechat-bridge` |
 
 安装 `pingan-life-benefit-curve` 的 Node 依赖（仓库未提交 `node_modules/`）：
@@ -100,10 +113,14 @@ node scripts/self-test.cjs
    ```bash
    cp services/wechat-bridge/config.example.json services/wechat-bridge/config.json
    # 填写 pelorus_url、mention_triggers、exclude_chats 等本地配置
-   # 登录桌面微信后，在宿主机提取本地 WCDB 解密密钥（需 GDB 与 root/ptrace 权限，切勿提交至 Git）：
+   # 登录桌面微信后，推荐使用一键换号与密钥提取工具（自动提取全部 19 个 WCDB SQLCipher 密钥及零 ptrace 读取 V2 图片密钥，切勿提交至 Git）：
+   sudo python3 services/wechat-bridge/rebind_account.py status
+   # 如需彻底换绑桌面微信账号，可执行：
+   sudo python3 services/wechat-bridge/rebind_account.py rebind
+   # 也可单独提取 WCDB 密钥：
    sudo python3 services/wechat-bridge/wcdb_key_tool.py extract --output services/wechat-bridge/wcdb_keys.json
    ```
-   准备好 `wcdb_keys.json` 后，`wcdb_reader.py` 会在运行时按文件修改时间按需自动解密 SQLCipher 4 + WAL 数据库到内存目录 `/dev/shm/wechat-bridge-ro`；确认路径匹配后部署 `wechat-bridge.service`（`systemd` 服务以 `ubuntu` 用户运行在 `/home/ubuntu/services/wechat-bridge`）。
+   准备好 `wcdb_keys.json` 后，`wcdb_reader.py` 会在运行时按文件修改时间按需自动解密 SQLCipher 4 + WAL 数据库到内存目录 `/dev/shm/wechat-bridge-ro`；`bridge.py` 内置拟人化收发节流与禁自动重试登录保护，并暴露 `127.0.0.1:18790` HTTP 接口（`/status`、`/send`、`/jielong`、`/jielong/cancel`）；确认路径匹配后部署 `wechat-bridge.service`（`systemd` 服务以 `ubuntu` 用户运行在 `/home/ubuntu/services/wechat-bridge`）。
 
 #### 版本强依赖与解密兼容说明（重要）
 - **已验证基线**：`ghcr.io/nickrunning/wechat-selkies@sha256:276a6d1afc2291471462a369560c6ff847c64c831d57cd321259f1ad479bb091`（内置 Linux 微信 `4.1.13.29` amd64）。
@@ -113,18 +130,21 @@ node scripts/self-test.cjs
 - **运维约定**：生产环境已在 [.env.example](services/wechat-selkies/.env.example) 中锁定上述 `sha256` 镜像摘要，**切勿直接拉取 `:latest` 盲升**；若日后确需升级桌面微信版本，务必先在测试环境完整验证密钥提取、WCDB 读库与图片解码后再替换上线。
 
 ### 4. 运维脚本与定时任务（`scripts/`）
-- **工作日打卡（`hermes-workday-checkin.py` / `.sh`）**：结合 [holiday-cn](https://github.com/NateScarlet/holiday-cn) 法定节假日日历自动判定工作日/补班/放假前一晚，向已绑定私聊微信及 `BRIDGE_GROUPS` 指定群发送打卡提醒；部署前请修改脚本顶部的 `BRIDGE_GROUPS` 与路径配置。
-- **自助微信入驻（`weixin-connect-worker.py`）**：与 `skills/weixin-add-account` 配合，为新同事创建独立 `~/.hermes/profiles/wechat-<hash>` 环境、配置 `SOUL.md` 与 `AGENTS.md` 软链并生成绑定二维码。
+- **工作日打卡（`hermes-workday-checkin.py` / `.sh`）**：结合 [holiday-cn](https://github.com/NateScarlet/holiday-cn) 法定节假日日历自动判定工作日/补班/放假前一晚，向已绑定私聊微信（兼容带下划线的小写拼音档案名如 `zhang_san`）及 `BRIDGE_GROUPS` 指定群发送打卡提醒；部署前请修改脚本顶部的 `BRIDGE_GROUPS` 与路径配置。
+- **周四周五扫码提醒（`hermes-saoma-reminder.py` / `.sh`）**：通过 `wechat-bridge`（`POST /send`）向目标团队群定时发送扫码提醒——每周四 `09:25` / `11:05` 提醒「高才」，每周五相同时间提醒「英才、优才」，并支持 `--mode preview/audit/send` 预演与巡检。
+- **自助微信实名入驻（`weixin-connect-worker.py`）**：与 `skills/weixin-add-account` 配合，出码前先询问扫码人姓名并转为小写 `xing_ming` 拼音（重名自动 `_2` 避让，跳过则回退 `wechat-<id>`），默认配置 `deepseek-flash` 模型、自动继承主配置 `fallback_providers` 及 `GEMINI_API_KEY` / `DEEPSEEK_API_KEY`、写入中文 `profile describe` 备注、软链 5 套核心技能（`pingan-knowledge`、`pingan-life-benefit-curve`、`insurance-plan-infographic`、`weixin-add-account`、`nano-banana-ppt`）并热加载上线。
 - **原生微信接龙（`wechat-jielong.py` / `hermes-golf-jielong.sh`）**：通过 `wechat-bridge`（`POST /jielong`、`GET /jielong`、`POST /jielong/cancel`）操作桌面版微信原生接龙表单发出可点击「参与接龙」的卡片，并持久化调度定时接龙队列；`golf-weekly` 子命令每周日自动生成下周一至下周日（`M.D～M.D`）的高尔夫练习接龙；`count` 子命令支持根据引用接龙精确汇总参与客户数（兼容 `+` / `＋` / `➕` 并自动忽略加号后无数字条目）。
 
-建议通过 Hermes 定时任务或系统 Cron 按以下节奏触发（时区 `Asia/Shanghai`）：
+建议通过 Hermes 定时任务或系统 Cron 按以下节奏触发（时区 `Asia/Shanghai`，共 6 项）：
 
 | Cron 表达式 | 执行脚本 | 用途 |
 | :--- | :--- | :--- |
 | `0 0 * * *` | `scripts/hermes-workday-refresh.sh` | 零点判定当日是否为工作日/补班日 |
-| `30 11,12 * * *` | `scripts/hermes-workday-checkin.sh` | 工作日 11:30 / 12:30 发送打卡提醒 |
+| `30 11,12 * * *` | `scripts/hermes-workday-checkin.sh` | 工作日 11:30 / 12:30 发送私聊及大群打卡提醒 |
 | `0 19 * * *` | `scripts/hermes-workday-makeup-eve.sh` | 放假或调休补班前一晚提醒 |
 | `0 12 * * 0` | `scripts/hermes-golf-jielong.sh` | 每周日 12:00 向高尔夫培训群发起下周整周接龙 |
+| `25 9 * * 4,5` | `scripts/hermes-saoma-reminder.sh` | 每周四提醒高才、每周五提醒英才与优才早间 `09:25` 扫码 |
+| `5 11 * * 4,5` | `scripts/hermes-saoma-reminder.sh` | 每周四提醒高才、每周五提醒英才与优才午间 `11:05` 扫码 |
 
 ---
 
