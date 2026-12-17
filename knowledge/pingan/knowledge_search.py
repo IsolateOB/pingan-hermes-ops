@@ -17,7 +17,7 @@ CATALOG_PATH = ROOT.parent / 'product_catalog.json'
 
 DECISIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/decisions'
 DECISIONS_MODEL = 'gemini-decision-2'
-HTTP_TIMEOUT = 12
+HTTP_TIMEOUT = 10
 OFFICIAL_TIMEOUT = 15
 ARCHIVE_PENALTY = 1.2
 MAX_RERANK = 16

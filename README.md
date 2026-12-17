@@ -18,6 +18,8 @@ pingan-hermes-ops/
 │   ├── product_catalog.json    # 50 款常用产品与官网险种编码映射表
 │   ├── auto_ingest_pdf.py      # 未收录产品官网 PDF 下载后后台自动转制 Markdown 入库
 │   └── AGENTS.md               # 知识库检索、官网直拉与文件发送铁律
+├── plugins/                    # 团队原创 Hermes Gateway 插件
+│   └── pingan-file-router/     # post_gateway_admission 零推理直发插件（纯要文件请求免调用主 LLM 秒发）
 ├── skills/                     # 团队原创业务 & 运维 Skills（7 套）
 │   ├── pingan-knowledge/       # 知识库总控检索及 7 个业务子技能
 │   ├── pingan-life-benefit-curve/   # 寿险/养老生存总利益曲线图生成器 (Node + sharp)
@@ -98,6 +100,12 @@ cd skills/pingan-life-benefit-curve
 npm install --no-save sharp
 node scripts/self-test.cjs
 ```
+
+### 2.5 网关零推理直发插件（`plugins/pingan-file-router/`）
+- 通过 Hermes 原生 `post_gateway_admission` 钩子在消息进入主大模型推理之前介入拦截：
+  - 普通闲聊、问答计算、包含指代词（如“刚才那份”）或仅问在售状态的请求会在 `< 1ms` 内直接放行（严格 Fail-open，不阻塞、不误拦）；
+  - 疑似纯索要文件请求调用 `knowledge_search.py --route`（`gemini-decision-2`）；仅当明确判定为 `SEND_MEDIA_ONLY` / `SEND_OFFICIAL_MEDIA` 且目标附件路径真实存在时，直接在网关层返回 `MEDIA:` 附件，实现 **0 次主模型推理、0 推理 Token 秒发**。
+- 部署至 `~/.hermes/plugins/pingan-file-router/`，并通过 `weixin-connect-worker.py` 在新同事扫码入驻时自动软链并启用。
 
 ### 3. 微信群桥接与桌面微信（`services/wechat-bridge/` & `services/wechat-selkies/`）
 > 若分公司**无需在微信群里响应 `@助手` 或群打卡**，仅使用官方 `weixin` 单聊渠道或飞书机器人，可整体跳过这两个目录。

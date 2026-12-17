@@ -153,6 +153,18 @@ def ensure_weixin_plugin(target_home: Path, current_home: Path, root_home: Path)
     cli(target_home.name, 'plugins', 'enable', 'weixin')
 
 
+def ensure_pingan_file_router_plugin(target_home: Path, root_home: Path) -> None:
+    src = root_home / 'plugins' / 'pingan-file-router'
+    if not (src / 'plugin.yaml').is_file():
+        return
+    dest_plugins = target_home / 'plugins'
+    dest_plugins.mkdir(exist_ok=True)
+    dest = dest_plugins / 'pingan-file-router'
+    if not dest.exists() and not dest.is_symlink():
+        dest.symlink_to(src, target_is_directory=True)
+    cli(target_home.name, 'plugins', 'enable', 'pingan-file-router')
+
+
 def secret_json(path: Path, value: dict):
     tmp = path.with_suffix('.tmp')
     tmp.write_text(json.dumps(value, ensure_ascii=False), encoding='utf-8')
@@ -303,6 +315,10 @@ def install(creds, before):
     if any(read_env.get(k) != v for k, v in expected.items()) or not read_record or any(read_record.get(k) != creds[k] for k in ('token', 'base_url', 'user_id')):
         raise Blocked('credential_readback')
     ensure_weixin_plugin(target, current, root)
+    try:
+        ensure_pingan_file_router_plugin(target, root)
+    except Exception:
+        pass
     if owner_name:
         try:
             cli(current.name, 'profile', 'describe', name, '--text', f'{owner_name}（微信 {bot}）')

@@ -1,0 +1,7 @@
+name: pingan-file-router
+version: "1.0.0"
+requires_hermes: ">=0.23.6"
+description: "Pre-LLM short-circuit file router using Gemini Decisions (gemini-decision-2) via post_gateway_admission"
+author: "pingan-hermes-ops"
+provides_hooks:
+  - post_gateway_admission
