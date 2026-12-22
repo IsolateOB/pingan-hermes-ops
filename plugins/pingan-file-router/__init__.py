@@ -13,6 +13,8 @@ import contextlib
 import json
 import logging
 import re
+import time
+import weakref
 from pathlib import Path
 from typing import Any, Optional
 
@@ -23,8 +25,12 @@ PYTHON_BIN = "/usr/bin/python3"
 SUBPROCESS_TIMEOUT = 22.0
 MIN_FILE_CONFIDENCE = 0.75
 
+_gateway_ref: Optional[weakref.ReferenceType[Any]] = None
+_session_store_ref: Optional[weakref.ReferenceType[Any]] = None
+
 _EXCLUDE_RE = re.compile(
     r"(刚才|上一份|那份|这份|上面|那个产品|它的|再发|重发|帮我看看|总结|概括|比较|对比|区别|差异|"
+    r"不是这个|不是这份|不是那个|发错了|不对|换一份|"
     r"解释|解读|计算|算一下|测算|试算|等待期|免责|赔付|怎么买|能不能买|还能买|在不在售|是否在售|"
     r"有没有停售|停售了吗|下架了吗|一页纸|长图|曲线|利益图|PPT|ppt|幻灯片|接龙|二维码|扫码|绑定)"
 )
@@ -116,6 +122,98 @@ def _build_short_circuit_reply(data: dict[str, Any]) -> Optional[str]:
     return "\n".join(valid_media)
 
 
+def _on_pre_gateway_dispatch(
+    gateway: Any = None,
+    session_store: Any = None,
+    **_: Any,
+) -> None:
+    """Passively capture weak references to the gateway/session store for transcript backfill."""
+    global _gateway_ref, _session_store_ref
+    if gateway is not None:
+        with contextlib.suppress(TypeError):
+            _gateway_ref = weakref.ref(gateway)
+    if session_store is not None:
+        with contextlib.suppress(TypeError):
+            _session_store_ref = weakref.ref(session_store)
+    return None
+
+
+async def _record_short_circuit_turn(
+    source: Any,
+    text: str,
+    message_id: str,
+    data: dict[str, Any],
+    reply: str,
+) -> None:
+    """Persist short-circuited user/assistant rows so subsequent turns keep conversation context."""
+    try:
+        if not isinstance(source, dict):
+            logger.debug("pingan-file-router: source snapshot missing; skipping transcript backfill")
+            return
+
+        async_store = None
+        sync_store = None
+        gw = _gateway_ref() if _gateway_ref is not None else None
+        if gw is not None:
+            async_store = getattr(gw, "async_session_store", None)
+            if async_store is None:
+                sync_store = getattr(gw, "session_store", None)
+        if async_store is None and sync_store is None and _session_store_ref is not None:
+            sync_store = _session_store_ref()
+
+        if async_store is None and sync_store is None:
+            logger.debug("pingan-file-router: no session store reference captured; skipping transcript backfill")
+            return
+
+        from gateway.session import SessionSource
+
+        src = SessionSource.from_dict(source)
+        if async_store is not None:
+            entry = await async_store.get_or_create_session(src)
+        else:
+            entry = await asyncio.to_thread(sync_store.get_or_create_session, src)
+        session_id = getattr(entry, "session_id", None)
+        if not session_id:
+            return
+
+        msg_id = str(message_id).strip() if message_id else ""
+        if msg_id:
+            if async_store is not None:
+                dup = await async_store.has_platform_message_id(session_id, msg_id)
+            else:
+                dup = await asyncio.to_thread(sync_store.has_platform_message_id, session_id, msg_id)
+            if dup:
+                return
+
+        ts = time.time()
+        user_row: dict[str, Any] = {"role": "user", "content": text, "timestamp": ts}
+        if msg_id:
+            user_row["platform_message_id"] = msg_id
+
+        file_names = [
+            Path(line[6:].strip()).name
+            for line in reply.splitlines()
+            if line.startswith("MEDIA:")
+        ]
+        names_str = "、".join(file_names) if file_names else str(data.get("product") or "文件")
+        assistant_row: dict[str, Any] = {
+            "role": "assistant",
+            "content": f"[快捷文件路由已发送文件：{names_str}]\n{reply}",
+            "timestamp": ts + 0.001,
+        }
+
+        if async_store is not None:
+            await async_store.append_to_transcript(session_id, user_row)
+            await async_store.append_to_transcript(session_id, assistant_row)
+        else:
+            await asyncio.to_thread(sync_store.append_to_transcript, session_id, user_row)
+            await asyncio.to_thread(sync_store.append_to_transcript, session_id, assistant_row)
+    except asyncio.CancelledError:
+        raise
+    except Exception:
+        logger.warning("pingan-file-router transcript backfill failed (non-fatal)", exc_info=True)
+
+
 async def _on_post_gateway_admission(
     session_key: str = "",
     platform: str = "",
@@ -138,6 +236,8 @@ async def _on_post_gateway_admission(
         if not reply:
             return None
 
+        await _record_short_circuit_turn(source, cleaned, message_id, data, reply)
+
         intent = data.get("intent") or {}
         media_count = sum(1 for line in reply.splitlines() if line.startswith("MEDIA:"))
         logger.info(
@@ -157,5 +257,6 @@ async def _on_post_gateway_admission(
 
 
 def register(ctx: Any) -> None:
-    """Register the post_gateway_admission short-circuit hook."""
+    """Register the pre_gateway_dispatch capture and post_gateway_admission short-circuit hooks."""
+    ctx.register_hook("pre_gateway_dispatch", _on_pre_gateway_dispatch)
     ctx.register_hook("post_gateway_admission", _on_post_gateway_admission)

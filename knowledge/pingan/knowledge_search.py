@@ -59,6 +59,16 @@ PRODUCT_ALIASES = {
     '易核26': ['安医保（易核26'],
     'e生保惠享': ['e生保（惠享版'],
     'e生保加享': ['e生保（加享版'],
+    'vip权益手册': ['VIP会员权益手册'],
+    'vip手册': ['VIP会员权益手册'],
+    'vip会员权益': ['VIP会员权益手册'],
+    '康养权益手册': ['康养服务说明书'],
+    '康养手册': ['康养服务说明书'],
+    '康养说明书': ['康养服务说明书'],
+    '臻颐年手册': ['康养服务说明书'],
+    '家办权益手册': ['平安家族办公室服务手册'],
+    '家办手册': ['平安家族办公室服务手册'],
+    '居家手册': ['平安居家服务手册'],
 }
 ARCHIVE_HINT = re.compile(r'金越|御享分红26|停售|下架|归档|历史版|旧版|老保单')
 FILLERS = ['发给我', '发我', '给我', '发一下', '发一份', '一份', '发送', '帮我', '麻烦', '请问', '谢谢', '请', '把', '的', '吧', '呢', '呀', '啊', '吗', '一下', '我要', '我想', '想要', '需要']
@@ -241,9 +251,9 @@ INTENT_QUESTIONS = {
             'rate': '费率表/保障成本表/费率信息',
             'clause_and_rate': '同时索要条款和费率表',
             'basic_law': '基本法或新人津贴管理办法',
-            'service_map': '客户权益/服务全景图/权益地图',
+            'service_map': '仅指总览性的服务全景图/权益全景图/权益地图（不含具体某项权益手册或说明书，如VIP权益手册、康养说明书、家办手册、安有医手册等）',
             'product_map': '产品全景图/产品目录/产品分类图',
-            'handbook': '健康服务手册（安有医、御享国医等）',
+            'handbook': '各类客户权益手册、服务手册或服务说明书（如VIP会员权益手册、康养服务说明书、家族办公室/居家/就医通/安有医/安有护/生命尊严/私董保健医/御享国医/臻享家医等）',
             'other': '没有索要文件，或其他资料',
         }},
     'wants_archived': {
@@ -272,10 +282,10 @@ def heuristic_intent(text):
         kind = 'basic_law'
     elif re.search(r'产品全景|产品目录|产品分类|产品地图', text):
         kind = 'product_map'
-    elif re.search(r'服务全景|权益地图|客户权益', text):
-        kind = 'service_map'
-    elif re.search(r'手册', text):
+    elif re.search(r'手册|说明书', text):
         kind = 'handbook'
+    elif re.search(r'服务全景|权益全景|权益地图|服务地图', text):
+        kind = 'service_map'
     elif re.search(r'条款', text) and re.search(r'费率', text):
         kind = 'clause_and_rate'
     elif re.search(r'费率|保障成本', text):
@@ -312,10 +322,12 @@ def classify_intent(text):
 
 def alias_stems(text):
     low = text.lower()
+    low_nospace = re.sub(r'\s+', '', low)
     stems, hit = [], []
     for key in sorted(PRODUCT_ALIASES, key=len, reverse=True):
-        if key.lower() in low:
-            if any(key.lower() in h.lower() for h in hit):
+        key_low = key.lower()
+        if key_low in low or key_low in low_nospace:
+            if any(key_low in h.lower() for h in hit):
                 continue
             hit.append(key)
             for s in PRODUCT_ALIASES[key]:
@@ -511,7 +523,7 @@ def doc_kind(name):
     for k in DOC_KINDS:
         if stem.endswith('-' + k):
             return k
-    if '服务手册' in stem:
+    if any(k in stem for k in ('服务手册', '权益手册', '服务说明书', '说明书')):
         return '服务手册'
     return 'other'
 
@@ -530,16 +542,22 @@ def all_files(con):
 
 def file_candidates(rows, query):
     stems, hits = alias_stems(query)
-    shs = shingles(topic_of(query, hits))
-    terms = [t for t in re.split(r'\s+', query.strip()) if t]
+    topic = topic_of(query, hits)
+    shs3 = [s.lower() for s in shingles(topic, n=3, cap=40)]
+    shs2 = [s.lower() for s in shingles(topic, n=2, cap=30)]
+    terms = [t.lower() for t in re.split(r'\s+', topic.strip()) if t]
+    stems_low = [st.lower() for st in stems]
     scored = []
     for r in rows:
+        name_low = r['name'].lower()
+        path_low = r['path'].lower()
         s = 0.0
-        if terms and all(t in r['name'] for t in terms):
+        if terms and all(t in name_low for t in terms):
             s += 100
-        if any(st in r['path'] for st in stems):
+        if any(st in path_low for st in stems_low):
             s += 50
-        s += sum(1 for sh in shs if sh in r['name'])
+        s += sum(1.5 for sh in shs3 if sh in name_low)
+        s += sum(0.5 for sh in shs2 if sh in name_low)
         if s > 0:
             scored.append((s, r))
     scored.sort(key=lambda x: -x[0])
@@ -568,8 +586,10 @@ def select_files(query, file_kind, wants_archived):
         found = [r['path'] for r in (a, b) if r]
         return {'files': found, 'missing_files': [] if len(found) == 2 else ['基本法 2027 PDF 不完整'], 'product': '基本法（2027版）'}
     if file_kind == 'service_map':
-        r = find_one(rows, '服务全景图', ext='.pdf')
-        return {'files': [r['path']] if r else [], 'missing_files': [] if r else ['服务全景图.pdf'], 'product': '服务全景图'}
+        if not re.search(r'手册|说明书|vip|康养|家办|居家|安有医|安有护|就医通|生命尊严|保健医|国医|家医', query, re.I):
+            r = find_one(rows, '服务全景图', ext='.pdf')
+            return {'files': [r['path']] if r else [], 'missing_files': [] if r else ['服务全景图.pdf'], 'product': '服务全景图'}
+        file_kind = 'handbook'
     if file_kind == 'product_map':
         r = find_one(rows, '产品全景图', ext='.png')
         return {'files': [r['path']] if r else [], 'missing_files': [] if r else ['产品全景图.png'], 'product': '产品全景图'}
