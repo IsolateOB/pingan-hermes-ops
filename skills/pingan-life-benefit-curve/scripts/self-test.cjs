@@ -60,7 +60,7 @@ async function main(){
  assert.deepEqual(footerNumberNodes.map(m=>m[2]),['1.75%','1.45%','3.2%']);
  for(const svg of [sourceSvg,customSvg]){
   const colors=[...svg.matchAll(/<text x="(225|525|825)" y="1527" font-size="51" fill="([^"]+)"/g)];
-  assert.deepEqual(colors.map(m=>[Number(m[1]),m[2]]),[[225,'#377DAF'],[525,'#16877D'],[825,'#EC632B']]);
+  assert.deepEqual(colors.map(m=>[Number(m[1]),m[2]]),[[225,'#6BC2B0'],[525,'#E2C382'],[825,'#F2A65A']]);
  }
  const footerLabelNodes=[...customSvg.matchAll(/<text x="(225|525|825)" y="1570" font-size="24"[^>]*>([^<]+)<\/text>/g)];
  assert.deepEqual(footerLabelNodes.map(m=>m[2]),['保证利益','分红利益','总利益']);
