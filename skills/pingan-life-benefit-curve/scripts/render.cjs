@@ -6,23 +6,19 @@ const c={
  bgDark:'#15382F',
  bgLight:'#F5F4EE',
  white:'#FFFEFA',
- darkHeader:'#0C241E',
- darkLine:'#2D5549',
  gold:'#B18851',
  red:'#B23A2E',
  orange:'#C8822A',
  orangeText:'#B8731E',
- blue:'#1F6E65',
+ blue:'#276C78',
+ bonus:'#2D7A5B',
  ink:'#193B33',
  body:'#2D4841',
  muted:'#51655D',
  line:'#D4DED2',
+ divider:'#DDE4DC',
  grid:'#E5EBE6',
- footerMint:'#6BC2B0',
- footerGold:'#E2C382',
- footerAmber:'#F2A65A',
- footerText:'#C3D4CB',
- footerOp:'#8AA39A'
+ op:'#7A8E86'
 };
 const ASSETS_DIR=path.resolve(__dirname,'..','assets');
 let cachedLogos=null;
@@ -43,7 +39,7 @@ async function render(input,dir){
  const tickStep=finalYear>50?10:Math.max(1,Math.round(finalYear/8));
  const ticks=[1];for(let year=tickStep;year<finalYear;year+=tickStep)if(year<finalYear-tickStep*.8)ticks.push(year);ticks.push(finalYear);
  fs.mkdirSync(dir,{recursive:true});
- const W=2800,H=1600,M=80,R=2720,p={l:190,r:2470,t:465,b:1262,max:yMaxWan};
+ const W=2800,H=1600,M=80,R=2720,p={l:190,r:2470,t:415,b:1262,max:yMaxWan};
  const x=t=>p.l+(t-1)/(finalYear-1)*(p.r-p.l),y=v=>p.b-v/10000/p.max*(p.b-p.t);
  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;');
  let a=[];const add=s=>a.push(s);
@@ -53,7 +49,7 @@ async function render(input,dir){
  function line(x1,y1,x2,y2,stroke,width=2,dash=''){add(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}" ${dash?`stroke-dasharray="${dash}"`:''}/>`);}
  function dot(cx,cy,r,fill,stroke='#fff',sw=3){add(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);}
  const cardTop=200,cardBottom=334,splitY=267;
- add(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#EED4A2" stop-opacity=".52"/><stop offset="1" stop-color="#F7EEDB" stop-opacity=".05"/></linearGradient><clipPath id="chartHeaderClip"><rect x="${M}" y="366" width="${R-M}" height="64" rx="18" ry="18"/></clipPath><clipPath id="lowerBandClip"><rect x="0" y="${splitY}" width="${W}" height="${H-splitY}"/></clipPath></defs>`);
+ add(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#EED4A2" stop-opacity=".52"/><stop offset="1" stop-color="#F7EEDB" stop-opacity=".05"/></linearGradient><clipPath id="lowerBandClip"><rect x="0" y="${splitY}" width="${W}" height="${H-splitY}"/></clipPath></defs>`);
  // Two-band canvas: continuous deep emerald lower section + warm light ivory top masthead
  add(`<rect width="${W}" height="${H}" fill="${c.bgDark}"/>`);
  add(`<g clip-path="url(#lowerBandClip)">`);
@@ -91,18 +87,19 @@ async function render(input,dir){
   text(m.x,306,m.value,49,c.ink,700);
   text(m.x+m.value.length*29+18,302,m.unit,26,c.body,400);
  }
- // Framed chart ledger card mounted on the deep emerald lower section
- add(`<rect x="${M+3}" y="373" width="${R-M}" height="994" rx="18" ry="18" fill="#0B221C"/>`);
- add(`<rect x="${M}" y="366" width="${R-M}" height="994" rx="18" ry="18" fill="${c.white}" stroke="#365F52" stroke-width="2"/>`);
- add(`<path d="M ${M+18} 366 L ${R-18} 366 Q ${R} 366 ${R} 384 L ${R} 430 L ${M} 430 L ${M} 384 Q ${M} 366 ${M+18} 366 Z" fill="${c.darkHeader}"/>`);
- line(M,430,R,430,'#365F52',1.5);
- text(p.l,407,'生存总利益（万元）',24,'#FFFCED',700);
- line(1740,398,1798,398,c.footerMint,5,'12 8');text(1820,407,plan.dataScope==='combined-approximate'?'保证利益（原图）':'保证利益',24,'#E5EFEA');
- line(2120,398,2178,398,c.footerAmber,5);text(2196,407,scenario?'含红利利益（测算）':'含红利利益（演示）',24,'#FFFCED');
+ // Unified light rounded card enclosing both the plot and the compact light-ivory footer
+ add(`<rect x="${M+3}" y="371" width="${R-M}" height="1188" rx="18" ry="18" fill="#0B221C"/>`);
+ add(`<rect x="${M}" y="364" width="${R-M}" height="1188" rx="18" ry="18" fill="${c.white}"/>`);
+ add(`<path d="M ${M} 1414 L ${R} 1414 L ${R} 1534 Q ${R} 1552 ${R-18} 1552 L ${M+18} 1552 Q ${M} 1552 ${M} 1534 Z" fill="${c.bgLight}"/>`);
+ line(M,1414,R,1414,c.divider,1.5);
+ add(`<rect x="${M}" y="364" width="${R-M}" height="1188" rx="18" ry="18" fill="none" stroke="#365F52" stroke-width="2"/>`);
  for(let v=0;v<=p.max;v+=yStepWan){const yy=y(v*10000);line(p.l,yy,p.r,yy,c.grid,1.4);text(p.l-24,yy+9,v.toLocaleString('en-US'),23,c.muted,400,'end');}
  line(p.l,p.t,p.l,p.b,'#9FB0A8',2);line(p.l,p.b,p.r,p.b,'#9FB0A8',2);
  for(const t of ticks){line(x(t),p.b,x(t),p.b+10,'#9FB0A8',2);text(x(t),p.b+46,`第${t}年`,24,c.muted,400,'middle');}
  text(2690,p.b+46,'保单年度',24,c.muted,400,'end');
+ text(p.l,1370,'生存总利益（万元）',24,c.muted,700);
+ line(2030,1361,2088,1361,c.blue,5,'12 8');text(2106,1370,plan.dataScope==='combined-approximate'?'保证利益（原图）':'保证利益',24,c.body);
+ line(2380,1361,2438,1361,c.orange,5);text(2456,1370,scenario?'含红利利益（测算）':'含红利利益（演示）',24,c.ink,700);
  line(p.l,y(totalPremium),p.r,y(totalPremium),'#96A59E',2,'7 9');text(p.r+18,y(totalPremium)+7,'主险总保费',22,c.muted);text(p.r+18,y(totalPremium)+41,`${intWan(totalPremium)}万元`,25,c.muted,700);
  const dividendPoints=curve.map(r=>`${x(r.year).toFixed(2)},${y(r.dividend).toFixed(2)}`).join(' ');
  // The guarantee curve only connects supplied values; missing annual guarantee amounts are never invented.
@@ -123,20 +120,20 @@ async function render(input,dir){
  ageLabels(last).forEach((label,i,labels)=>text(2690,y(last.dividend)-53-(labels.length-1-i)*36,label,31,c.ink,700,'end'));text(2690,y(last.dividend)-11,`${fmt(last.dividend)}万元`,38,c.orangeText,700,'end');
  line(x(finalYear)+14,y(last.guaranteed),x(finalYear)+38,y(last.guaranteed),c.blue,2);text(x(finalYear)+45,y(last.guaranteed)-12,'保证利益',24,c.blue);text(x(finalYear)+45,y(last.guaranteed)+27,fmt(last.guaranteed),32,c.blue,700);text(x(finalYear)+45,y(last.guaranteed)+61,'万元',23,c.blue);
  add('</g>');
- if(plan.scopeNote)text(245,560,plan.scopeNote,25,c.muted);
- // Seamless deep-emerald footer band with luminous emerald-mint & champagne-gold metrics
+ if(plan.scopeNote)text(245,510,plan.scopeNote,25,c.muted);
+ // Compact light-ivory summary footer enclosed at the bottom of the main card
  const percent=value=>`${Number((value*100).toFixed(4))}%`;
  const rateCalculation=`保底${percent(rates.guaranteedRate)} + 分红${percent(rates.bonusRate)} = 总${percent(rates.totalRate)}`;
  const rateEquation=`利益计算：${rateCalculation}`;
- line(965,1422,965,1570,c.darkLine,2);line(1840,1422,1840,1570,c.darkLine,2);
- text(525,1455,'利益计算',27,c.footerText,400,'middle');
- for(const item of [{x:225,value:rates.guaranteedRate,label:'保证利益',color:c.footerMint},{x:525,value:rates.bonusRate,label:'分红利益',color:c.footerGold},{x:825,value:rates.totalRate,label:'总利益',color:c.footerAmber}]){
-  text(item.x,1527,percent(item.value),51,item.color,700,'middle');
-  text(item.x,1570,item.label,24,c.footerText,400,'middle');
+ line(965,1432,965,1534,c.line,2);line(1840,1432,1840,1534,c.line,2);
+ text(525,1446,'利益计算',23,c.muted,400,'middle');
+ for(const item of [{x:225,value:rates.guaranteedRate,label:'保证利益',color:c.blue},{x:525,value:rates.bonusRate,label:'分红利益',color:c.bonus},{x:825,value:rates.totalRate,label:'总利益',color:c.orangeText}]){
+  text(item.x,1500,percent(item.value),46,item.color,700,'middle');
+  text(item.x,1531,item.label,21,c.muted,400,'middle');
  }
- text(375,1527,'+',40,c.footerOp,400,'middle');text(675,1527,'=',40,c.footerOp,400,'middle');
- text(1400,1455,plan.dataScope==='combined-approximate'?'原图保证利益倍数':'保证利益倍数',27,c.footerText,400,'middle');text(1400,1527,`${(last.guaranteed/totalPremium).toFixed(2)}倍`,51,c.footerMint,700,'middle');
- text(2275,1455,'含红利利益倍数',27,c.footerText,400,'middle');text(2275,1527,`${(last.dividend/totalPremium).toFixed(2)}倍`,51,c.footerAmber,700,'middle');
+ text(375,1498,'+',36,c.op,400,'middle');text(675,1498,'=',36,c.op,400,'middle');
+ text(1400,1446,plan.dataScope==='combined-approximate'?'原图保证利益倍数':'保证利益倍数',23,c.muted,400,'middle');text(1400,1500,`${(last.guaranteed/totalPremium).toFixed(2)}倍`,46,c.blue,700,'middle');
+ text(2275,1446,'含红利利益倍数',23,c.muted,400,'middle');text(2275,1500,`${(last.dividend/totalPremium).toFixed(2)}倍`,46,c.orangeText,700,'middle');
  const rateNote=scenario?`备注：总演示利率由${percent(rates.sourceTotalRate)}调整为${percent(rates.totalRate)}时，保底${percent(rates.guaranteedRate)}不变，仅分红部分由${percent(rates.sourceBonusRate)}调整为${percent(rates.bonusRate)}。`:'备注：总演示利率调整时，保底保持不变，仅调整分红部分；分红为演示值。';
  add('</g></svg>');
 

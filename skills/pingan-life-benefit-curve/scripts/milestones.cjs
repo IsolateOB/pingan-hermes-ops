@@ -28,7 +28,7 @@ function chooseMilestones({plan,sourceRows,curve,finalYear,chart={}}){
  const interior=years.filter(year=>year!==finalYear);
  // Labels use three staggered lanes rather than a fixed set of four callouts.
  const yMax=chart.yMaxWan??Math.max(...curve.map(r=>r.dividend/10000))*1.2;
- const y=value=>1262-value/10000/yMax*797;
+ const y=value=>1262-value/10000/yMax*847;
  const last=curve.at(-1);
  const boxes=[{left:2310,right:2720,top:y(last.dividend)-105,bottom:y(last.dividend)+5},{left:2500,right:2720,top:y(last.guaranteed)-40,bottom:y(last.guaranteed)+72}];
  const crossesCurve=box=>['dividend','guaranteed'].some(key=>{
@@ -47,14 +47,14 @@ function chooseMilestones({plan,sourceRows,curve,finalYear,chart={}}){
   const row=curve.find(r=>r.year===year);
   const count=(row.age1===null?0:1)+(row.age2===null?0:1);
   const topOffset=Math.max(1,count)*36+24;
-  const candidates=[1010,790,580];
-  const ordered=[...new Set([candidates[index%3],...candidates.filter((_,i)=>i!==index%3),...Array.from({length:20},(_,i)=>580+i*30)])];
+  const candidates=[1000,770,540];
+  const ordered=[...new Set([candidates[index%3],...candidates.filter((_,i)=>i!==index%3),...Array.from({length:22},(_,i)=>530+i*30)])];
   const intersects=(a,b)=>a.left<b.right+18&&a.right+18>b.left&&a.top<b.bottom+18&&a.bottom+18>b.top;
   let selected;
   for(const tx of horizontal){
    for(const ty of ordered){
     const box={left:tx,right:tx+385,top:ty-topOffset,bottom:ty+88};
-    if(box.top>=475&&box.bottom<=1240&&!boxes.some(other=>intersects(box,other))&&!crossesCurve(box)){
+    if(box.top>=425&&box.bottom<=1240&&!boxes.some(other=>intersects(box,other))&&!crossesCurve(box)){
      const below=y(row.dividend)<box.top;
      selected={tx,ty,ax:tx+175,ay:below?box.top-18:box.bottom+10,box};break;
     }

@@ -56,20 +56,23 @@ async function main(){
  assert(customSvg.includes('>1.75%</text>')&&customSvg.includes('>1.45%</text>')&&customSvg.includes('>3.2%</text>'));
  assert(customSvg.includes('>保证利益</text>')&&customSvg.includes('>分红利益</text>')&&customSvg.includes('>总利益</text>'));
  assert(!customSvg.includes('保底1.75%')&&!customSvg.includes('分红1.45%')&&!customSvg.includes('总3.2%'));
- const footerNumberNodes=[...customSvg.matchAll(/<text x="(225|525|825)" y="1527" font-size="51"[^>]*>([^<]+)<\/text>/g)];
+ const footerNumberNodes=[...customSvg.matchAll(/<text x="(225|525|825)" y="1500" font-size="46"[^>]*>([^<]+)<\/text>/g)];
  assert.deepEqual(footerNumberNodes.map(m=>m[2]),['1.75%','1.45%','3.2%']);
  for(const svg of [sourceSvg,customSvg]){
-  const colors=[...svg.matchAll(/<text x="(225|525|825)" y="1527" font-size="51" fill="([^"]+)"/g)];
-  assert.deepEqual(colors.map(m=>[Number(m[1]),m[2]]),[[225,'#6BC2B0'],[525,'#E2C382'],[825,'#F2A65A']]);
+  const colors=[...svg.matchAll(/<text x="(225|525|825)" y="1500" font-size="46" fill="([^"]+)"/g)];
+  assert.deepEqual(colors.map(m=>[Number(m[1]),m[2]]),[[225,'#276C78'],[525,'#2D7A5B'],[825,'#B8731E']]);
+  assert(!svg.includes('#0C241E'),'Old dark top bar above plot must be removed');
+  assert(svg.includes('<text x="190" y="1370" font-size="24"')&&svg.includes('>生存总利益（万元）</text>'),'Unit label must sit below the curve at y=1370');
+  assert(svg.includes('y="1370"')&&svg.includes('>保证利益</text>')&&svg.includes('>含红利利益（'),'Legends must sit below the curve at y=1370');
  }
- const footerLabelNodes=[...customSvg.matchAll(/<text x="(225|525|825)" y="1570" font-size="24"[^>]*>([^<]+)<\/text>/g)];
+ const footerLabelNodes=[...customSvg.matchAll(/<text x="(225|525|825)" y="1531" font-size="21"[^>]*>([^<]+)<\/text>/g)];
  assert.deepEqual(footerLabelNodes.map(m=>m[2]),['保证利益','分红利益','总利益']);
  assert(!customSvg.includes('备注：'));
  assert(!customSvg.includes('总演示利率由'));
  assert(!customSvg.includes('第88年 ·'));
  assert(!customSvg.includes('y="1359"'));
  assert(!customSvg.includes('演示利率')&&!sourceSvg.includes('演示利率'));
- const footerTitleNodes=[...customSvg.matchAll(/<text x="(525|1400|2275)" y="1455"[^>]*text-anchor="middle"[^>]*>([^<]+)<\/text>/g)];
+ const footerTitleNodes=[...customSvg.matchAll(/<text x="(525|1400|2275)" y="1446"[^>]*text-anchor="middle"[^>]*>([^<]+)<\/text>/g)];
  assert.deepEqual(footerTitleNodes.map(m=>m[2]),['利益计算','保证利益倍数','含红利利益倍数']);
  const titleCenters=footerTitleNodes.map(m=>Number(m[1]));assert.equal(titleCenters[1]-titleCenters[0],titleCenters[2]-titleCenters[1]);
  assert(customResult.rateNote.includes('保底1.75%不变，仅分红部分由1.22%调整为1.45%'));
