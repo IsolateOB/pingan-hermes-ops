@@ -3,6 +3,18 @@ const {normalize,sharpRuntime}=require('./model.cjs');
 const fmt=v=>(v/10000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const intWan=v=>(v/10000).toLocaleString('en-US');
 const c={red:'#C81020',orange:'#EC632B',blue:'#377DAF',teal:'#16877D',ink:'#252E36',muted:'#67737C',grid:'#E3E7EA'};
+const ASSETS_DIR=path.resolve(__dirname,'..','assets');
+let cachedLogos=null;
+function loadBrandLogos(){
+ if(cachedLogos)return cachedLogos;
+ const pinganPath=path.join(ASSETS_DIR,'logo-pingan.png');
+ const fengmingPath=path.join(ASSETS_DIR,'logo-fengming.png');
+ cachedLogos={
+  pingan:`data:image/png;base64,${fs.readFileSync(pinganPath).toString('base64')}`,
+  fengming:`data:image/png;base64,${fs.readFileSync(fengmingPath).toString('base64')}`
+ };
+ return cachedLogos;
+}
 async function render(input,dir){
  const {plan,sourceRows,curve,scenario,rates,finalYear,milestoneYears,yMaxWan,yStepWan,stem,callouts,selection}=normalize(input);
  const sharp=sharpRuntime(),totalPremium=plan.totalPremium,last=curve.at(-1);
@@ -17,10 +29,18 @@ async function render(input,dir){
  function text(tx,ty,s,size=28,fill=c.ink,weight=400,anchor='start'){add(`<text x="${tx}" y="${ty}" font-size="${size}" fill="${fill}" font-weight="${weight}" text-anchor="${anchor}">${esc(s)}</text>`);}
  function line(x1,y1,x2,y2,stroke,width=2,dash=''){add(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}" ${dash?`stroke-dasharray="${dash}"`:''}/>`);}
  function dot(cx,cy,r,fill,stroke='#fff',sw=3){add(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);}
- add(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FDF1E9" stop-opacity=".7"/><stop offset="1" stop-color="#FDF1E9" stop-opacity=".05"/></linearGradient></defs><rect width="${W}" height="${H}" fill="white"/><g font-family="Microsoft YaHei, sans-serif">`);
+ add(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FDF1E9" stop-opacity=".7"/><stop offset="1" stop-color="#FDF1E9" stop-opacity=".05"/></linearGradient></defs><rect width="${W}" height="${H}" fill="white"/><g font-family="Microsoft YaHei, sans-serif">`);
  for(let i=0;i<5;i++)for(let j=0;j<5;j++)dot(65+j*16,70+i*16,Math.max(3,7-j*.8),c.red,c.red,0);
  text(170,119,plan.insured2?'双被保险人 · 生存总利益曲线':'生存总利益曲线',65,c.red,700);
  text(173,180,plan.product,30,c.muted);
+ if(plan.chart?.showLogos!==false){
+  const logos=loadBrandLogos();
+  add(`<g data-brand-logos="pingan-fengming">`);
+  add(`<image x="1803" y="76" width="508" height="84" href="${logos.pingan}" xlink:href="${logos.pingan}" preserveAspectRatio="xMidYMid meet"/>`);
+  line(2345,80,2345,148,'#D6DCE1',2);
+  add(`<image x="2379" y="62" width="341" height="104" href="${logos.fengming}" xlink:href="${logos.fengming}" preserveAspectRatio="xMidYMid meet"/>`);
+  add(`</g>`);
+ }
  line(80,213,2720,213,'#E8EAEC',2);
  text(85,267,'投保案例',24,c.muted);text(85,313,`被保人1：${plan.insured1.age}岁${plan.insured1.sex}`,31,c.ink,700);if(plan.insured2)text(85,355,`被保人2：${plan.insured2.age}岁${plan.insured2.sex}`,31,c.ink,700);
  for(const m of [{x:850,label:'年交保费',value:intWan(plan.annualPremium),unit:'万元'},{x:1480,label:'交费期间',value:String(plan.paymentYears),unit:'年'},{x:2100,label:'主险累计保费',value:intWan(totalPremium),unit:'万元'}]){line(m.x-65,244,m.x-65,330,'#E6E8EB',2);text(m.x,268,m.label,24,c.muted);text(m.x,330,m.value,51,c.red,700);text(m.x+m.value.length*30+18,326,m.unit,27);}

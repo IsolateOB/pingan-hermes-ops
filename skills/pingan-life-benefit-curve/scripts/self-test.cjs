@@ -36,6 +36,7 @@ async function main(){
  assert(sourceSvg.includes(`>${fixture.product}</text>`));
  assert(sourceSvg.includes('第10年 · 回本'));
  assert(sourceSvg.includes('被保人1：105岁')&&sourceSvg.includes('被保人2：105岁'));
+ assert(sourceSvg.includes('data-brand-logos="pingan-fengming"')&&(sourceSvg.match(/<image /g)||[]).length===2,'Header must embed both Ping An and Fengming logos');
  const scenario=structuredClone(fixture);
  scenario.scenario={growthRate:.032,baseYear:10,userRequest:'Regression test: explicitly reproduce the requested 3.2% scenario',baseReason:'Source jump in year 10; stable growth begins in year 11'};
  const modeled=normalize(scenario);

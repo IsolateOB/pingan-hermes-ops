@@ -42,7 +42,8 @@ function chooseMilestones({plan,sourceRows,curve,finalYear,chart={}}){
  });
  const callouts=chart.callouts??interior.map((year,index)=>{
   const px=190+(year-1)/(finalYear-1)*2280;
-  const horizontal=[...new Set([px-170,px-340,px+15,px-80,px-520,...Array.from({length:16},(_,i)=>245+i*120)].map(value=>clamp(value,245,2070)))];
+  const fallbackX=Array.from({length:31},(_,i)=>clamp(245+i*60,245,2070)).sort((a,b)=>Math.abs(a+175-px)-Math.abs(b+175-px));
+  const horizontal=[...new Set([px-170,px-340,px+15,px-80,px-520,...fallbackX].map(value=>clamp(value,245,2070)))];
   const row=curve.find(r=>r.year===year);
   const count=(row.age1===null?0:1)+(row.age2===null?0:1);
   const topOffset=Math.max(1,count)*36+24;
