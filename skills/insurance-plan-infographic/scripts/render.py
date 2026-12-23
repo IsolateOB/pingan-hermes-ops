@@ -16,8 +16,8 @@ GOLD = "#B18851"
 MARGIN = 56
 ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
 DEFAULT_LOGOS = (
-    {"file": "logo-pingan.png", "height": 48, "y_offset": 2},
-    {"file": "logo-fengming.png", "height": 60, "y_offset": 0},
+    {"file": "logo-pingan.png", "height": 72, "y_offset": 0},
+    {"file": "logo-fengming.png", "height": 72, "y_offset": 0},
 )
 TOKEN = re.compile(
     r"[A-Za-z0-9][A-Za-z0-9.,%/+–-]*(?:[ \t]?(?:万元|元|积分|个月|岁|天|周|次|年))?[）。、，；：？！]?"
@@ -168,11 +168,14 @@ def draw_masthead_content(c, eyebrow, eyebrow_lines, title_x, title_y, title_lin
     c.lines(title_x, subtitle_y, subtitle_lines, 23, 32, color=MUTED)
     if logo_dims:
         cx = right - logo_block_w
-        mid_y = (title_y + 58 + (44 if eyebrow else title_y)) / 2 + 4
+        top_anchor = 44 if eyebrow else title_y
+        max_h = max(d[2] for d in logo_dims)
+        mid_y = top_anchor + max_h / 2
+        div_half = round(max_h * 0.36)
         for idx, (logo_path, w, h, y_off) in enumerate(logo_dims):
             if idx:
                 div_x = cx + logo_gap
-                c.line((div_x, mid_y - 24, div_x, mid_y + 24), "#CFCBC0")
+                c.line((div_x, mid_y - div_half, div_x, mid_y + div_half), "#CFCBC0")
                 cx = div_x + 2 + logo_gap
             c.image(cx, mid_y - h / 2 + y_off, w, h, logo_path)
             cx += w
