@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 PAPER, WHITE, INK = "#15382F", "#FFFEFA", "#193B33"
 LIGHT_TOP, DARK_HEADER, DARK_LINE = "#F5F4EE", "#0C241E", "#2D5549"
 BODY, MUTED, LINE = "#2D4841", "#51655D", "#D4DED2"
-GOLD = "#B18851"
+GOLD, GOLD_TEXT, GOLD_LINE = "#B18851", "#7F571E", "#E2D3B0"
 MARGIN = 56
 ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
 DEFAULT_LOGOS = (
@@ -277,6 +277,43 @@ def table_columns(spec, width):
     return keys, positions
 
 
+def resolve_milestone_details(spec, keys):
+    config = spec.get("multiple_milestones")
+    if not config:
+        return {}
+    if not isinstance(config, dict):
+        raise ValueError("multiple_milestones must be an object")
+    col_key = config.get("column")
+    if col_key not in keys:
+        raise ValueError(f"multiple_milestones column {col_key!r} is not in table columns")
+    base = config.get("base")
+    if isinstance(base, bool) or not isinstance(base, (int, Decimal)):
+        raise ValueError("multiple_milestones base must be a positive finite number")
+    base_dec = Decimal(base)
+    if not base_dec.is_finite() or base_dec <= 0:
+        raise ValueError("multiple_milestones base must be a positive finite number")
+    first_label = config.get("first_label", "首次超总保费（1倍）")
+    label_tpl = config.get("label", "超 {n} 倍总保费")
+    if not isinstance(first_label, str) or not isinstance(label_tpl, str):
+        raise ValueError("multiple_milestones labels must be strings")
+    reached = 0
+    annotations = {}
+    for index, row in enumerate(spec["rows"]):
+        cell = row.get(col_key)
+        raw_val = cell["value"] if isinstance(cell, dict) else cell
+        if isinstance(raw_val, bool) or not isinstance(raw_val, (int, Decimal)):
+            continue
+        val = Decimal(raw_val)
+        if not val.is_finite() or val < base_dec:
+            continue
+        mult = int(val // base_dec)
+        if mult > reached:
+            reached = mult
+            text = first_label.format(n=mult) if mult == 1 else label_tpl.format(n=mult)
+            annotations[index] = (col_key, text)
+    return annotations
+
+
 def draw_table(c, spec, right, y):
     keys, positions = table_columns(spec, right - MARGIN)
     unit = spec.get("unit", "")
@@ -297,34 +334,45 @@ def draw_table(c, spec, right, y):
     y += header_height
     if not spec["rows"]:
         raise ValueError("The table needs at least one row")
+    milestone_annotations = resolve_milestone_details(spec, keys)
+    prev_highlighted = False
     for index, row in enumerate(spec["rows"]):
         if set(row) != set(keys):
             raise ValueError(f"Row {index + 1} fields differ from the table columns")
+        milestone_col, milestone_text = milestone_annotations.get(index, (None, ""))
         prepared = []
         for col, start, end, align in positions:
             cell = row[col["key"]]
             detail = cell.get("detail", "") if isinstance(cell, dict) else ""
+            if not detail and milestone_col == col["key"]:
+                detail = milestone_text
             value = display(cell["value"] if isinstance(cell, dict) else cell)
             cell_width = end - start - 32
             role = "bold" if col.get("accent") else "regular"
             lines = c.wrap(value, cell_width, 22, role)
-            detail_lines = c.wrap(detail, cell_width + 8, 16) if detail else []
+            detail_lines = c.wrap(detail, cell_width + 8, 16, "bold") if detail else []
             height = len(lines) * 27 + len(detail_lines) * 21
             prepared.append((lines, detail_lines, height, role))
         row_height = max(40, max(cell[2] for cell in prepared) + 14)
         has_detail = any(cell[1] for cell in prepared)
-        base, emphasis = ("#F7EEDB", "#EEE7CC") if has_detail else (
+        base, emphasis = ("#F7EEDB", "#EFE2C2") if has_detail else (
             (WHITE, "#EAF2EA") if index % 2 else ("#F0F4ED", "#E1ECE0"))
         c.box((MARGIN, y, right, y + row_height), base)
-        for (col, start, end, align), (lines, details, height, role) in zip(positions, prepared):
+        for col, start, end, _ in positions:
             if col.get("accent"):
                 c.box((start, y, end, y + row_height), emphasis)
+        if has_detail and prev_highlighted:
+            c.line((MARGIN, y, right, y), GOLD_LINE)
+        if has_detail:
+            c.box((MARGIN, y, MARGIN + 4, y + row_height), GOLD)
+        for (col, start, end, align), (lines, details, height, role) in zip(positions, prepared):
             x = start + 16 if align == "left" else end - 16
             top = y + (row_height - height) // 2
             if lines == ["—"] and not details:
                 top += 8
             c.lines(x, top, lines, 22, 27, color=INK, role=role, align=align)
-            c.lines(x, top + len(lines) * 27, details, 16, 21, color=MUTED, align=align)
+            c.lines(x, top + len(lines) * 27, details, 16, 21, color=GOLD_TEXT, role="bold", align=align)
+        prev_highlighted = has_detail
         y += row_height
     c.line((MARGIN, y, right, y), "#365F52")
     return y + 32
