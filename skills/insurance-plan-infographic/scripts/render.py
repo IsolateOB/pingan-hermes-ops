@@ -741,16 +741,19 @@ def main():
     if args.width < 720 or args.out.suffix.lower() != ".png":
         parser.error("Set --width to at least 720 and use a .png output path")
     windows = Path("C:/Windows/Fonts")
+    cloud_fonts = Path("/home/ubuntu/.hermes/share/fonts/insurance-plan-infographic")
     try:
-        regular = font_path(args.font, [windows / "NotoSansSC-VF.ttf", windows / "msyh.ttc",
+        regular = font_path(args.font, [cloud_fonts / "NotoSansSC-VF.ttf", windows / "NotoSansSC-VF.ttf",
+                                      windows / "msyh.ttc",
                                       "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"],
                             required=True)
         bold = font_path(args.bold_font, [regular] if args.font else [
-            windows / "NotoSansSC-VF.ttf", windows / "msyhbd.ttc",
+            cloud_fonts / "NotoSansSC-VF.ttf", windows / "NotoSansSC-VF.ttf", windows / "msyhbd.ttc",
             "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
         ])
         title = font_path(args.title_font, [bold or regular] if args.font else [
-            windows / "NotoSerifSC-VF.ttf", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
+            cloud_fonts / "NotoSerifSC-VF.ttf", windows / "NotoSerifSC-VF.ttf",
+            "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
         ])
         tool_mod = None
         if has_rights:

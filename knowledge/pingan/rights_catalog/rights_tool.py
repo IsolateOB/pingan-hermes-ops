@@ -451,6 +451,7 @@ def _validate_header_layout(catalog, width=1120):
         }
 
     windows = Path("C:/Windows/Fonts")
+    cloud_fonts = Path("/home/ubuntu/.hermes/share/fonts/insurance-plan-infographic")
     def find_font(candidates):
         for cand in candidates:
             p = Path(cand)
@@ -458,7 +459,7 @@ def _validate_header_layout(catalog, width=1120):
                 return p
         return None
 
-    regular = find_font([windows / "NotoSansSC-VF.ttf", windows / "msyh.ttc",
+    regular = find_font([cloud_fonts / "NotoSansSC-VF.ttf", windows / "NotoSansSC-VF.ttf", windows / "msyh.ttc",
                          "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"])
     if not regular:
         return {
@@ -467,9 +468,9 @@ def _validate_header_layout(catalog, width=1120):
             "errors": [],
             "warnings": ["CJK font not found; skipped header layout width check"],
         }
-    bold = find_font([windows / "NotoSansSC-VF.ttf", windows / "msyhbd.ttc",
+    bold = find_font([cloud_fonts / "NotoSansSC-VF.ttf", windows / "NotoSansSC-VF.ttf", windows / "msyhbd.ttc",
                       "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"]) or regular
-    title_f = find_font([windows / "NotoSerifSC-VF.ttf",
+    title_f = find_font([cloud_fonts / "NotoSerifSC-VF.ttf", windows / "NotoSerifSC-VF.ttf",
                          "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc"]) or bold
 
     faces = {"regular": regular, "bold": bold, "title": title_f}
