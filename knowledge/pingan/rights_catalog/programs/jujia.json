@@ -1,0 +1,1947 @@
+{
+  "schema_version": 1,
+  "program_id": "jujia",
+  "program_name": "平安居家会员服务",
+  "track": "eldercare",
+  "track_label": "养老",
+  "sources": [
+    {
+      "path": "知识库/客户权益/平安居家服务手册(2026.7).md",
+      "version": "2026年7月版",
+      "sha256": "58d971a5f7361e171cad532ea714611264e69001342591df44199481561e90d2",
+      "kind": "markdown"
+    }
+  ],
+  "entry_points": [
+    "平安金管家 App：我的 → 居家会员专区 → 权益特色",
+    "平安管家服务号/小程序 → 个人中心 → 我的权益；生活管家电话 4008795511"
+  ],
+  "disclaimer": "居家权益为保险合同之外的增值服务；部分监测依赖自费设备，第三方付费服务另行收费，具体产品范围与资格以平安人寿实际查询为准。",
+  "tiers": [
+    {
+      "id": "jujia.v0",
+      "tier_code": "v0",
+      "name": "居家V0",
+      "rank": 1,
+      "badge": "1份限定权益 · 30年",
+      "threshold": {
+        "basis": "new_policy_total",
+        "unit": "wan",
+        "new_policy_min_wan": 108,
+        "new_and_old_min_wan": null,
+        "designated_product_min_wan": 40,
+        "annual_min_wan": null,
+        "vip_std_min_wan": null,
+        "lifetime_paid_min_wan": null,
+        "summary": "特定产品新单总保费≥108万元，其中指定产品≥40万元",
+        "prerequisites": [
+          "须同时满足特定产品总保费与其中指定产品保费两项门槛",
+          "服务期间30年"
+        ]
+      },
+      "entitlement": {
+        "quota": "1份限定权益",
+        "beneficiaries": "本人、配偶、父母、配偶父母、祖父母、外祖父母、子女或兄弟姐妹",
+        "duration": "30年"
+      },
+      "render_modes": {
+        "compact": {
+          "title": "平安居家会员 · V0",
+          "badge": "1份限定权益 · 30年",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：特定产品新单总保费 ≥ 108 万元，其中指定产品 ≥ 40 万元。",
+            "服务期 30 年 · 1 份限定权益，可指定本人、配偶、父母、子女等亲属使用。"
+          ],
+          "cards": [
+            {
+              "title": "管家与健康管理",
+              "lines": [
+                "智能/医生/生活管家不限次（专线 4008795511）。",
+                "睡眠守护基础版1次/年、营养/稳肌/心肺/单病各1次/年、多病共管1次。",
+                "用药管理不限次、前沿干预协助1次/年。"
+              ]
+            },
+            {
+              "title": "医疗、安全与照护",
+              "lines": [
+                "就医宝典/全球找药不限次；名医咨询/门诊/普通陪诊/海外协助各1次/年。",
+                "住院/入院/出院/住院照护/居家上门照护各1次；应急上门1次/年。"
+              ]
+            }
+          ]
+        },
+        "full": {
+          "title": "平安居家会员 · V0 权益明细",
+          "badge": "1份限定权益 · 30年",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：特定产品新单总保费 ≥ 108 万元，其中指定产品 ≥ 40 万元。",
+            "服务期 30 年 · 1 份限定权益，按五大服务类别完整配置 29 项居家服务。"
+          ],
+          "matrix": {
+            "columns": [
+              {
+                "key": "category",
+                "label": "服务类别",
+                "weight": 1.05,
+                "align": "center",
+                "merge": true,
+                "role": "category"
+              },
+              {
+                "key": "item",
+                "label": "服务项目",
+                "weight": 1.34,
+                "align": "center",
+                "merge": true,
+                "role": "group"
+              },
+              {
+                "key": "content",
+                "label": "服务内容",
+                "weight": 2.45,
+                "align": "left",
+                "span_align": "center",
+                "role": "item"
+              },
+              {
+                "key": "detail",
+                "label": "核心服务说明",
+                "weight": 3.8,
+                "align": "left",
+                "role": "detail"
+              },
+              {
+                "key": "quota",
+                "label": "服务次数\n（1份权益）",
+                "weight": 1.36,
+                "align": "center",
+                "merge_key": "quota_group",
+                "role": "quota"
+              }
+            ],
+            "span_empty_left": [
+              "content"
+            ],
+            "rows": [
+              {
+                "category": "居家管家",
+                "item": "",
+                "content": "智能管家",
+                "detail": "7×24h 语音助手，直连医生与生活管家，覆盖安全预警与生活协助",
+                "quota": "不限次",
+                "quota_group": "butler"
+              },
+              {
+                "category": "居家管家",
+                "item": "",
+                "content": "医生管家",
+                "detail": "三甲副高及以上老年医学医生牵头，乐龄评估、建档、问诊与体检解读",
+                "quota": "不限次",
+                "quota_group": "butler"
+              },
+              {
+                "category": "居家管家",
+                "item": "",
+                "content": "生活管家",
+                "detail": "7×24h 线上专线（4008795511），全程权益启用、预约履约与应急响应",
+                "quota": "不限次",
+                "quota_group": "butler"
+              },
+              {
+                "category": "健康管理",
+                "item": "睡眠管理",
+                "content": "睡眠守护计划（基础版）",
+                "detail": "睡眠评估、认知课程与中医调理方案，记录达标后进入90天管理",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "营养管理",
+                "content": "营养咨询及调理",
+                "detail": "营养医生+营养师定制五高/胃肠/术后康复方案（1工作日出具）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "机能改善",
+                "content": "稳肌守护",
+                "detail": "营养与运动结合方案（1工作日出具）+ 3个月服务群持续跟踪",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "机能改善",
+                "content": "心肺耐力管理",
+                "detail": "运动评估后1工作日出方案，持续跟踪优化心肺耐力计划",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "单病管理",
+                "detail": "定制单病专项方案 + 21天社群管理（有效期3个月）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "多病共管",
+                "detail": "疾病整合、药物、生活方式与持续支持多病种协同管理",
+                "quota": "1次"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "用药管理",
+                "detail": "平安药箱+AI药师+医生识别药物冲突与高风险，持续指导",
+                "quota": "不限次"
+              },
+              {
+                "category": "健康管理",
+                "item": "",
+                "content": "前沿干预协助",
+                "detail": "按健康状况对接前沿医疗资源信息与预约协助",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "就医宝典",
+                "detail": "移动健康档案+就医指南，线下就诊上传病历后出具康护计划书",
+                "quota": "不限次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "名医音视频咨询",
+                "detail": "三甲医院主任医师级专家问诊，最快3小时、平均1工作日完成",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "指定专家门诊协助",
+                "detail": "对接31省2.3万+副高及以上专家号源，平均4个专家出诊日内预约",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "就医陪诊",
+                "detail": "48h内反馈，专业陪诊员院内全程陪同最长4小时（覆29省235地市）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "住院协助",
+                "detail": "国内住院（3300+医院/约10工作日）及手术安排（支持开单团队/约5工作日）",
+                "quota": "1次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "入院安排协助",
+                "detail": "代缴押金、入院检查、填表购品及车辆接送至病房（≤4h/50km）",
+                "quota": "1次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "出院安排协助",
+                "detail": "陪办出院手续、整理资料用品及安排离院车辆（≤4h/50km）",
+                "quota": "1次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "住院照护",
+                "detail": "单次最长5天4晚、每天24h一对一护工（4h联系，覆31省716城）",
+                "quota": "1次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "全球找药",
+                "detail": "国内1/先行区3/海外7工作日寻新特药，对接翻译、物流与海关申报",
+                "quota": "不限次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "海外就医协助",
+                "detail": "海外重疾书面咨询或住院协助（48h联系，最快15个对应国家工作日）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家安全",
+                "item": "智能监测",
+                "content": "体征监测",
+                "detail": "睡眠、血压、血糖、心率与血氧全天候智能监测预警",
+                "quota": "不限次",
+                "quota_group": "monitor"
+              },
+              {
+                "category": "居家安全",
+                "item": "智能监测",
+                "content": "行为监测",
+                "detail": "跌倒、紧急求助、久卧及夜间离床未归异常监测预警",
+                "quota": "不限次",
+                "quota_group": "monitor"
+              },
+              {
+                "category": "居家安全",
+                "item": "智能监测",
+                "content": "环境监测",
+                "detail": "烟雾、燃气、漏水与门禁异常监测（高危预警平均1分钟响应）",
+                "quota": "不限次",
+                "quota_group": "monitor"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "上门紧急核实",
+                "detail": "告警联系本人与紧急联系人各3次未通即派专员上门（约3分钟接单）",
+                "quota": "1次/年",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "陪同送医",
+                "detail": "专员到场且120确认需送医时，跟随救护车全程陪同最长3小时",
+                "quota": "1次/年",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "120直付",
+                "detail": "启动陪同送医后，每年1000元额度内直付院前120救护车车费",
+                "quota": "1次/年",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "远程急救指导",
+                "detail": "突发疾病或意外时，平均60秒调起持证医生约15分钟急救指导",
+                "quota": "1次/年",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家照护",
+                "item": "居家上门照护",
+                "content": "护理、康护及护士上门服务",
+                "detail": "24h上门护理 / 60分康护 / 护士上门（压疮或雾化，20-60分）三选一",
+                "quota": "1次"
+              }
+            ]
+          },
+          "cards": [
+            {
+              "title": "权益人与服务入口",
+              "lines": [
+                "指定权益人：本人、配偶、父母、配偶父母、祖父母、外祖父母、子女或兄弟姐妹。",
+                "服务入口：平安金管家 App（居家会员专区）、平安管家服务号/小程序、智能音箱。",
+                "7×24h 生活管家专线：4008795511（权益启用、预约履约与应急响应一站受理）。"
+              ]
+            },
+            {
+              "title": "全国服务覆盖网络",
+              "lines": [
+                "名医覆盖31省187城（2.3万+副高及以上专家）；国内住院覆盖31省322地市（3300+医院）。",
+                "住院照护与入出院协助覆盖31省约716城；普通陪诊覆盖29省235地级行政区；",
+                "居家护理与护士上门覆盖约330城，专项康护覆盖约120城，应急上门覆盖约100城。"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence_quotes": [
+        {
+          "source": "知识库/客户权益/平安居家服务手册(2026.7).md",
+          "quote": "| 居家V0 | 特定产品新单总保费不低于108万元，其中指定产品不低于40万元 | 30年 | 1份限定权益 |"
+        },
+        {
+          "source": "知识库/客户权益/平安居家服务手册(2026.7).md",
+          "quote": "| 睡眠守护计划（基础版） | 1次/年 | 无 | 无 |"
+        }
+      ],
+      "standalone_header": {
+        "eyebrow": "平安居家会员专属礼遇",
+        "title": "平安居家 V0 权益方案",
+        "subtitle": "居家管家 · 健康管理 · 居家医疗 · 居家安全 · 居家照护五大体系（29 项覆盖）",
+        "highlights": [
+          {
+            "label": "达标条件",
+            "value": "≥108",
+            "unit": "万元",
+            "detail": "特定新单 · 指定产品≥40万"
+          },
+          {
+            "label": "服务期限",
+            "value": "30",
+            "unit": "年",
+            "detail": "1份限定权益 · 可指定近亲属"
+          },
+          {
+            "label": "权益明细",
+            "value": "29",
+            "unit": "项覆盖",
+            "detail": "含9项不限次 · 睡眠基础版"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jujia.v1",
+      "tier_code": "v1",
+      "name": "居家V1",
+      "rank": 2,
+      "badge": "1份完整权益 · 终身",
+      "threshold": {
+        "basis": "new_policy_total",
+        "unit": "wan",
+        "new_policy_min_wan": 158,
+        "new_and_old_min_wan": null,
+        "designated_product_min_wan": 60,
+        "annual_min_wan": null,
+        "vip_std_min_wan": null,
+        "lifetime_paid_min_wan": null,
+        "summary": "特定产品新单总保费≥158万元，其中指定产品≥60万元",
+        "prerequisites": [
+          "须同时满足特定产品总保费与其中指定产品保费两项门槛",
+          "服务期间终身"
+        ]
+      },
+      "entitlement": {
+        "quota": "1份完整权益",
+        "beneficiaries": "本人、配偶、父母、配偶父母、祖父母、外祖父母、子女或兄弟姐妹",
+        "duration": "终身"
+      },
+      "render_modes": {
+        "compact": {
+          "title": "平安居家会员 · V1",
+          "badge": "1份完整权益 · 终身",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：特定产品新单总保费 ≥ 158 万元，其中指定产品 ≥ 60 万元。",
+            "终身服务期 · 1 份完整权益，升级睡眠守护高阶版，覆盖医、护、康、安四大场景。"
+          ],
+          "cards": [
+            {
+              "title": "管家与健康管理",
+              "lines": [
+                "智能/医生/生活管家不限次（专线 4008795511）。",
+                "睡眠守护高阶版1次/年、营养/稳肌/心肺/单病各1次/年、多病共管1次。",
+                "用药管理不限次、前沿干预协助1次/年。"
+              ]
+            },
+            {
+              "title": "医疗、安全与照护",
+              "lines": [
+                "就医宝典/全球找药不限次；名医咨询/门诊/普通陪诊/海外协助各1次/年。",
+                "住院/入院/出院/住院照护/居家上门照护各1次；应急上门1次/年。"
+              ]
+            }
+          ]
+        },
+        "full": {
+          "title": "平安居家会员 · V1 权益明细",
+          "badge": "1份完整权益 · 终身",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：特定产品新单总保费 ≥ 158 万元，其中指定产品 ≥ 60 万元。",
+            "终身服务期 · 1 份完整权益，按五大服务类别完整配置 29 项居家服务。"
+          ],
+          "matrix": {
+            "columns": [
+              {
+                "key": "category",
+                "label": "服务类别",
+                "weight": 1.05,
+                "align": "center",
+                "merge": true,
+                "role": "category"
+              },
+              {
+                "key": "item",
+                "label": "服务项目",
+                "weight": 1.34,
+                "align": "center",
+                "merge": true,
+                "role": "group"
+              },
+              {
+                "key": "content",
+                "label": "服务内容",
+                "weight": 2.45,
+                "align": "left",
+                "span_align": "center",
+                "role": "item"
+              },
+              {
+                "key": "detail",
+                "label": "核心服务说明",
+                "weight": 3.8,
+                "align": "left",
+                "role": "detail"
+              },
+              {
+                "key": "quota",
+                "label": "服务次数\n（1份权益）",
+                "weight": 1.36,
+                "align": "center",
+                "merge_key": "quota_group",
+                "role": "quota"
+              }
+            ],
+            "span_empty_left": [
+              "content"
+            ],
+            "rows": [
+              {
+                "category": "居家管家",
+                "item": "",
+                "content": "智能管家",
+                "detail": "7×24h 语音助手，直连医生与生活管家，覆盖安全预警与生活协助",
+                "quota": "不限次",
+                "quota_group": "butler"
+              },
+              {
+                "category": "居家管家",
+                "item": "",
+                "content": "医生管家",
+                "detail": "三甲副高及以上老年医学医生牵头，乐龄评估、建档、问诊与体检解读",
+                "quota": "不限次",
+                "quota_group": "butler"
+              },
+              {
+                "category": "居家管家",
+                "item": "",
+                "content": "生活管家",
+                "detail": "7×24h 线上专线（4008795511），全程权益启用、预约履约与应急响应",
+                "quota": "不限次",
+                "quota_group": "butler"
+              },
+              {
+                "category": "健康管理",
+                "item": "睡眠管理",
+                "content": "睡眠守护计划（高阶版）",
+                "detail": "智能设备睡眠监测（≥14天/6天数据）深度解析 + 90天专属管理",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "营养管理",
+                "content": "营养咨询及调理",
+                "detail": "营养医生+营养师定制五高/胃肠/术后康复方案（1工作日出具）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "机能改善",
+                "content": "稳肌守护",
+                "detail": "营养与运动结合方案（1工作日出具）+ 3个月服务群持续跟踪",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "机能改善",
+                "content": "心肺耐力管理",
+                "detail": "运动评估后1工作日出方案，持续跟踪优化心肺耐力计划",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "单病管理",
+                "detail": "定制单病专项方案 + 21天社群管理（有效期3个月）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "多病共管",
+                "detail": "疾病整合、药物、生活方式与持续支持多病种协同管理",
+                "quota": "1次"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "用药管理",
+                "detail": "平安药箱+AI药师+医生识别药物冲突与高风险，持续指导",
+                "quota": "不限次"
+              },
+              {
+                "category": "健康管理",
+                "item": "",
+                "content": "前沿干预协助",
+                "detail": "按健康状况对接前沿医疗资源信息与预约协助",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "就医宝典",
+                "detail": "移动健康档案+就医指南，线下就诊上传病历后出具康护计划书",
+                "quota": "不限次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "名医音视频咨询",
+                "detail": "三甲医院主任医师级专家问诊，最快3小时、平均1工作日完成",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "指定专家门诊协助",
+                "detail": "对接31省2.3万+副高及以上专家号源，平均4个专家出诊日内预约",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "就医陪诊",
+                "detail": "48h内反馈，专业陪诊员院内全程陪同最长4小时（覆29省235地市）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "住院协助",
+                "detail": "国内住院（3300+医院/约10工作日）及手术安排（支持开单团队/约5工作日）",
+                "quota": "1次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "入院安排协助",
+                "detail": "代缴押金、入院检查、填表购品及车辆接送至病房（≤4h/50km）",
+                "quota": "1次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "出院安排协助",
+                "detail": "陪办出院手续、整理资料用品及安排离院车辆（≤4h/50km）",
+                "quota": "1次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "住院照护",
+                "detail": "单次最长5天4晚、每天24h一对一护工（4h联系，覆31省716城）",
+                "quota": "1次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "全球找药",
+                "detail": "国内1/先行区3/海外7工作日寻新特药，对接翻译、物流与海关申报",
+                "quota": "不限次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "海外就医协助",
+                "detail": "海外重疾书面咨询或住院协助（48h联系，最快15个对应国家工作日）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家安全",
+                "item": "智能监测",
+                "content": "体征监测",
+                "detail": "睡眠、血压、血糖、心率与血氧全天候智能监测预警",
+                "quota": "不限次",
+                "quota_group": "monitor"
+              },
+              {
+                "category": "居家安全",
+                "item": "智能监测",
+                "content": "行为监测",
+                "detail": "跌倒、紧急求助、久卧及夜间离床未归异常监测预警",
+                "quota": "不限次",
+                "quota_group": "monitor"
+              },
+              {
+                "category": "居家安全",
+                "item": "智能监测",
+                "content": "环境监测",
+                "detail": "烟雾、燃气、漏水与门禁异常监测（高危预警平均1分钟响应）",
+                "quota": "不限次",
+                "quota_group": "monitor"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "上门紧急核实",
+                "detail": "告警联系本人与紧急联系人各3次未通即派专员上门（约3分钟接单）",
+                "quota": "1次/年",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "陪同送医",
+                "detail": "专员到场且120确认需送医时，跟随救护车全程陪同最长3小时",
+                "quota": "1次/年",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "120直付",
+                "detail": "启动陪同送医后，每年1000元额度内直付院前120救护车车费",
+                "quota": "1次/年",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "远程急救指导",
+                "detail": "突发疾病或意外时，平均60秒调起持证医生约15分钟急救指导",
+                "quota": "1次/年",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家照护",
+                "item": "居家上门照护",
+                "content": "护理、康护及护士上门服务",
+                "detail": "24h上门护理 / 60分康护 / 护士上门（压疮或雾化，20-60分）三选一",
+                "quota": "1次"
+              }
+            ]
+          },
+          "cards": [
+            {
+              "title": "权益人与服务入口",
+              "lines": [
+                "指定权益人：本人、配偶、父母、配偶父母、祖父母、外祖父母、子女或兄弟姐妹。",
+                "服务入口：平安金管家 App（居家会员专区）、平安管家服务号/小程序、智能音箱。",
+                "7×24h 生活管家专线：4008795511（权益启用、预约履约与应急响应一站受理）。"
+              ]
+            },
+            {
+              "title": "全国服务覆盖网络",
+              "lines": [
+                "名医覆盖31省187城（2.3万+副高及以上专家）；国内住院覆盖31省322地市（3300+医院）。",
+                "住院照护与入出院协助覆盖31省约716城；普通陪诊覆盖29省235地级行政区；",
+                "居家护理与护士上门覆盖约330城，专项康护覆盖约120城，应急上门覆盖约100城。"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence_quotes": [
+        {
+          "source": "知识库/客户权益/平安居家服务手册(2026.7).md",
+          "quote": "| 居家V1 | 特定产品新单总保费不低于158万元，其中指定产品不低于60万元 | 终身 | 1份 |"
+        },
+        {
+          "source": "知识库/客户权益/平安居家服务手册(2026.7).md",
+          "quote": "| 睡眠守护计划（高阶版） | 无 | 1次/年 | 1次/年 |"
+        }
+      ],
+      "standalone_header": {
+        "eyebrow": "平安居家会员专属礼遇",
+        "title": "平安居家 V1 权益方案",
+        "subtitle": "居家管家 · 健康管理 · 居家医疗 · 居家安全 · 居家照护五大体系（29 项全覆盖）",
+        "highlights": [
+          {
+            "label": "达标条件",
+            "value": "≥158",
+            "unit": "万元",
+            "detail": "特定新单 · 指定产品≥60万"
+          },
+          {
+            "label": "服务期限",
+            "value": "终身",
+            "detail": "1份完整权益 · 可指定近亲属"
+          },
+          {
+            "label": "权益明细",
+            "value": "29",
+            "unit": "项全覆盖",
+            "detail": "含9项不限次 · 睡眠高阶版"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jujia.v1_youxiang",
+      "tier_code": "v1_youxiang",
+      "name": "居家V1优享",
+      "rank": 3,
+      "badge": "2份权益 · 终身",
+      "threshold": {
+        "basis": "new_policy_total",
+        "unit": "wan",
+        "new_policy_min_wan": 208,
+        "new_and_old_min_wan": null,
+        "designated_product_min_wan": 80,
+        "annual_min_wan": null,
+        "vip_std_min_wan": null,
+        "lifetime_paid_min_wan": null,
+        "summary": "特定产品新单总保费≥208万元，其中指定产品≥80万元",
+        "prerequisites": [
+          "须同时满足特定产品总保费与其中指定产品保费两项门槛",
+          "含1份限定权益"
+        ]
+      },
+      "entitlement": {
+        "quota": "2份（其中1份为限定权益）",
+        "beneficiaries": "本人、配偶、父母、配偶父母、祖父母、外祖父母、子女或兄弟姐妹",
+        "duration": "终身"
+      },
+      "render_modes": {
+        "compact": {
+          "title": "平安居家会员 · V1优享",
+          "badge": "2份权益 · 终身",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：特定产品新单总保费 ≥ 208 万元，其中指定产品 ≥ 80 万元。",
+            "终身服务期 · 2 份权益（其中 1 份为限定权益），以下次数按每 1 份计算。"
+          ],
+          "cards": [
+            {
+              "title": "管家与健康管理（每份）",
+              "lines": [
+                "智能/医生/生活管家不限次；睡眠守护高阶版1次/年。",
+                "营养/稳肌/心肺/单病各1次/年、多病共管1次、前沿干预1次/年。"
+              ]
+            },
+            {
+              "title": "医疗、安全与照护（每份）",
+              "lines": [
+                "就医宝典/全球找药不限次；名医/门诊/普通陪诊/海外协助各1次/年。",
+                "住院/入院/出院/住院照护/居家上门照护各1次；应急上门1次/年。"
+              ]
+            }
+          ]
+        },
+        "full": {
+          "title": "平安居家会员 · V1优享 权益明细",
+          "badge": "2份权益 · 终身",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：特定产品新单总保费 ≥ 208 万元，其中指定产品 ≥ 80 万元。",
+            "终身服务期 · 2 份权益（含 1 份限定权益），以下为每 1 份对应 29 项服务次数。"
+          ],
+          "matrix": {
+            "columns": [
+              {
+                "key": "category",
+                "label": "服务类别",
+                "weight": 1.05,
+                "align": "center",
+                "merge": true,
+                "role": "category"
+              },
+              {
+                "key": "item",
+                "label": "服务项目",
+                "weight": 1.34,
+                "align": "center",
+                "merge": true,
+                "role": "group"
+              },
+              {
+                "key": "content",
+                "label": "服务内容",
+                "weight": 2.45,
+                "align": "left",
+                "span_align": "center",
+                "role": "item"
+              },
+              {
+                "key": "detail",
+                "label": "核心服务说明",
+                "weight": 3.8,
+                "align": "left",
+                "role": "detail"
+              },
+              {
+                "key": "quota",
+                "label": "服务次数\n（1份权益）",
+                "weight": 1.36,
+                "align": "center",
+                "merge_key": "quota_group",
+                "role": "quota"
+              }
+            ],
+            "span_empty_left": [
+              "content"
+            ],
+            "rows": [
+              {
+                "category": "居家管家",
+                "item": "",
+                "content": "智能管家",
+                "detail": "7×24h 语音助手，直连医生与生活管家，覆盖安全预警与生活协助",
+                "quota": "不限次",
+                "quota_group": "butler"
+              },
+              {
+                "category": "居家管家",
+                "item": "",
+                "content": "医生管家",
+                "detail": "三甲副高及以上老年医学医生牵头，乐龄评估、建档、问诊与体检解读",
+                "quota": "不限次",
+                "quota_group": "butler"
+              },
+              {
+                "category": "居家管家",
+                "item": "",
+                "content": "生活管家",
+                "detail": "7×24h 线上专线（4008795511），全程权益启用、预约履约与应急响应",
+                "quota": "不限次",
+                "quota_group": "butler"
+              },
+              {
+                "category": "健康管理",
+                "item": "睡眠管理",
+                "content": "睡眠守护计划（高阶版）",
+                "detail": "智能设备睡眠监测（≥14天/6天数据）深度解析 + 90天专属管理",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "营养管理",
+                "content": "营养咨询及调理",
+                "detail": "营养医生+营养师定制五高/胃肠/术后康复方案（1工作日出具）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "机能改善",
+                "content": "稳肌守护",
+                "detail": "营养与运动结合方案（1工作日出具）+ 3个月服务群持续跟踪",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "机能改善",
+                "content": "心肺耐力管理",
+                "detail": "运动评估后1工作日出方案，持续跟踪优化心肺耐力计划",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "单病管理",
+                "detail": "定制单病专项方案 + 21天社群管理（有效期3个月）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "多病共管",
+                "detail": "疾病整合、药物、生活方式与持续支持多病种协同管理",
+                "quota": "1次"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "用药管理",
+                "detail": "平安药箱+AI药师+医生识别药物冲突与高风险，持续指导",
+                "quota": "不限次"
+              },
+              {
+                "category": "健康管理",
+                "item": "",
+                "content": "前沿干预协助",
+                "detail": "按健康状况对接前沿医疗资源信息与预约协助",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "就医宝典",
+                "detail": "移动健康档案+就医指南，线下就诊上传病历后出具康护计划书",
+                "quota": "不限次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "名医音视频咨询",
+                "detail": "三甲医院主任医师级专家问诊，最快3小时、平均1工作日完成",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "指定专家门诊协助",
+                "detail": "对接31省2.3万+副高及以上专家号源，平均4个专家出诊日内预约",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "就医陪诊",
+                "detail": "48h内反馈，专业陪诊员院内全程陪同最长4小时（覆29省235地市）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "住院协助",
+                "detail": "国内住院（3300+医院/约10工作日）及手术安排（支持开单团队/约5工作日）",
+                "quota": "1次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "入院安排协助",
+                "detail": "代缴押金、入院检查、填表购品及车辆接送至病房（≤4h/50km）",
+                "quota": "1次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "出院安排协助",
+                "detail": "陪办出院手续、整理资料用品及安排离院车辆（≤4h/50km）",
+                "quota": "1次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "住院照护",
+                "detail": "单次最长5天4晚、每天24h一对一护工（4h联系，覆31省716城）",
+                "quota": "1次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "全球找药",
+                "detail": "国内1/先行区3/海外7工作日寻新特药，对接翻译、物流与海关申报",
+                "quota": "不限次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "海外就医协助",
+                "detail": "海外重疾书面咨询或住院协助（48h联系，最快15个对应国家工作日）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家安全",
+                "item": "智能监测",
+                "content": "体征监测",
+                "detail": "睡眠、血压、血糖、心率与血氧全天候智能监测预警",
+                "quota": "不限次",
+                "quota_group": "monitor"
+              },
+              {
+                "category": "居家安全",
+                "item": "智能监测",
+                "content": "行为监测",
+                "detail": "跌倒、紧急求助、久卧及夜间离床未归异常监测预警",
+                "quota": "不限次",
+                "quota_group": "monitor"
+              },
+              {
+                "category": "居家安全",
+                "item": "智能监测",
+                "content": "环境监测",
+                "detail": "烟雾、燃气、漏水与门禁异常监测（高危预警平均1分钟响应）",
+                "quota": "不限次",
+                "quota_group": "monitor"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "上门紧急核实",
+                "detail": "告警联系本人与紧急联系人各3次未通即派专员上门（约3分钟接单）",
+                "quota": "1次/年",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "陪同送医",
+                "detail": "专员到场且120确认需送医时，跟随救护车全程陪同最长3小时",
+                "quota": "1次/年",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "120直付",
+                "detail": "启动陪同送医后，每年1000元额度内直付院前120救护车车费",
+                "quota": "1次/年",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "远程急救指导",
+                "detail": "突发疾病或意外时，平均60秒调起持证医生约15分钟急救指导",
+                "quota": "1次/年",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家照护",
+                "item": "居家上门照护",
+                "content": "护理、康护及护士上门服务",
+                "detail": "24h上门护理 / 60分康护 / 护士上门（压疮或雾化，20-60分）三选一",
+                "quota": "1次"
+              }
+            ]
+          },
+          "cards": [
+            {
+              "title": "权益人与服务入口",
+              "lines": [
+                "指定权益人：本人、配偶、父母、配偶父母、祖父母、外祖父母、子女或兄弟姐妹。",
+                "服务入口：平安金管家 App（居家会员专区）、平安管家服务号/小程序、智能音箱。",
+                "7×24h 生活管家专线：4008795511（权益启用、预约履约与应急响应一站受理）。"
+              ]
+            },
+            {
+              "title": "全国服务覆盖网络",
+              "lines": [
+                "名医覆盖31省187城（2.3万+副高及以上专家）；国内住院覆盖31省322地市（3300+医院）。",
+                "住院照护与入出院协助覆盖31省约716城；普通陪诊覆盖29省235地级行政区；",
+                "居家护理与护士上门覆盖约330城，专项康护覆盖约120城，应急上门覆盖约100城。"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence_quotes": [
+        {
+          "source": "知识库/客户权益/平安居家服务手册(2026.7).md",
+          "quote": "| 居家V1优享 | 特定产品新单总保费不低于208万元，其中指定产品不低于80万元 | 终身 | 2份，其中1份为限定权益 |"
+        },
+        {
+          "source": "知识库/客户权益/平安居家服务手册(2026.7).md",
+          "quote": "以上均为1份权益对应的次数。"
+        }
+      ],
+      "standalone_header": {
+        "eyebrow": "平安居家会员专属礼遇",
+        "title": "平安居家 V1优享权益",
+        "subtitle": "居家管家 · 健康管理 · 居家医疗 · 居家安全 · 居家照护五大体系（每份 29 项）",
+        "highlights": [
+          {
+            "label": "达标条件",
+            "value": "≥208",
+            "unit": "万元",
+            "detail": "特定新单 · 指定产品≥80万"
+          },
+          {
+            "label": "服务期限",
+            "value": "终身",
+            "detail": "2份权益（含1份限定）· 指定亲属"
+          },
+          {
+            "label": "每份权益明细",
+            "value": "29",
+            "unit": "项全覆盖",
+            "detail": "含9项不限次 · 睡眠高阶版"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jujia.v2",
+      "tier_code": "v2",
+      "name": "居家V2",
+      "rank": 4,
+      "badge": "2份高阶权益 · 终身",
+      "threshold": {
+        "basis": "new_policy_total",
+        "unit": "wan",
+        "new_policy_min_wan": 358,
+        "new_and_old_min_wan": null,
+        "designated_product_min_wan": 140,
+        "annual_min_wan": null,
+        "vip_std_min_wan": null,
+        "lifetime_paid_min_wan": null,
+        "summary": "特定产品新单总保费≥358万元，其中指定产品≥140万元",
+        "prerequisites": [
+          "须同时满足特定产品总保费与其中指定产品保费两项门槛",
+          "服务期间终身"
+        ]
+      },
+      "entitlement": {
+        "quota": "2份完整权益",
+        "beneficiaries": "本人、配偶、父母、配偶父母、祖父母、外祖父母、子女或兄弟姐妹",
+        "duration": "终身"
+      },
+      "render_modes": {
+        "compact": {
+          "title": "平安居家会员 · V2",
+          "badge": "2份高阶权益 · 终身",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：特定产品新单总保费 ≥ 358 万元，其中指定产品 ≥ 140 万元。",
+            "终身服务期 · 2 份高阶权益（以下次数按每 1 份计算），应急上门不限次。"
+          ],
+          "cards": [
+            {
+              "title": "V2 专属健康与名医（每份）",
+              "lines": [
+                "专属：肠道菌群检测1次、用药检测及调理1次、国医点诊1次。",
+                "前沿干预3次/年；名医咨询、专家门诊与高端陪诊(≤8h)各3次/年。"
+              ]
+            },
+            {
+              "title": "高频照护与安全（每份）",
+              "lines": [
+                "住院协助/入院/出院/住院照护/居家上门照护均升至 6 次。",
+                "应急上门不限次（含120直付1000元/年）；智能监测不限次。"
+              ]
+            }
+          ]
+        },
+        "full": {
+          "title": "平安居家会员 · V2 权益明细",
+          "badge": "2份高阶权益 · 终身",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：特定产品新单总保费 ≥ 358 万元，其中指定产品 ≥ 140 万元。",
+            "终身服务期 · 2 份高阶权益，以下为每 1 份对应 32 项高阶服务次数，应急上门不限次。"
+          ],
+          "matrix": {
+            "columns": [
+              {
+                "key": "category",
+                "label": "服务类别",
+                "weight": 1.05,
+                "align": "center",
+                "merge": true,
+                "role": "category"
+              },
+              {
+                "key": "item",
+                "label": "服务项目",
+                "weight": 1.34,
+                "align": "center",
+                "merge": true,
+                "role": "group"
+              },
+              {
+                "key": "content",
+                "label": "服务内容",
+                "weight": 2.45,
+                "align": "left",
+                "span_align": "center",
+                "role": "item"
+              },
+              {
+                "key": "detail",
+                "label": "核心服务说明",
+                "weight": 3.8,
+                "align": "left",
+                "role": "detail"
+              },
+              {
+                "key": "quota",
+                "label": "服务次数\n（1份权益）",
+                "weight": 1.36,
+                "align": "center",
+                "merge_key": "quota_group",
+                "role": "quota"
+              }
+            ],
+            "span_empty_left": [
+              "content"
+            ],
+            "rows": [
+              {
+                "category": "居家管家",
+                "item": "",
+                "content": "智能管家",
+                "detail": "7×24h 语音助手，直连医生与生活管家，覆盖安全预警与生活协助",
+                "quota": "不限次",
+                "quota_group": "butler"
+              },
+              {
+                "category": "居家管家",
+                "item": "",
+                "content": "医生管家",
+                "detail": "三甲副高及以上老年医学医生牵头，乐龄评估、建档、问诊与体检解读",
+                "quota": "不限次",
+                "quota_group": "butler"
+              },
+              {
+                "category": "居家管家",
+                "item": "",
+                "content": "生活管家",
+                "detail": "7×24h 线上专线（4008795511），全程权益启用、预约履约与应急响应",
+                "quota": "不限次",
+                "quota_group": "butler"
+              },
+              {
+                "category": "健康管理",
+                "item": "睡眠管理",
+                "content": "睡眠守护计划（高阶版）",
+                "detail": "智能设备睡眠监测（≥14天/6天数据）深度解析 + 90天专属管理",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "营养管理",
+                "content": "营养咨询及调理",
+                "detail": "营养医生+营养师定制五高/胃肠/术后康复方案（1工作日出具）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "营养管理",
+                "content": "肠道菌群检测",
+                "detail": "营养评估后进行宏基因检测，结合结果定制营养与益生菌调理建议",
+                "quota": "1次"
+              },
+              {
+                "category": "健康管理",
+                "item": "机能改善",
+                "content": "稳肌守护",
+                "detail": "营养与运动结合方案（1工作日出具）+ 3个月服务群持续跟踪",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "机能改善",
+                "content": "心肺耐力管理",
+                "detail": "运动评估后1工作日出方案，持续跟踪优化心肺耐力计划",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "单病管理",
+                "detail": "定制单病专项方案 + 21天社群管理（有效期3个月）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "多病共管",
+                "detail": "疾病整合、药物、生活方式与持续支持多病种协同管理",
+                "quota": "1次"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "用药管理",
+                "detail": "平安药箱+AI药师+医生识别药物冲突与高风险，持续指导",
+                "quota": "不限次"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "用药检测及调理",
+                "detail": "基因检测评估常用药代谢/疗效/不良反应（约1h发货、10工作日出报告）",
+                "quota": "1次"
+              },
+              {
+                "category": "健康管理",
+                "item": "",
+                "content": "前沿干预协助",
+                "detail": "按健康状况对接前沿医疗资源信息与预约协助",
+                "quota": "3次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "就医宝典",
+                "detail": "移动健康档案+就医指南，线下就诊上传病历后出具康护计划书",
+                "quota": "不限次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "国医点诊",
+                "detail": "对接国医大师或岐黄学者级名老中医预约协助",
+                "quota": "1次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "名医音视频咨询",
+                "detail": "三甲医院主任医师级专家问诊，最快3小时、平均1工作日完成",
+                "quota": "3次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "指定专家门诊协助",
+                "detail": "对接31省2.3万+副高及以上专家号源，平均4个专家出诊日内预约",
+                "quota": "3次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "高端就医陪诊",
+                "detail": "24h反馈，院内最长8小时，含单程20公里内接送（覆5900+医院）",
+                "quota": "3次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "住院协助",
+                "detail": "国内住院（3300+医院/约10工作日）及手术安排（支持开单团队/约5工作日）",
+                "quota": "6次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "入院安排协助",
+                "detail": "代缴押金、入院检查、填表购品及车辆接送至病房（≤4h/50km）",
+                "quota": "6次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "出院安排协助",
+                "detail": "陪办出院手续、整理资料用品及安排离院车辆（≤4h/50km）",
+                "quota": "6次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "住院照护",
+                "detail": "单次最长5天4晚、每天24h一对一护工（4h联系，覆31省716城）",
+                "quota": "6次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "全球找药",
+                "detail": "国内1/先行区3/海外7工作日寻新特药，对接翻译、物流与海关申报",
+                "quota": "不限次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "海外就医协助",
+                "detail": "海外重疾书面咨询或住院协助（48h联系，最快15个对应国家工作日）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家安全",
+                "item": "智能监测",
+                "content": "体征监测",
+                "detail": "睡眠、血压、血糖、心率与血氧全天候智能监测预警",
+                "quota": "不限次",
+                "quota_group": "monitor"
+              },
+              {
+                "category": "居家安全",
+                "item": "智能监测",
+                "content": "行为监测",
+                "detail": "跌倒、紧急求助、久卧及夜间离床未归异常监测预警",
+                "quota": "不限次",
+                "quota_group": "monitor"
+              },
+              {
+                "category": "居家安全",
+                "item": "智能监测",
+                "content": "环境监测",
+                "detail": "烟雾、燃气、漏水与门禁异常监测（高危预警平均1分钟响应）",
+                "quota": "不限次",
+                "quota_group": "monitor"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "上门紧急核实",
+                "detail": "告警联系本人与紧急联系人各3次未通即派专员上门（约3分钟接单）",
+                "quota": "不限次",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "陪同送医",
+                "detail": "专员到场且120确认需送医时，跟随救护车全程陪同最长3小时",
+                "quota": "不限次",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "120直付",
+                "detail": "启动陪同送医后，每年1000元额度内直付院前120救护车车费",
+                "quota": "不限次",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "远程急救指导",
+                "detail": "突发疾病或意外时，平均60秒调起持证医生约15分钟急救指导",
+                "quota": "不限次",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家照护",
+                "item": "居家上门照护",
+                "content": "护理、康护及护士上门服务",
+                "detail": "24h上门护理 / 60分康护 / 护士上门（压疮或雾化，20-60分）三选一",
+                "quota": "6次"
+              }
+            ]
+          },
+          "cards": [
+            {
+              "title": "权益人与服务入口",
+              "lines": [
+                "指定权益人：本人、配偶、父母、配偶父母、祖父母、外祖父母、子女或兄弟姐妹。",
+                "服务入口：平安金管家 App（居家会员专区）、平安管家服务号/小程序、智能音箱。",
+                "7×24h 生活管家专线：4008795511（权益启用、预约履约与应急响应一站受理）。"
+              ]
+            },
+            {
+              "title": "全国服务覆盖网络",
+              "lines": [
+                "名医覆盖31省187城（2.3万+副高及以上专家）；国内住院覆盖31省322地市（3300+医院）。",
+                "住院照护与入出院协助覆盖31省约716城；高端陪诊覆盖29省234地市（5900+医院）；",
+                "居家护理与护士上门覆盖约330城，专项康护覆盖约120城，应急上门覆盖约100城。"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence_quotes": [
+        {
+          "source": "知识库/客户权益/平安居家服务手册(2026.7).md",
+          "quote": "| 居家V2 | 特定产品新单总保费不低于358万元，其中指定产品不低于140万元 | 终身 | 2份 |"
+        },
+        {
+          "source": "知识库/客户权益/平安居家服务手册(2026.7).md",
+          "quote": "| 应急上门 | 上门紧急核实 | 1次/年 | 1次/年 | 不限次 |"
+        }
+      ],
+      "standalone_header": {
+        "eyebrow": "平安居家会员高阶礼遇",
+        "title": "平安居家 V2 高阶权益",
+        "subtitle": "居家管家 · 健康管理 · 居家医疗 · 居家安全 · 居家照护五大体系（每份 32 项高阶）",
+        "highlights": [
+          {
+            "label": "达标条件",
+            "value": "≥358",
+            "unit": "万元",
+            "detail": "特定新单 · 指定产品≥140万"
+          },
+          {
+            "label": "服务期限",
+            "value": "终身",
+            "detail": "2份完整高阶权益 · 可指定亲属"
+          },
+          {
+            "label": "每份权益明细",
+            "value": "32",
+            "unit": "项高阶覆盖",
+            "detail": "含13项不限次 · 应急不限次"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jujia.v2_youxiang",
+      "tier_code": "v2_youxiang",
+      "name": "居家V2优享",
+      "rank": 5,
+      "badge": "3份高阶权益 · 终身",
+      "threshold": {
+        "basis": "new_policy_total",
+        "unit": "wan",
+        "new_policy_min_wan": 408,
+        "new_and_old_min_wan": null,
+        "designated_product_min_wan": 160,
+        "annual_min_wan": null,
+        "vip_std_min_wan": null,
+        "lifetime_paid_min_wan": null,
+        "summary": "特定产品新单总保费≥408万元，其中指定产品≥160万元",
+        "prerequisites": [
+          "须同时满足特定产品总保费与其中指定产品保费两项门槛",
+          "含1份限定权益"
+        ]
+      },
+      "entitlement": {
+        "quota": "3份（其中1份为限定权益）",
+        "beneficiaries": "本人、配偶、父母、配偶父母、祖父母、外祖父母、子女或兄弟姐妹",
+        "duration": "终身"
+      },
+      "render_modes": {
+        "compact": {
+          "title": "平安居家会员 · V2优享",
+          "badge": "3份高阶权益 · 终身",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：特定产品新单总保费 ≥ 408 万元，其中指定产品 ≥ 160 万元。",
+            "终身服务期 · 3 份高阶权益（含 1 份限定权益），以下次数按每 1 份计算。"
+          ],
+          "cards": [
+            {
+              "title": "V2 专属健康与名医（每份）",
+              "lines": [
+                "肠道菌群检测1次、用药检测及调理1次、国医点诊1次。",
+                "前沿干预3次/年；名医咨询、专家门诊与高端陪诊(≤8h)各3次/年。"
+              ]
+            },
+            {
+              "title": "高频照护与安全（每份）",
+              "lines": [
+                "住院协助/入院/出院/住院照护/居家上门照护各 6 次。",
+                "应急上门不限次（含120直付1000元/年）；智能监测不限次。"
+              ]
+            }
+          ]
+        },
+        "full": {
+          "title": "平安居家会员 · V2优享 权益明细",
+          "badge": "3份高阶权益 · 终身",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：特定产品新单总保费 ≥ 408 万元，其中指定产品 ≥ 160 万元。",
+            "终身服务期 · 3 份高阶权益（含 1 份限定权益），以下为每 1 份对应 32 项高阶服务次数。"
+          ],
+          "matrix": {
+            "columns": [
+              {
+                "key": "category",
+                "label": "服务类别",
+                "weight": 1.05,
+                "align": "center",
+                "merge": true,
+                "role": "category"
+              },
+              {
+                "key": "item",
+                "label": "服务项目",
+                "weight": 1.34,
+                "align": "center",
+                "merge": true,
+                "role": "group"
+              },
+              {
+                "key": "content",
+                "label": "服务内容",
+                "weight": 2.45,
+                "align": "left",
+                "span_align": "center",
+                "role": "item"
+              },
+              {
+                "key": "detail",
+                "label": "核心服务说明",
+                "weight": 3.8,
+                "align": "left",
+                "role": "detail"
+              },
+              {
+                "key": "quota",
+                "label": "服务次数\n（1份权益）",
+                "weight": 1.36,
+                "align": "center",
+                "merge_key": "quota_group",
+                "role": "quota"
+              }
+            ],
+            "span_empty_left": [
+              "content"
+            ],
+            "rows": [
+              {
+                "category": "居家管家",
+                "item": "",
+                "content": "智能管家",
+                "detail": "7×24h 语音助手，直连医生与生活管家，覆盖安全预警与生活协助",
+                "quota": "不限次",
+                "quota_group": "butler"
+              },
+              {
+                "category": "居家管家",
+                "item": "",
+                "content": "医生管家",
+                "detail": "三甲副高及以上老年医学医生牵头，乐龄评估、建档、问诊与体检解读",
+                "quota": "不限次",
+                "quota_group": "butler"
+              },
+              {
+                "category": "居家管家",
+                "item": "",
+                "content": "生活管家",
+                "detail": "7×24h 线上专线（4008795511），全程权益启用、预约履约与应急响应",
+                "quota": "不限次",
+                "quota_group": "butler"
+              },
+              {
+                "category": "健康管理",
+                "item": "睡眠管理",
+                "content": "睡眠守护计划（高阶版）",
+                "detail": "智能设备睡眠监测（≥14天/6天数据）深度解析 + 90天专属管理",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "营养管理",
+                "content": "营养咨询及调理",
+                "detail": "营养医生+营养师定制五高/胃肠/术后康复方案（1工作日出具）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "营养管理",
+                "content": "肠道菌群检测",
+                "detail": "营养评估后进行宏基因检测，结合结果定制营养与益生菌调理建议",
+                "quota": "1次"
+              },
+              {
+                "category": "健康管理",
+                "item": "机能改善",
+                "content": "稳肌守护",
+                "detail": "营养与运动结合方案（1工作日出具）+ 3个月服务群持续跟踪",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "机能改善",
+                "content": "心肺耐力管理",
+                "detail": "运动评估后1工作日出方案，持续跟踪优化心肺耐力计划",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "单病管理",
+                "detail": "定制单病专项方案 + 21天社群管理（有效期3个月）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "多病共管",
+                "detail": "疾病整合、药物、生活方式与持续支持多病种协同管理",
+                "quota": "1次"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "用药管理",
+                "detail": "平安药箱+AI药师+医生识别药物冲突与高风险，持续指导",
+                "quota": "不限次"
+              },
+              {
+                "category": "健康管理",
+                "item": "慢病管理",
+                "content": "用药检测及调理",
+                "detail": "基因检测评估常用药代谢/疗效/不良反应（约1h发货、10工作日出报告）",
+                "quota": "1次"
+              },
+              {
+                "category": "健康管理",
+                "item": "",
+                "content": "前沿干预协助",
+                "detail": "按健康状况对接前沿医疗资源信息与预约协助",
+                "quota": "3次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "就医宝典",
+                "detail": "移动健康档案+就医指南，线下就诊上传病历后出具康护计划书",
+                "quota": "不限次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "国医点诊",
+                "detail": "对接国医大师或岐黄学者级名老中医预约协助",
+                "quota": "1次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "名医音视频咨询",
+                "detail": "三甲医院主任医师级专家问诊，最快3小时、平均1工作日完成",
+                "quota": "3次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "指定专家门诊协助",
+                "detail": "对接31省2.3万+副高及以上专家号源，平均4个专家出诊日内预约",
+                "quota": "3次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "高端就医陪诊",
+                "detail": "24h反馈，院内最长8小时，含单程20公里内接送（覆5900+医院）",
+                "quota": "3次/年"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "住院协助",
+                "detail": "国内住院（3300+医院/约10工作日）及手术安排（支持开单团队/约5工作日）",
+                "quota": "6次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "入院安排协助",
+                "detail": "代缴押金、入院检查、填表购品及车辆接送至病房（≤4h/50km）",
+                "quota": "6次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "出院安排协助",
+                "detail": "陪办出院手续、整理资料用品及安排离院车辆（≤4h/50km）",
+                "quota": "6次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "住院照护",
+                "detail": "单次最长5天4晚、每天24h一对一护工（4h联系，覆31省716城）",
+                "quota": "6次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "全球找药",
+                "detail": "国内1/先行区3/海外7工作日寻新特药，对接翻译、物流与海关申报",
+                "quota": "不限次"
+              },
+              {
+                "category": "居家医疗",
+                "item": "",
+                "content": "海外就医协助",
+                "detail": "海外重疾书面咨询或住院协助（48h联系，最快15个对应国家工作日）",
+                "quota": "1次/年"
+              },
+              {
+                "category": "居家安全",
+                "item": "智能监测",
+                "content": "体征监测",
+                "detail": "睡眠、血压、血糖、心率与血氧全天候智能监测预警",
+                "quota": "不限次",
+                "quota_group": "monitor"
+              },
+              {
+                "category": "居家安全",
+                "item": "智能监测",
+                "content": "行为监测",
+                "detail": "跌倒、紧急求助、久卧及夜间离床未归异常监测预警",
+                "quota": "不限次",
+                "quota_group": "monitor"
+              },
+              {
+                "category": "居家安全",
+                "item": "智能监测",
+                "content": "环境监测",
+                "detail": "烟雾、燃气、漏水与门禁异常监测（高危预警平均1分钟响应）",
+                "quota": "不限次",
+                "quota_group": "monitor"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "上门紧急核实",
+                "detail": "告警联系本人与紧急联系人各3次未通即派专员上门（约3分钟接单）",
+                "quota": "不限次",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "陪同送医",
+                "detail": "专员到场且120确认需送医时，跟随救护车全程陪同最长3小时",
+                "quota": "不限次",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "120直付",
+                "detail": "启动陪同送医后，每年1000元额度内直付院前120救护车车费",
+                "quota": "不限次",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家安全",
+                "item": "应急上门",
+                "content": "远程急救指导",
+                "detail": "突发疾病或意外时，平均60秒调起持证医生约15分钟急救指导",
+                "quota": "不限次",
+                "quota_group": "emergency"
+              },
+              {
+                "category": "居家照护",
+                "item": "居家上门照护",
+                "content": "护理、康护及护士上门服务",
+                "detail": "24h上门护理 / 60分康护 / 护士上门（压疮或雾化，20-60分）三选一",
+                "quota": "6次"
+              }
+            ]
+          },
+          "cards": [
+            {
+              "title": "权益人与服务入口",
+              "lines": [
+                "指定权益人：本人、配偶、父母、配偶父母、祖父母、外祖父母、子女或兄弟姐妹。",
+                "服务入口：平安金管家 App（居家会员专区）、平安管家服务号/小程序、智能音箱。",
+                "7×24h 生活管家专线：4008795511（权益启用、预约履约与应急响应一站受理）。"
+              ]
+            },
+            {
+              "title": "全国服务覆盖网络",
+              "lines": [
+                "名医覆盖31省187城（2.3万+副高及以上专家）；国内住院覆盖31省322地市（3300+医院）。",
+                "住院照护与入出院协助覆盖31省约716城；高端陪诊覆盖29省234地市（5900+医院）；",
+                "居家护理与护士上门覆盖约330城，专项康护覆盖约120城，应急上门覆盖约100城。"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence_quotes": [
+        {
+          "source": "知识库/客户权益/平安居家服务手册(2026.7).md",
+          "quote": "| 居家V2优享 | 特定产品新单总保费不低于408万元，其中指定产品不低于160万元 | 终身 | 3份，其中1份为限定权益 |"
+        },
+        {
+          "source": "知识库/客户权益/平安居家服务手册(2026.7).md",
+          "quote": "| 高端就医陪诊 | 无 | 无 | 3次/年 |"
+        }
+      ],
+      "standalone_header": {
+        "eyebrow": "平安居家会员高阶礼遇",
+        "title": "平安居家 V2优享权益",
+        "subtitle": "居家管家 · 健康管理 · 居家医疗 · 居家安全 · 居家照护五大体系（每份 32 项高阶）",
+        "highlights": [
+          {
+            "label": "达标条件",
+            "value": "≥408",
+            "unit": "万元",
+            "detail": "特定新单 · 指定产品≥160万"
+          },
+          {
+            "label": "服务期限",
+            "value": "终身",
+            "detail": "3份权益（含1份限定）· 指定亲属"
+          },
+          {
+            "label": "每份权益明细",
+            "value": "32",
+            "unit": "项高阶覆盖",
+            "detail": "含13项不限次 · 应急不限次"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 - 技能目录：`/home/ubuntu/.hermes/skills/insurance-plan-infographic`。不用把客户资料、取数 JSON 或生成的图片放进共享技能目录。
 - 云端知识库：`/home/ubuntu/knowledge/pingan/知识库`。在此环境下，此路径替代检索指引中的 Windows 默认路径；当前任务指定的资料仍优先。
+- 权益预制菜目录：`/home/ubuntu/knowledge/pingan/rights_catalog`（`render.py` 使用 `rights_refs` 时会自动探测该路径；也可通过 `--rights-catalog` 显式指定）。
 - 云端需显式指定这套专用思源字体，避免依赖系统默认字体。Python 经 uv 运行。
 
 ```bash

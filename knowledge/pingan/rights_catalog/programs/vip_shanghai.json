@@ -1,0 +1,2584 @@
+{
+  "schema_version": 1,
+  "program_id": "vip_shanghai",
+  "program_name": "平安人寿VIP会员权益（上海版）",
+  "track": "comprehensive",
+  "track_label": "综合会员",
+  "sources": [
+    {
+      "path": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+      "version": "上海版 2026年11月30日",
+      "sha256": "ca021cf46b22e24330bdf80bb4902534a400b50e7c80890fb95a91905fc03b87",
+      "kind": "markdown"
+    }
+  ],
+  "entry_points": [
+    "平安金管家 App：首页上方“享权益” → “会员权益”",
+    "VIP 专属热线：4008895511（7×24小时）；全球急难救援：95511-9"
+  ],
+  "disclaimer": "VIP权益为动态披露（以金管家App为准，不承诺固定项数）；会籍1年有效、积分到期清零；急难救援等部分项目含自付费用，非保险责任。",
+  "tiers": [
+    {
+      "id": "vip_shanghai.baiyin",
+      "tier_code": "baiyin",
+      "name": "白银会员（非VIP）",
+      "rank": 1,
+      "badge": "1-3万会籍积分",
+      "threshold": {
+        "basis": "vip_std_premium",
+        "unit": "wan",
+        "new_policy_min_wan": null,
+        "new_and_old_min_wan": null,
+        "designated_product_min_wan": null,
+        "annual_min_wan": null,
+        "vip_std_min_wan": 0,
+        "lifetime_paid_min_wan": null,
+        "summary": "折标保费<3万元（白银1:<1万/1万分，白银2:≥1万/2万分，白银3:≥2万/3万分）",
+        "prerequisites": [
+          "黄金V1及以上为VIP；白银为非VIP基础层级",
+          "上海版动态口径，以金管家App为准"
+        ]
+      },
+      "entitlement": {
+        "quota": "1万/2万/3万会籍积分（会籍期1年）",
+        "beneficiaries": "投保人",
+        "duration": "会籍生效起1年内有效"
+      },
+      "render_modes": {
+        "compact": {
+          "title": "平安人寿会员 · 白银",
+          "badge": "1-3万会籍积分",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 < 3 万元（白银 1：< 1 万；白银 2：≥ 1 万；白银 3：≥ 2 万）。",
+            "白银 1/2/3 分别享 1 万 / 2 万 / 3 万会籍积分（会籍期 1 年）。"
+          ],
+          "cards": [
+            {
+              "title": "基础健康与就医协助",
+              "lines": [
+                "北大国际医生（AI问诊）、健管计划（0分）。",
+                "就医协助：门诊共享2次/自然年、重疾住院协助1次/自然年。"
+              ]
+            },
+            {
+              "title": "急难救援与入口",
+              "lines": [
+                "平安全球急难救援（热线 95511-9）。",
+                "入口：金管家 App“享权益→会员权益”。"
+              ]
+            }
+          ]
+        },
+        "full": {
+          "title": "平安人寿会员 · 白银 1/2/3",
+          "badge": "1-3万会籍积分",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 < 3 万元（白银 1：< 1 万；白银 2：≥ 1 万；白银 3：≥ 2 万）。",
+            "白银 1 / 2 / 3 分别享 1 万 / 2 万 / 3 万会籍积分（会籍期 1 年），涵盖健管、就医协助与急难救援。"
+          ],
+          "matrix": {
+            "columns": [
+              {
+                "key": "category",
+                "label": "权益类别",
+                "weight": 1.05,
+                "align": "center",
+                "merge": true,
+                "role": "category"
+              },
+              {
+                "key": "item",
+                "label": "服务板块",
+                "weight": 1.24,
+                "align": "center",
+                "merge": true,
+                "role": "group"
+              },
+              {
+                "key": "content",
+                "label": "代表服务项",
+                "weight": 2.48,
+                "align": "left",
+                "span_align": "center",
+                "role": "item"
+              },
+              {
+                "key": "detail",
+                "label": "核心服务内容",
+                "weight": 3.83,
+                "align": "left",
+                "role": "detail"
+              },
+              {
+                "key": "quota",
+                "label": "兑换积分\n/ 方式",
+                "weight": 1.4,
+                "align": "center",
+                "merge_key": "quota_group",
+                "role": "quota"
+              }
+            ],
+            "span_empty_left": [
+              "content"
+            ],
+            "rows": [
+              {
+                "category": "健康医疗",
+                "item": "健康管理",
+                "content": "健管计划",
+                "detail": "塑形减脂、压力舒缓、安心助眠、儿童成长等 9 大主题 + 一对一健康顾问",
+                "quota": "0积分",
+                "quota_group": "by_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "健康管理",
+                "content": "北大国际医生（AI问诊）",
+                "detail": "AI 对话式健康助手，支持日常症状咨询、报告 AI 解读与便捷购药引导",
+                "quota": "0积分",
+                "quota_group": "by_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "就医协助",
+                "detail": "长险主险投/被保人共享门诊协助 2 次/自然年；被保人重疾住院协助 1 次/自然年",
+                "quota": "0积分",
+                "quota_group": "by_free"
+              },
+              {
+                "category": "急难救援",
+                "item": "",
+                "content": "平安全球急难救援",
+                "detail": "出行突发重病或重大意外时，协调远程支持、紧急转运、身后关怀、旅行与理赔协助（95511-9）",
+                "quota": "专属享有"
+              }
+            ]
+          },
+          "cards": [
+            {
+              "title": "上海高频推荐与积分组合",
+              "lines": [
+                "会籍积分：白银 1 / 2 / 3 分别享有 1 万 / 2 万 / 3 万会籍积分（会籍期 1 年）。",
+                "基础保障：0 积分畅享 9 主题健管计划、北大国际 AI 问诊、就医协助（门诊 2 次/年、重疾住院 1 次/年）及全球急难救援。"
+              ]
+            },
+            {
+              "title": "服务入口与使用规则",
+              "lines": [
+                "服务入口：平安金管家 App → 首页上方“享权益” → “会员权益”（支持在线预约与订单查询）。",
+                "专属热线：4008895511（7×24h 转寿险）；平安全球急难救援热线：95511-9。",
+                "有效期限：自确认会员级别起 1 年内有效，积分随会籍期发放；体检/早筛/洁牙支持投被保人及直系亲属使用。"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence_quotes": [
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "| 白银 1 | <1 万元 | 1 万 |"
+        },
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "VIP 会籍自平安人寿确定会员身份与级别之日起生效，1 年内有效。"
+        }
+      ],
+      "standalone_header": {
+        "eyebrow": "平安人寿上海版会员礼遇",
+        "title": "白银会员权益方案",
+        "subtitle": "白银 1/2/3 阶梯礼遇 · 会籍期 1 年内享 1 万至 3 万会籍积分",
+        "highlights": [
+          {
+            "label": "达标条件",
+            "value": "<3",
+            "unit": "万元",
+            "detail": "折标保费 · 白银1/2/3阶梯"
+          },
+          {
+            "label": "会籍积分",
+            "value": "1-3",
+            "unit": "万积分",
+            "detail": "白银1/2/3对应1/2/3万分"
+          },
+          {
+            "label": "服务对象",
+            "value": "投保人",
+            "detail": "投保人本人专属会籍积分"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vip_shanghai.gold_v1",
+      "tier_code": "gold_v1",
+      "name": "黄金V1会员",
+      "rank": 2,
+      "badge": "8万积分 · VIP起始档",
+      "threshold": {
+        "basis": "vip_std_premium",
+        "unit": "wan",
+        "new_policy_min_wan": null,
+        "new_and_old_min_wan": null,
+        "designated_product_min_wan": null,
+        "annual_min_wan": null,
+        "vip_std_min_wan": 3,
+        "lifetime_paid_min_wan": null,
+        "summary": "折标保费≥3万元（VIP起始档），会籍积分8万/会籍期",
+        "prerequisites": [
+          "新单犹豫期结束后10天（签收后30天）计入",
+          "上海版动态口径，以金管家App为准"
+        ]
+      },
+      "entitlement": {
+        "quota": "8万会籍积分/会籍期（1年）",
+        "beneficiaries": "投保人及适用亲属",
+        "duration": "会籍生效起1年内有效"
+      },
+      "render_modes": {
+        "compact": {
+          "title": "平安VIP · 黄金V1",
+          "badge": "8万积分 · VIP起始档",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 3 万元（黄金 V1 为平安人寿 VIP 起始档）。",
+            "会籍积分 8 万/年 · 解锁健康早筛、免费门诊陪诊、住院协助与出行法税礼遇。"
+          ],
+          "cards": [
+            {
+              "title": "医疗健康与急难救援",
+              "lines": [
+                "门诊预约及陪诊(0分)、住院协助(8万)、检查协调(8万)、家医月卡(8万)。",
+                "疾病早筛4项（心血管5项8万、幽门/便隐血/甲乙流各7.5万）、院后护理及急难救援。"
+              ]
+            },
+            {
+              "title": "出行 · 法税 · 教育",
+              "lines": [
+                "机场快速安检(7万/人次)、健康消毒套装(7.5万)。",
+                "线上法律咨询(5万)、子女留学教育全周期规划(4万)。"
+              ]
+            }
+          ]
+        },
+        "full": {
+          "title": "平安人寿 VIP · 黄金 V1 权益总览",
+          "badge": "8万积分 · VIP起始档",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 3 万元（黄金 V1 为平安人寿 VIP 起始档）。",
+            "VIP 起始档 · 会籍积分 8 万/年，解锁健康早筛、0 积分门诊陪诊、出行、法税与教育礼遇。"
+          ],
+          "matrix": {
+            "columns": [
+              {
+                "key": "category",
+                "label": "权益类别",
+                "weight": 1.05,
+                "align": "center",
+                "merge": true,
+                "role": "category"
+              },
+              {
+                "key": "item",
+                "label": "服务板块",
+                "weight": 1.24,
+                "align": "center",
+                "merge": true,
+                "role": "group"
+              },
+              {
+                "key": "content",
+                "label": "代表服务项",
+                "weight": 2.48,
+                "align": "left",
+                "span_align": "center",
+                "role": "item"
+              },
+              {
+                "key": "detail",
+                "label": "核心服务内容",
+                "weight": 3.83,
+                "align": "left",
+                "role": "detail"
+              },
+              {
+                "key": "quota",
+                "label": "兑换积分\n/ 方式",
+                "weight": 1.4,
+                "align": "center",
+                "merge_key": "quota_group",
+                "role": "quota"
+              }
+            ],
+            "span_empty_left": [
+              "content"
+            ],
+            "rows": [
+              {
+                "category": "健康医疗",
+                "item": "疾病早筛",
+                "content": "居家快速自检早筛",
+                "detail": "心血管5项基因早筛（8万）；幽门螺旋杆菌、便隐血、甲乙流三联检测（各7.5万）",
+                "quota": "7.5-8万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "健管计划与 AI 问诊",
+                "detail": "9 大主题健管计划（含一对一健康顾问）及北大国际医生 AI 问诊",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "门诊预约协助与陪诊",
+                "detail": "好医生/元化门诊协助及陪诊、就医陪同导诊（院内≤4h）；就医协助（门诊2次/重疾住院1次）",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "家医月卡·住院·检查协调",
+                "detail": "家庭医生月卡（副高+医生，可共享2亲属，年限3次）、住院安排协助、检查协调（各8万）",
+                "quota": "8万积分"
+              },
+              {
+                "category": "健康医疗",
+                "item": "护理服务",
+                "content": "院后护理与重疾陪诊",
+                "detail": "出院交通（≤200km配车）+3次上门康护/复诊陪诊+6月远程指导（1套）；重疾专业陪诊（1次，覆716城）",
+                "quota": "0积分"
+              },
+              {
+                "category": "急难救援",
+                "item": "",
+                "content": "平安全球急难救援",
+                "detail": "出行突发重病或重大意外时，协调远程支持、紧急转运、身后关怀、旅行与理赔协助（95511-9）",
+                "quota": "专属享有"
+              },
+              {
+                "category": "便民生活",
+                "item": "出行服务",
+                "content": "机场快速安检",
+                "detail": "龙腾出行速通二维码快速过检，随行亲友可叠加兑换",
+                "quota": "7万积分"
+              },
+              {
+                "category": "便民生活",
+                "item": "健康套装",
+                "content": "防护消毒套装",
+                "detail": "含酒精消毒棉签、免洗手凝胶片、消毒棉片及消毒湿巾",
+                "quota": "7.5万积分"
+              },
+              {
+                "category": "便民生活",
+                "item": "法税服务",
+                "content": "线上法律咨询",
+                "detail": "7×24h 电话法律咨询（2年以上执业律师），覆婚姻、房产、继承等个人事务",
+                "quota": "5万积分"
+              },
+              {
+                "category": "子女教育",
+                "item": "",
+                "content": "子女留学教育全周期规划",
+                "detail": "覆盖国际 K-12、留学申请、背景提升、文书面试与行前指导全龄段规划",
+                "quota": "4万积分"
+              }
+            ]
+          },
+          "cards": [
+            {
+              "title": "上海高频推荐与积分组合",
+              "lines": [
+                "VIP 起始档：8 万会籍积分/会籍期，全面解锁健康医疗、出行、法税与子女教育礼遇。",
+                "积分实用推荐：可兑换家庭医生月卡 / 住院协助 / 检查协调 / 心血管5项（各8万）或机场快速安检（7万），另 0 积分享门诊陪诊。"
+              ]
+            },
+            {
+              "title": "服务入口与使用规则",
+              "lines": [
+                "服务入口：平安金管家 App → 首页上方“享权益” → “会员权益”（支持在线预约与订单查询）。",
+                "专属热线：4008895511（7×24h 转寿险）；平安全球急难救援热线：95511-9。",
+                "有效期限：自确认会员级别起 1 年内有效，积分随会籍期发放；体检/早筛/洁牙支持投被保人及直系亲属使用。"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence_quotes": [
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "| 黄金 V1 | ≥3 万元 | 8 万 |"
+        },
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "| 机场快速安检 | 70,000/人次 |"
+        }
+      ],
+      "standalone_header": {
+        "eyebrow": "平安人寿上海版VIP礼遇",
+        "title": "黄金V1会员权益方案",
+        "subtitle": "8 万会籍积分/年 · 覆盖健康早筛、免费门诊陪诊、出行与法税礼遇",
+        "highlights": [
+          {
+            "label": "达标条件",
+            "value": "≥3",
+            "unit": "万元",
+            "detail": "折标保费标准 · VIP起始档"
+          },
+          {
+            "label": "会籍积分",
+            "value": "8",
+            "unit": "万积分",
+            "detail": "会籍生效起1年内有效"
+          },
+          {
+            "label": "就医礼遇",
+            "value": "0",
+            "unit": "积分",
+            "detail": "门诊预约陪诊 · 院后护理"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vip_shanghai.gold_v2",
+      "tier_code": "gold_v2",
+      "name": "黄金V2会员",
+      "rank": 3,
+      "badge": "15万积分 · 黄金V2",
+      "threshold": {
+        "basis": "vip_std_premium",
+        "unit": "wan",
+        "new_policy_min_wan": null,
+        "new_and_old_min_wan": null,
+        "designated_product_min_wan": null,
+        "annual_min_wan": null,
+        "vip_std_min_wan": 5,
+        "lifetime_paid_min_wan": null,
+        "summary": "折标保费≥5万元，会籍积分15万/会籍期",
+        "prerequisites": [
+          "上海版动态口径，以金管家App为准"
+        ]
+      },
+      "entitlement": {
+        "quota": "15万会籍积分/会籍期（1年）",
+        "beneficiaries": "投保人及适用亲属",
+        "duration": "会籍生效起1年内有效"
+      },
+      "render_modes": {
+        "compact": {
+          "title": "平安VIP · 黄金V2",
+          "badge": "15万积分 · 黄金V2",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 5 万元。",
+            "会籍积分 15 万/年 · 升级解锁洁牙、机场代泊车、健康套装与注意力训练礼遇。"
+          ],
+          "cards": [
+            {
+              "title": "健康增量权益",
+              "lines": [
+                "洁牙（爱康15万分）、口腔健康包与户外防疫套装（各10万分）。",
+                "含门诊预约及陪诊(0分)、住院协助、家医月卡与早筛检测。"
+              ]
+            },
+            {
+              "title": "出行与教育增量",
+              "lines": [
+                "机场代泊车 1/2/3天（10万/15万/20万分）。",
+                "注意力四维综合训练（8万分/次，持续8周）。"
+              ]
+            }
+          ]
+        },
+        "full": {
+          "title": "平安人寿 VIP · 黄金 V2 权益总览",
+          "badge": "15万积分 · 黄金V2",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 5 万元。",
+            "会籍积分 15 万/年，升级解锁爱康洁牙、机场代泊车 1-3 天、健康套装与注意力四维训练。"
+          ],
+          "matrix": {
+            "columns": [
+              {
+                "key": "category",
+                "label": "权益类别",
+                "weight": 1.05,
+                "align": "center",
+                "merge": true,
+                "role": "category"
+              },
+              {
+                "key": "item",
+                "label": "服务板块",
+                "weight": 1.24,
+                "align": "center",
+                "merge": true,
+                "role": "group"
+              },
+              {
+                "key": "content",
+                "label": "代表服务项",
+                "weight": 2.48,
+                "align": "left",
+                "span_align": "center",
+                "role": "item"
+              },
+              {
+                "key": "detail",
+                "label": "核心服务内容",
+                "weight": 3.83,
+                "align": "left",
+                "role": "detail"
+              },
+              {
+                "key": "quota",
+                "label": "兑换积分\n/ 方式",
+                "weight": 1.4,
+                "align": "center",
+                "merge_key": "quota_group",
+                "role": "quota"
+              }
+            ],
+            "span_empty_left": [
+              "content"
+            ],
+            "rows": [
+              {
+                "category": "健康医疗",
+                "item": "疾病早筛",
+                "content": "居家快速自检早筛",
+                "detail": "心血管5项基因早筛（8万）；幽门螺旋杆菌、便隐血、甲乙流三联检测（各7.5万）",
+                "quota": "7.5-8万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "洁牙服务",
+                "content": "洁牙服务（爱康）",
+                "detail": "年满18周岁适用，提前≥3工作日预约，1工作日内确认",
+                "quota": "15万积分"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "健管计划与 AI 问诊",
+                "detail": "9 大主题健管计划（含一对一健康顾问）及北大国际医生 AI 问诊",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "门诊预约协助与陪诊",
+                "detail": "好医生/元化门诊协助及陪诊、就医陪同导诊（院内≤4h）；就医协助（门诊2次/重疾住院1次）",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "家医月卡·住院·检查协调",
+                "detail": "家庭医生月卡（副高+医生，可共享2亲属，年限3次）、住院安排协助、检查协调（各8万）",
+                "quota": "8万积分"
+              },
+              {
+                "category": "健康医疗",
+                "item": "护理服务",
+                "content": "院后护理与重疾陪诊",
+                "detail": "出院交通（≤200km配车）+3次上门康护/复诊陪诊+6月远程指导（1套）；重疾专业陪诊（1次，覆716城）",
+                "quota": "0积分"
+              },
+              {
+                "category": "急难救援",
+                "item": "",
+                "content": "平安全球急难救援",
+                "detail": "出行突发重病或重大意外时，协调远程支持、紧急转运、身后关怀、旅行与理赔协助（95511-9）",
+                "quota": "专属享有"
+              },
+              {
+                "category": "便民生活",
+                "item": "出行服务",
+                "content": "机场代泊车与快速安检",
+                "detail": "机场代泊车 1/2/3 天（10/15/20万，上海覆浦东/虹桥）；机场快速安检（7万/人次）",
+                "quota": "7-20万"
+              },
+              {
+                "category": "便民生活",
+                "item": "健康套装",
+                "content": "居家与出行健康包",
+                "detail": "口腔健康服务包（10万）、户外防疫套装（10万）、防护消毒套装（7.5万）",
+                "quota": "7.5-10万"
+              },
+              {
+                "category": "便民生活",
+                "item": "法税服务",
+                "content": "线上法律咨询",
+                "detail": "7×24h 电话法律咨询（2年以上执业律师），覆婚姻、房产、继承等个人事务",
+                "quota": "5万积分"
+              },
+              {
+                "category": "子女教育",
+                "item": "",
+                "content": "子女留学教育全周期规划",
+                "detail": "覆盖国际 K-12、留学申请、背景提升、文书面试与行前指导全龄段规划",
+                "quota": "4万积分"
+              },
+              {
+                "category": "子女教育",
+                "item": "",
+                "content": "注意力四维综合训练",
+                "detail": "针对儿童青少年，AI 游戏关卡训练（建议每日15分、持续8周共40天）",
+                "quota": "8万积分"
+              }
+            ]
+          },
+          "cards": [
+            {
+              "title": "上海高频推荐与积分组合",
+              "lines": [
+                "15 万会籍积分/会籍期：升级解锁爱康洁牙、机场代泊车 1-3 天、健康套装与注意力四维训练。",
+                "积分实用推荐：爱康洁牙（15万）；或机场代泊车 2 天（15万）；或口腔健康包（10万）+ 线上法律咨询（5万）。"
+              ]
+            },
+            {
+              "title": "服务入口与使用规则",
+              "lines": [
+                "服务入口：平安金管家 App → 首页上方“享权益” → “会员权益”（支持在线预约与订单查询）。",
+                "专属热线：4008895511（7×24h 转寿险）；平安全球急难救援热线：95511-9。",
+                "有效期限：自确认会员级别起 1 年内有效，积分随会籍期发放；体检/早筛/洁牙支持投被保人及直系亲属使用。"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence_quotes": [
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "| 黄金 V2 | ≥5 万元 | 15 万 |"
+        },
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "有效期与会籍一致，会籍结束时积分清零，积分不可折现。"
+        }
+      ],
+      "standalone_header": {
+        "eyebrow": "平安人寿上海版VIP礼遇",
+        "title": "黄金V2会员权益方案",
+        "subtitle": "15 万会籍积分/年 · 升级解锁洁牙、机场代泊车、健康包与教育训练",
+        "highlights": [
+          {
+            "label": "达标条件",
+            "value": "≥5",
+            "unit": "万元",
+            "detail": "折标保费标准"
+          },
+          {
+            "label": "会籍积分",
+            "value": "15",
+            "unit": "万积分",
+            "detail": "会籍生效起1年内有效"
+          },
+          {
+            "label": "特色礼遇",
+            "value": "升级",
+            "detail": "洁牙 · 代泊车 · 教育训练"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vip_shanghai.gold_v3",
+      "tier_code": "gold_v3",
+      "name": "黄金V3会员",
+      "rank": 4,
+      "badge": "30万积分 · 黄金V3",
+      "threshold": {
+        "basis": "vip_std_premium",
+        "unit": "wan",
+        "new_policy_min_wan": null,
+        "new_and_old_min_wan": null,
+        "designated_product_min_wan": null,
+        "annual_min_wan": null,
+        "vip_std_min_wan": 7,
+        "lifetime_paid_min_wan": null,
+        "summary": "折标保费≥7万元，会籍积分30万/会籍期",
+        "prerequisites": [
+          "上海版动态口径，以金管家App为准"
+        ]
+      },
+      "entitlement": {
+        "quota": "30万会籍积分/会籍期（1年）",
+        "beneficiaries": "投保人及适用亲属",
+        "duration": "会籍生效起1年内有效"
+      },
+      "render_modes": {
+        "compact": {
+          "title": "平安VIP · 黄金V3",
+          "badge": "30万积分 · 黄金V3",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 7 万元。",
+            "会籍积分 30 万/年 · 解锁贵宾候机、舒适接送车、上门保洁与单部位CT。"
+          ],
+          "cards": [
+            {
+              "title": "医疗健康升级",
+              "lines": [
+                "单部位CT(爱康30万)、女性HPV(30万)、洁牙扩至瑞尔/好医生(各18万)。",
+                "理疗（固生堂/中经堂/同仁堂，各26万分）。"
+              ]
+            },
+            {
+              "title": "出行与居家保洁升级",
+              "lines": [
+                "贵宾候机室(15.5万起)、舒适接送车(25万，60km内)、云际参观(20万)。",
+                "轻喜上门保洁 3h（27万分）。"
+              ]
+            }
+          ]
+        },
+        "full": {
+          "title": "平安人寿 VIP · 黄金 V3 权益总览",
+          "badge": "30万积分 · 黄金V3",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 7 万元。",
+            "会籍积分 30 万/年，解锁单部位 CT、女性 HPV、三家洁牙、中医理疗、贵宾候机、舒适接送与保洁。"
+          ],
+          "matrix": {
+            "columns": [
+              {
+                "key": "category",
+                "label": "权益类别",
+                "weight": 1.05,
+                "align": "center",
+                "merge": true,
+                "role": "category"
+              },
+              {
+                "key": "item",
+                "label": "服务板块",
+                "weight": 1.24,
+                "align": "center",
+                "merge": true,
+                "role": "group"
+              },
+              {
+                "key": "content",
+                "label": "代表服务项",
+                "weight": 2.48,
+                "align": "left",
+                "span_align": "center",
+                "role": "item"
+              },
+              {
+                "key": "detail",
+                "label": "核心服务内容",
+                "weight": 3.83,
+                "align": "left",
+                "role": "detail"
+              },
+              {
+                "key": "quota",
+                "label": "兑换积分\n/ 方式",
+                "weight": 1.4,
+                "align": "center",
+                "merge_key": "quota_group",
+                "role": "quota"
+              }
+            ],
+            "span_empty_left": [
+              "content"
+            ],
+            "rows": [
+              {
+                "category": "健康医疗",
+                "item": "健康体检",
+                "content": "单部位 CT（爱康）",
+                "detail": "年满18周岁适用，至少提前3个工作日预约检查",
+                "quota": "30万积分"
+              },
+              {
+                "category": "健康医疗",
+                "item": "疾病早筛",
+                "content": "HPV 与心血管居家早筛",
+                "detail": "女性HPV寄检+免费解读（30万）、心血管5项（8万）、幽门/便隐血/甲乙流三联自检（各7.5万）",
+                "quota": "7.5-30万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "洁牙理疗",
+                "content": "洁牙与中医问诊理疗",
+                "detail": "洁牙：爱康（15万）、瑞尔/好医生（各18万）；理疗：固生堂/中经堂/同仁堂（各26万）",
+                "quota": "15-26万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "健管计划与 AI 问诊",
+                "detail": "9 大主题健管计划（含一对一健康顾问）及北大国际医生 AI 问诊",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "门诊预约协助与陪诊",
+                "detail": "好医生/元化门诊协助及陪诊、就医陪同导诊（院内≤4h）；就医协助（门诊2次/重疾住院1次）",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "家医月卡·住院·检查协调",
+                "detail": "家庭医生月卡（副高+医生，可共享2亲属，年限3次）、住院安排协助、检查协调（各8万）",
+                "quota": "8万积分"
+              },
+              {
+                "category": "健康医疗",
+                "item": "护理服务",
+                "content": "院后护理与重疾陪诊",
+                "detail": "出院交通（≤200km配车）+3次上门康护/复诊陪诊+6月远程指导（1套）；重疾专业陪诊（1次，覆716城）",
+                "quota": "0积分"
+              },
+              {
+                "category": "急难救援",
+                "item": "",
+                "content": "平安全球急难救援",
+                "detail": "出行突发重病或重大意外时，协调远程支持、紧急转运、身后关怀、旅行与理赔协助（95511-9）",
+                "quota": "专属享有"
+              },
+              {
+                "category": "便民生活",
+                "item": "出行服务",
+                "content": "舒适接送车与贵宾候机室",
+                "detail": "龙腾/至尊舒适型接送车（25万，60km内）；贵宾候机室（15.5万起，国际31万，2h）",
+                "quota": "15.5-31万"
+              },
+              {
+                "category": "便民生活",
+                "item": "出行服务",
+                "content": "代泊车·云际·快速安检",
+                "detail": "机场代泊车 1/2/3 天（10/15/20万，上海覆浦东/虹桥）；云际参观（20万）；快速安检（7万）",
+                "quota": "7-20万"
+              },
+              {
+                "category": "便民生活",
+                "item": "清洁收纳",
+                "content": "上门保洁 3 小时（轻喜）",
+                "detail": "日常居住用房专业保洁，按需定制清洁重点",
+                "quota": "27万积分"
+              },
+              {
+                "category": "便民生活",
+                "item": "健康套装",
+                "content": "居家与出行健康包",
+                "detail": "口腔健康服务包（10万）、户外防疫套装（10万）、防护消毒套装（7.5万）",
+                "quota": "7.5-10万"
+              },
+              {
+                "category": "便民生活",
+                "item": "法税服务",
+                "content": "线上法律咨询",
+                "detail": "7×24h 电话法律咨询（2年以上执业律师），覆婚姻、房产、继承等个人事务",
+                "quota": "5万积分"
+              },
+              {
+                "category": "子女教育",
+                "item": "",
+                "content": "子女留学教育全周期规划",
+                "detail": "覆盖国际 K-12、留学申请、背景提升、文书面试与行前指导全龄段规划",
+                "quota": "4万积分"
+              },
+              {
+                "category": "子女教育",
+                "item": "",
+                "content": "注意力四维综合训练",
+                "detail": "针对儿童青少年，AI 游戏关卡训练（建议每日15分、持续8周共40天）",
+                "quota": "8万积分"
+              }
+            ]
+          },
+          "cards": [
+            {
+              "title": "上海高频推荐与积分组合",
+              "lines": [
+                "上海客户高频首选：单部位 CT、舒适接送机、上门保洁 3 小时与家庭单挂号（0 积分）。",
+                "30 万积分组合示例：单部位 CT 或女性 HPV（30万）；或轻喜 3h 保洁（27万）；或舒适接送机（25万）+ 线上法律咨询（5万）。"
+              ]
+            },
+            {
+              "title": "服务入口与使用规则",
+              "lines": [
+                "服务入口：平安金管家 App → 首页上方“享权益” → “会员权益”（支持在线预约与订单查询）。",
+                "专属热线：4008895511（7×24h 转寿险）；平安全球急难救援热线：95511-9。",
+                "有效期限：自确认会员级别起 1 年内有效，积分随会籍期发放；体检/早筛/洁牙支持投被保人及直系亲属使用。"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence_quotes": [
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "| 黄金 V3 | ≥7 万元 | 30 万 |"
+        },
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "| 贵宾候机室 | 155,000/次起 | 投保人本人须到场，可携同伴。"
+        }
+      ],
+      "standalone_header": {
+        "eyebrow": "平安人寿上海版VIP礼遇",
+        "title": "黄金V3会员权益方案",
+        "subtitle": "30 万会籍积分/年 · 解锁贵宾候机、舒适接送车、保洁与单部位 CT",
+        "highlights": [
+          {
+            "label": "达标条件",
+            "value": "≥7",
+            "unit": "万元",
+            "detail": "折标保费标准"
+          },
+          {
+            "label": "会籍积分",
+            "value": "30",
+            "unit": "万积分",
+            "detail": "会籍生效起1年内有效"
+          },
+          {
+            "label": "特色礼遇",
+            "value": "出行",
+            "detail": "贵宾候机 · 接送车 · 保洁"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vip_shanghai.platinum_v1",
+      "tier_code": "platinum_v1",
+      "name": "铂金V1会员",
+      "rank": 5,
+      "badge": "60万积分 · 铂金V1",
+      "threshold": {
+        "basis": "vip_std_premium",
+        "unit": "wan",
+        "new_policy_min_wan": null,
+        "new_and_old_min_wan": null,
+        "designated_product_min_wan": null,
+        "annual_min_wan": null,
+        "vip_std_min_wan": 10,
+        "lifetime_paid_min_wan": null,
+        "summary": "折标保费≥10万元，会籍积分60万/会籍期",
+        "prerequisites": [
+          "上海版动态口径，以金管家App为准"
+        ]
+      },
+      "entitlement": {
+        "quota": "60万会籍积分/会籍期（1年）",
+        "beneficiaries": "投保人及适用亲属",
+        "duration": "会籍生效起1年内有效"
+      },
+      "render_modes": {
+        "compact": {
+          "title": "平安VIP · 铂金V1",
+          "badge": "60万积分 · 铂金V1",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 10 万元。",
+            "会籍积分 60 万/年 · 解锁综合体检优选、尊享接送车与法税卡优选。"
+          ],
+          "cards": [
+            {
+              "title": "综合体检与早筛升级",
+              "lines": [
+                "综合体检·优选（好医生/爱康，各60万）；在线问诊限时0分(7×24h)。",
+                "常卫清PRO(60万，阳性肠镜报销上限1200元)、瘦身基因(60万)、心血管12项(31.5万)。"
+              ]
+            },
+            {
+              "title": "出行 · 清洁 · 法税升级",
+              "lines": [
+                "尊享接送车(50万，60km内)、全屋大扫除4h(59.9万)、家电清洗4件(49.9万)。",
+                "法税卡·优选(60万，不限时法税电话咨询/文书审核/律师函)、资深律师面谈(50万)。"
+              ]
+            }
+          ]
+        },
+        "full": {
+          "title": "平安人寿 VIP · 铂金 V1 权益总览",
+          "badge": "60万积分 · 铂金V1",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 10 万元。",
+            "会籍积分 60 万/年，解锁优选综合体检、常卫清 PRO、免费在线问诊、尊享接送车与法税卡优选。"
+          ],
+          "matrix": {
+            "columns": [
+              {
+                "key": "category",
+                "label": "权益类别",
+                "weight": 1.05,
+                "align": "center",
+                "merge": true,
+                "role": "category"
+              },
+              {
+                "key": "item",
+                "label": "服务板块",
+                "weight": 1.24,
+                "align": "center",
+                "merge": true,
+                "role": "group"
+              },
+              {
+                "key": "content",
+                "label": "代表服务项",
+                "weight": 2.48,
+                "align": "left",
+                "span_align": "center",
+                "role": "item"
+              },
+              {
+                "key": "detail",
+                "label": "核心服务内容",
+                "weight": 3.83,
+                "align": "left",
+                "role": "detail"
+              },
+              {
+                "key": "quota",
+                "label": "兑换积分\n/ 方式",
+                "weight": 1.4,
+                "align": "center",
+                "merge_key": "quota_group",
+                "role": "quota"
+              }
+            ],
+            "span_empty_left": [
+              "content"
+            ],
+            "rows": [
+              {
+                "category": "健康医疗",
+                "item": "健康体检",
+                "content": "综合体检（优选）与 CT",
+                "detail": "好医生/爱康综合体检优选（各60万）；爱康单部位 CT（30万）",
+                "quota": "30-60万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "疾病早筛",
+                "content": "重疾与基因居家早筛",
+                "detail": "常卫清PRO（60万，阳性肠镜报销上限1200元）、瘦身基因（60万）、心血管12项（31.5万）、HPV（30万）及4项自检（7.5-8万）",
+                "quota": "7.5-60万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "洁牙理疗",
+                "content": "洁牙与中医问诊理疗",
+                "detail": "洁牙：爱康（15万）、瑞尔/好医生（各18万）；理疗：固生堂/中经堂/同仁堂（各26万）",
+                "quota": "15-26万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "在线问诊与健管计划",
+                "detail": "7×24h AI+好医生真人图文问诊、北大国际 AI 问诊及 9 主题健管计划",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "门诊预约协助与陪诊",
+                "detail": "好医生/元化门诊协助及陪诊、就医陪同导诊（院内≤4h）；就医协助（门诊2次/重疾住院1次）",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "家医月卡·住院·检查协调",
+                "detail": "家庭医生月卡（副高+医生，可共享2亲属，年限3次）、住院安排协助、检查协调（各8万）",
+                "quota": "8万积分"
+              },
+              {
+                "category": "健康医疗",
+                "item": "护理服务",
+                "content": "院后护理与重疾陪诊",
+                "detail": "出院交通（≤200km配车）+3次上门康护/复诊陪诊+6月远程指导（1套）；重疾专业陪诊（1次，覆716城）",
+                "quota": "0积分"
+              },
+              {
+                "category": "急难救援",
+                "item": "",
+                "content": "平安全球急难救援",
+                "detail": "出行突发重病或重大意外时，协调远程支持、紧急转运、身后关怀、旅行与理赔协助（95511-9）",
+                "quota": "专属享有"
+              },
+              {
+                "category": "便民生活",
+                "item": "出行服务",
+                "content": "机场/高铁接送车",
+                "detail": "龙腾/至尊尊享型（50万/次）与舒适型（25万/次），同城市区 60 公里内接送",
+                "quota": "25-50万"
+              },
+              {
+                "category": "便民生活",
+                "item": "出行服务",
+                "content": "贵宾厅·代泊·安检·云际",
+                "detail": "贵宾厅（15.5万起，国际31万，2h）；代泊车1/2/3天（10/15/20万）；快速安检（7万）；云际参观（20万）",
+                "quota": "7-31万"
+              },
+              {
+                "category": "便民生活",
+                "item": "清洁收纳",
+                "content": "大扫除·家电清洗·保洁",
+                "detail": "轻喜全屋大扫除 4h（59.9万，月限量）；啄木鸟家电清洗任选 4 件（49.9万）；轻喜上门保洁 3h（27万）",
+                "quota": "27-59.9万"
+              },
+              {
+                "category": "便民生活",
+                "item": "健康套装",
+                "content": "居家与出行健康包",
+                "detail": "口腔健康服务包（10万）、户外防疫套装（10万）、防护消毒套装（7.5万）",
+                "quota": "7.5-10万"
+              },
+              {
+                "category": "便民生活",
+                "item": "法税服务",
+                "content": "法税卡优选与律师咨询",
+                "detail": "法税卡优选（60万，不限时电话法税+文书/律师函各1次）；资深律师面谈（50万，1h）；线上法律咨询（5万）",
+                "quota": "5-60万"
+              },
+              {
+                "category": "子女教育",
+                "item": "",
+                "content": "子女留学教育全周期规划",
+                "detail": "覆盖国际 K-12、留学申请、背景提升、文书面试与行前指导全龄段规划",
+                "quota": "4万积分"
+              },
+              {
+                "category": "子女教育",
+                "item": "",
+                "content": "注意力四维综合训练",
+                "detail": "针对儿童青少年，AI 游戏关卡训练（建议每日15分、持续8周共40天）",
+                "quota": "8万积分"
+              }
+            ]
+          },
+          "cards": [
+            {
+              "title": "上海高频推荐与积分组合",
+              "lines": [
+                "上海客户高频首选：综合体检优选、尊享接送机、全屋大扫除/家电清洗与家庭单挂号。",
+                "60 万积分组合示例：优选综合体检或常卫清 PRO 或法税卡优选（60万）；或尊享接送机（50万）+ 口腔包（10万）。"
+              ]
+            },
+            {
+              "title": "服务入口与使用规则",
+              "lines": [
+                "服务入口：平安金管家 App → 首页上方“享权益” → “会员权益”（支持在线预约与订单查询）。",
+                "专属热线：4008895511（7×24h 转寿险）；平安全球急难救援热线：95511-9。",
+                "有效期限：自确认会员级别起 1 年内有效，积分随会籍期发放；体检/早筛/洁牙支持投被保人及直系亲属使用。"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence_quotes": [
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "| 铂金 V1 | ≥10 万元 | 60 万 |"
+        },
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "| 综合体检·优选（好医生／爱康） | 各 600,000 |"
+        }
+      ],
+      "standalone_header": {
+        "eyebrow": "平安人寿上海版VIP礼遇",
+        "title": "铂金V1会员权益方案",
+        "subtitle": "60 万会籍积分/年 · 解锁综合体检优选、尊享接送车与法税卡优选",
+        "highlights": [
+          {
+            "label": "达标条件",
+            "value": "≥10",
+            "unit": "万元",
+            "detail": "折标保费标准"
+          },
+          {
+            "label": "会籍积分",
+            "value": "60",
+            "unit": "万积分",
+            "detail": "会籍生效起1年内有效"
+          },
+          {
+            "label": "特色礼遇",
+            "value": "优选",
+            "detail": "综合体检 · 尊享车 · 法税卡"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vip_shanghai.platinum_v2",
+      "tier_code": "platinum_v2",
+      "name": "铂金V2会员",
+      "rank": 6,
+      "badge": "100万积分 · 铂金V2",
+      "threshold": {
+        "basis": "vip_std_premium",
+        "unit": "wan",
+        "new_policy_min_wan": null,
+        "new_and_old_min_wan": null,
+        "designated_product_min_wan": null,
+        "annual_min_wan": null,
+        "vip_std_min_wan": 20,
+        "lifetime_paid_min_wan": null,
+        "summary": "折标保费≥20万元，会籍积分100万/会籍期",
+        "prerequisites": [
+          "上海版动态口径，以金管家App为准"
+        ]
+      },
+      "entitlement": {
+        "quota": "100万会籍积分/会籍期（1年）",
+        "beneficiaries": "投保人及适用亲属",
+        "duration": "会籍生效起1年内有效"
+      },
+      "render_modes": {
+        "compact": {
+          "title": "平安VIP · 铂金V2",
+          "badge": "100万积分 · 铂金V2",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 20 万元。",
+            "会籍积分 100 万/年 · 解锁高端体检、专家门诊预约及 3 天护工/照护。"
+          ],
+          "cards": [
+            {
+              "title": "高端体检与照护升级",
+              "lines": [
+                "综合体检·高端（好医生/爱康，各80万分）；专家门诊预约及陪诊(65万分)。",
+                "居家护工 3天（80万分）、住院照护 3天（80万分）。"
+              ]
+            },
+            {
+              "title": "法税卡·高端与便民",
+              "lines": [
+                "法税卡·高端(80万分)：含1次诉讼代理（标的≤30万一审被诉民事）。",
+                "承接尊享接送车、贵宾候机、保洁、早筛与免费门诊陪诊等。"
+              ]
+            }
+          ]
+        },
+        "full": {
+          "title": "平安人寿 VIP · 铂金 V2 权益总览",
+          "badge": "100万积分 · 铂金V2",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 20 万元。",
+            "会籍积分 100 万/年，解锁高端综合体检、指定专家门诊预约、3 天居家护工/住院照护与法税卡高端。"
+          ],
+          "matrix": {
+            "columns": [
+              {
+                "key": "category",
+                "label": "权益类别",
+                "weight": 1.05,
+                "align": "center",
+                "merge": true,
+                "role": "category"
+              },
+              {
+                "key": "item",
+                "label": "服务板块",
+                "weight": 1.24,
+                "align": "center",
+                "merge": true,
+                "role": "group"
+              },
+              {
+                "key": "content",
+                "label": "代表服务项",
+                "weight": 2.48,
+                "align": "left",
+                "span_align": "center",
+                "role": "item"
+              },
+              {
+                "key": "detail",
+                "label": "核心服务内容",
+                "weight": 3.83,
+                "align": "left",
+                "role": "detail"
+              },
+              {
+                "key": "quota",
+                "label": "兑换积分\n/ 方式",
+                "weight": 1.4,
+                "align": "center",
+                "merge_key": "quota_group",
+                "role": "quota"
+              }
+            ],
+            "span_empty_left": [
+              "content"
+            ],
+            "rows": [
+              {
+                "category": "健康医疗",
+                "item": "健康体检",
+                "content": "综合体检（高端/优选）",
+                "detail": "好医生/爱康高端（各80万）、优选（各60万），提前≥3工作日预约",
+                "quota": "60-80万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "健康体检",
+                "content": "单部位 CT（爱康）",
+                "detail": "年满18周岁适用，至少提前3个工作日预约检查",
+                "quota": "30万积分"
+              },
+              {
+                "category": "健康医疗",
+                "item": "疾病早筛",
+                "content": "重疾与基因居家早筛",
+                "detail": "常卫清PRO（60万，阳性肠镜报销上限1200元）、瘦身基因（60万）、心血管12项（31.5万）、HPV（30万）及4项自检（7.5-8万）",
+                "quota": "7.5-60万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "洁牙理疗",
+                "content": "洁牙与中医问诊理疗",
+                "detail": "洁牙：爱康（15万）、瑞尔/好医生（各18万）；理疗：固生堂/中经堂/同仁堂（各26万）",
+                "quota": "15-26万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "在线问诊与健管计划",
+                "detail": "7×24h AI+好医生真人图文问诊、北大国际 AI 问诊及 9 主题健管计划",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "门诊预约协助与陪诊",
+                "detail": "好医生/元化门诊协助及陪诊、就医陪同导诊（院内≤4h）；就医协助（门诊2次/重疾住院1次）",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "专家门诊·家医·住院检查",
+                "detail": "专家门诊及陪诊（65万）；家庭医生月卡（可共享2亲属，年限3次）、住院协助、检查协调（各8万）",
+                "quota": "8-65万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "护理服务",
+                "content": "居家护工与住院照护 3 天",
+                "detail": "居家护工 3 天（80万）、住院照护 3 天（80万，3×24h 连续照护，提前48h申请）",
+                "quota": "80万积分"
+              },
+              {
+                "category": "健康医疗",
+                "item": "护理服务",
+                "content": "院后护理与重疾陪诊",
+                "detail": "出院交通（≤200km配车）+3次上门康护/复诊陪诊+6月远程指导（1套）；重疾专业陪诊（1次，覆716城）",
+                "quota": "0积分"
+              },
+              {
+                "category": "急难救援",
+                "item": "",
+                "content": "平安全球急难救援",
+                "detail": "出行突发重病或重大意外时，协调远程支持、紧急转运、身后关怀、旅行与理赔协助（95511-9）",
+                "quota": "专属享有"
+              },
+              {
+                "category": "便民生活",
+                "item": "出行服务",
+                "content": "机场/高铁接送车",
+                "detail": "龙腾/至尊尊享型（50万/次）与舒适型（25万/次），同城市区 60 公里内接送",
+                "quota": "25-50万"
+              },
+              {
+                "category": "便民生活",
+                "item": "出行服务",
+                "content": "贵宾厅·代泊·安检·云际",
+                "detail": "贵宾厅（15.5万起，国际31万，2h）；代泊车1/2/3天（10/15/20万）；快速安检（7万）；云际参观（20万）",
+                "quota": "7-31万"
+              },
+              {
+                "category": "便民生活",
+                "item": "清洁收纳",
+                "content": "大扫除·家电清洗·保洁",
+                "detail": "轻喜全屋大扫除 4h（59.9万，月限量）；啄木鸟家电清洗任选 4 件（49.9万）；轻喜上门保洁 3h（27万）",
+                "quota": "27-59.9万"
+              },
+              {
+                "category": "便民生活",
+                "item": "健康套装",
+                "content": "居家与出行健康包",
+                "detail": "口腔健康服务包（10万）、户外防疫套装（10万）、防护消毒套装（7.5万）",
+                "quota": "7.5-10万"
+              },
+              {
+                "category": "便民生活",
+                "item": "法税服务",
+                "content": "法税服务卡（高端/优选）",
+                "detail": "法税卡高端（80万，含标的≤30万诉讼代理）/ 优选（60万）；资深律师面谈（50万）；线上法律咨询（5万）",
+                "quota": "5-80万"
+              },
+              {
+                "category": "子女教育",
+                "item": "",
+                "content": "子女留学教育全周期规划",
+                "detail": "覆盖国际 K-12、留学申请、背景提升、文书面试与行前指导全龄段规划",
+                "quota": "4万积分"
+              },
+              {
+                "category": "子女教育",
+                "item": "",
+                "content": "注意力四维综合训练",
+                "detail": "针对儿童青少年，AI 游戏关卡训练（建议每日15分、持续8周共40天）",
+                "quota": "8万积分"
+              }
+            ]
+          },
+          "cards": [
+            {
+              "title": "上海高频推荐与积分组合",
+              "lines": [
+                "上海客户高频首选：高端综合体检、尊享接送机、3 天护工照护与家庭单挂号。",
+                "100 万积分组合示例：高端体检或 3 天住院照护（80万）+ 代泊车 3 天（20万）；或优选体检（60万）+ 舒适接送机（25万）+ 爱康洁牙（15万）。"
+              ]
+            },
+            {
+              "title": "服务入口与使用规则",
+              "lines": [
+                "服务入口：平安金管家 App → 首页上方“享权益” → “会员权益”（支持在线预约与订单查询）。",
+                "专属热线：4008895511（7×24h 转寿险）；平安全球急难救援热线：95511-9。",
+                "有效期限：自确认会员级别起 1 年内有效，积分随会籍期发放；体检/早筛/洁牙支持投被保人及直系亲属使用。"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence_quotes": [
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "| 铂金 V2 | ≥20 万元 | 100 万 |"
+        },
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "新增居家护工 3 天（80 万）、住院照护 3 天（80 万）"
+        }
+      ],
+      "standalone_header": {
+        "eyebrow": "平安人寿上海版VIP礼遇",
+        "title": "铂金V2会员权益方案",
+        "subtitle": "100 万会籍积分/年 · 解锁高端体检、专家门诊预约与 3 天护工照护",
+        "highlights": [
+          {
+            "label": "达标条件",
+            "value": "≥20",
+            "unit": "万元",
+            "detail": "折标保费标准"
+          },
+          {
+            "label": "会籍积分",
+            "value": "100",
+            "unit": "万积分",
+            "detail": "会籍生效起1年内有效"
+          },
+          {
+            "label": "特色礼遇",
+            "value": "高端",
+            "detail": "高端体检 · 专家 · 3天护工"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vip_shanghai.diamond",
+      "tier_code": "diamond",
+      "name": "钻石会员",
+      "rank": 7,
+      "badge": "150万积分 · 钻石",
+      "threshold": {
+        "basis": "vip_std_premium",
+        "unit": "wan",
+        "new_policy_min_wan": null,
+        "new_and_old_min_wan": null,
+        "designated_product_min_wan": null,
+        "annual_min_wan": null,
+        "vip_std_min_wan": 30,
+        "lifetime_paid_min_wan": null,
+        "summary": "折标保费≥30万元，会籍积分150万/会籍期",
+        "prerequisites": [
+          "上海版动态口径，以金管家App为准"
+        ]
+      },
+      "entitlement": {
+        "quota": "150万会籍积分/会籍期（1年）",
+        "beneficiaries": "投保人及适用亲属",
+        "duration": "会籍生效起1年内有效"
+      },
+      "render_modes": {
+        "compact": {
+          "title": "平安VIP · 钻石会员",
+          "badge": "150万积分 · 钻石",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 30 万元。",
+            "会籍积分 150 万/年 · 解锁尊享体检、专项体检、5 天护工/照护与尊享法税。"
+          ],
+          "cards": [
+            {
+              "title": "尊享体检与5天护理",
+              "lines": [
+                "综合体检·尊享(爱康135万)；心脑/肿瘤/内分泌专项体检(好医生各135万)。",
+                "居家护工 5天(135万)、住院照护 5天(135万)。"
+              ]
+            },
+            {
+              "title": "深度保洁与尊享法税",
+              "lines": [
+                "全屋焕新深度保洁(好慷3人135万，≤120㎡)、衣柜收纳(8h，99.9万)。",
+                "法税卡·尊享(135万)：增线下律师/税务师面谈各1次。"
+              ]
+            }
+          ]
+        },
+        "full": {
+          "title": "平安人寿 VIP · 钻石会员权益总览",
+          "badge": "150万积分 · 钻石",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 30 万元。",
+            "会籍积分 150 万/年，解锁爱康尊享体检、三大专项体检、5 天护工照护、全屋焕新保洁与法税卡尊享。"
+          ],
+          "matrix": {
+            "columns": [
+              {
+                "key": "category",
+                "label": "权益类别",
+                "weight": 1.05,
+                "align": "center",
+                "merge": true,
+                "role": "category"
+              },
+              {
+                "key": "item",
+                "label": "服务板块",
+                "weight": 1.24,
+                "align": "center",
+                "merge": true,
+                "role": "group"
+              },
+              {
+                "key": "content",
+                "label": "代表服务项",
+                "weight": 2.48,
+                "align": "left",
+                "span_align": "center",
+                "role": "item"
+              },
+              {
+                "key": "detail",
+                "label": "核心服务内容",
+                "weight": 3.83,
+                "align": "left",
+                "role": "detail"
+              },
+              {
+                "key": "quota",
+                "label": "兑换积分\n/ 方式",
+                "weight": 1.4,
+                "align": "center",
+                "merge_key": "quota_group",
+                "role": "quota"
+              }
+            ],
+            "span_empty_left": [
+              "content"
+            ],
+            "rows": [
+              {
+                "category": "健康医疗",
+                "item": "健康体检",
+                "content": "综合体检·尊享/高端/优选",
+                "detail": "爱康尊享（135万）；好医生/爱康高端（各80万）、优选（各60万），提前≥3工作日预约",
+                "quota": "60-135万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "健康体检",
+                "content": "专项体检与单部位 CT",
+                "detail": "心脑/肿瘤/内分泌专项体检（好医生，各135万）；爱康单部位 CT（30万）",
+                "quota": "30-135万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "疾病早筛",
+                "content": "重疾与基因居家早筛",
+                "detail": "常卫清PRO（60万，阳性肠镜报销上限1200元）、瘦身基因（60万）、心血管12项（31.5万）、HPV（30万）及4项自检（7.5-8万）",
+                "quota": "7.5-60万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "洁牙理疗",
+                "content": "洁牙与中医问诊理疗",
+                "detail": "洁牙：爱康（15万）、瑞尔/好医生（各18万）；理疗：固生堂/中经堂/同仁堂（各26万）",
+                "quota": "15-26万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "在线问诊与健管计划",
+                "detail": "7×24h AI+好医生真人图文问诊、北大国际 AI 问诊及 9 主题健管计划",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "门诊预约协助与陪诊",
+                "detail": "好医生/元化门诊协助及陪诊、就医陪同导诊（院内≤4h）；就医协助（门诊2次/重疾住院1次）",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "专家门诊·家医·住院检查",
+                "detail": "专家门诊及陪诊（65万）；家庭医生月卡（可共享2亲属，年限3次）、住院协助、检查协调（各8万）",
+                "quota": "8-65万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "护理服务",
+                "content": "居家护工与住院照护",
+                "detail": "居家护工/住院照护 5 天（各135万，5×24h）及 3 天（各80万，提前48h申请）",
+                "quota": "80-135万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "护理服务",
+                "content": "院后护理与重疾陪诊",
+                "detail": "出院交通（≤200km配车）+3次上门康护/复诊陪诊+6月远程指导（1套）；重疾专业陪诊（1次，覆716城）",
+                "quota": "0积分"
+              },
+              {
+                "category": "急难救援",
+                "item": "",
+                "content": "平安全球急难救援",
+                "detail": "出行突发重病或重大意外时，协调远程支持、紧急转运、身后关怀、旅行与理赔协助（95511-9）",
+                "quota": "专属享有"
+              },
+              {
+                "category": "便民生活",
+                "item": "出行服务",
+                "content": "机场/高铁接送车",
+                "detail": "龙腾/至尊尊享型（50万/次）与舒适型（25万/次），同城市区 60 公里内接送",
+                "quota": "25-50万"
+              },
+              {
+                "category": "便民生活",
+                "item": "出行服务",
+                "content": "贵宾厅·代泊·安检·云际",
+                "detail": "贵宾厅（15.5万起，国际31万，2h）；代泊车1/2/3天（10/15/20万）；快速安检（7万）；云际参观（20万）",
+                "quota": "7-31万"
+              },
+              {
+                "category": "便民生活",
+                "item": "清洁收纳",
+                "content": "焕新保洁·收纳·家政清洗",
+                "detail": "好慷全屋焕新（135万，3人全天）/ 衣柜收纳（99.9万，8h）；轻喜大扫除（59.9万）/ 保洁3h（27万）；啄木鸟家电清洗4件（49.9万）",
+                "quota": "27-135万"
+              },
+              {
+                "category": "便民生活",
+                "item": "健康套装",
+                "content": "居家与出行健康包",
+                "detail": "口腔健康服务包（10万）、户外防疫套装（10万）、防护消毒套装（7.5万）",
+                "quota": "7.5-10万"
+              },
+              {
+                "category": "便民生活",
+                "item": "法税服务",
+                "content": "法税服务卡与律师咨询",
+                "detail": "法税卡尊享（135万，含线下律师+税务师面谈）/ 高端（80万，含诉讼代理）/ 优选（60万）；资深律师面谈（50万）；线上法律咨询（5万）",
+                "quota": "5-135万"
+              },
+              {
+                "category": "子女教育",
+                "item": "",
+                "content": "子女留学教育全周期规划",
+                "detail": "覆盖国际 K-12、留学申请、背景提升、文书面试与行前指导全龄段规划",
+                "quota": "4万积分"
+              },
+              {
+                "category": "子女教育",
+                "item": "",
+                "content": "注意力四维综合训练",
+                "detail": "针对儿童青少年，AI 游戏关卡训练（建议每日15分、持续8周共40天）",
+                "quota": "8万积分"
+              }
+            ]
+          },
+          "cards": [
+            {
+              "title": "上海高频推荐与积分组合",
+              "lines": [
+                "上海客户高频首选：尊享综合/专项体检、5 天护工照护、全屋焕新保洁与机场接送机。",
+                "150 万积分组合示例：尊享体检或 5 天照护/尊享法税卡（135万）+ 爱康洁牙（15万）；或高端体检（80万）+ 尊享接送机（50万）+ 爱康洁牙（15万）。"
+              ]
+            },
+            {
+              "title": "服务入口与使用规则",
+              "lines": [
+                "服务入口：平安金管家 App → 首页上方“享权益” → “会员权益”（支持在线预约与订单查询）。",
+                "专属热线：4008895511（7×24h 转寿险）；平安全球急难救援热线：95511-9。",
+                "有效期限：自确认会员级别起 1 年内有效，积分随会籍期发放；体检/早筛/洁牙支持投被保人及直系亲属使用。"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence_quotes": [
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "| 钻石 | ≥30 万元 | 150 万 |"
+        },
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "| 综合体检·尊享（爱康） | 1,350,000 |"
+        }
+      ],
+      "standalone_header": {
+        "eyebrow": "平安人寿上海版VIP礼遇",
+        "title": "钻石会员权益方案",
+        "subtitle": "150 万会籍积分/年 · 解锁尊享体检、5 天护工照护与尊享法税服务",
+        "highlights": [
+          {
+            "label": "达标条件",
+            "value": "≥30",
+            "unit": "万元",
+            "detail": "折标保费标准"
+          },
+          {
+            "label": "会籍积分",
+            "value": "150",
+            "unit": "万积分",
+            "detail": "会籍生效起1年内有效"
+          },
+          {
+            "label": "特色礼遇",
+            "value": "尊享",
+            "detail": "尊享体检 · 5天护工 · 法税"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vip_shanghai.gold_diamond",
+      "tier_code": "gold_diamond",
+      "name": "金钻会员",
+      "rank": 8,
+      "badge": "200万积分 · 金钻",
+      "threshold": {
+        "basis": "vip_std_premium",
+        "unit": "wan",
+        "new_policy_min_wan": null,
+        "new_and_old_min_wan": null,
+        "designated_product_min_wan": null,
+        "annual_min_wan": null,
+        "vip_std_min_wan": 60,
+        "lifetime_paid_min_wan": null,
+        "summary": "折标保费≥60万元，会籍积分200万/会籍期",
+        "prerequisites": [
+          "上海版动态口径，以金管家App为准"
+        ]
+      },
+      "entitlement": {
+        "quota": "200万会籍积分/会籍期（1年）",
+        "beneficiaries": "投保人及适用亲属",
+        "duration": "会籍生效起1年内有效"
+      },
+      "render_modes": {
+        "compact": {
+          "title": "平安VIP · 金钻会员",
+          "badge": "200万积分 · 金钻",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 60 万元。",
+            "会籍积分提升至 200 万/年 · 完整开放尊享级医疗、护理、家政与法税礼遇。"
+          ],
+          "cards": [
+            {
+              "title": "核心代表权益",
+              "lines": [
+                "尊享体检与心脑/肿瘤/内分泌专项(各135万)、5天护工/照护(各135万)。",
+                "法税卡·尊享(135万)、全屋焕新深度保洁(135万)、接送车与候机室。"
+              ]
+            },
+            {
+              "title": "积分额度与使用",
+              "lines": [
+                "年度会籍积分 200 万/会籍期，支持家庭多次组合兑换。",
+                "入口：金管家 App“享权益→会员权益” · 热线 4008895511。"
+              ]
+            }
+          ]
+        },
+        "full": {
+          "title": "平安人寿 VIP · 金钻会员权益总览",
+          "badge": "200万积分 · 金钻",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 60 万元。",
+            "会籍积分 200 万/年，完整开放尊享级体检、专项检查、5 天护工照护、焕新保洁与尊享法税礼遇。"
+          ],
+          "matrix": {
+            "columns": [
+              {
+                "key": "category",
+                "label": "权益类别",
+                "weight": 1.05,
+                "align": "center",
+                "merge": true,
+                "role": "category"
+              },
+              {
+                "key": "item",
+                "label": "服务板块",
+                "weight": 1.24,
+                "align": "center",
+                "merge": true,
+                "role": "group"
+              },
+              {
+                "key": "content",
+                "label": "代表服务项",
+                "weight": 2.48,
+                "align": "left",
+                "span_align": "center",
+                "role": "item"
+              },
+              {
+                "key": "detail",
+                "label": "核心服务内容",
+                "weight": 3.83,
+                "align": "left",
+                "role": "detail"
+              },
+              {
+                "key": "quota",
+                "label": "兑换积分\n/ 方式",
+                "weight": 1.4,
+                "align": "center",
+                "merge_key": "quota_group",
+                "role": "quota"
+              }
+            ],
+            "span_empty_left": [
+              "content"
+            ],
+            "rows": [
+              {
+                "category": "健康医疗",
+                "item": "健康体检",
+                "content": "综合体检·尊享/高端/优选",
+                "detail": "爱康尊享（135万）；好医生/爱康高端（各80万）、优选（各60万），提前≥3工作日预约",
+                "quota": "60-135万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "健康体检",
+                "content": "专项体检与单部位 CT",
+                "detail": "心脑/肿瘤/内分泌专项体检（好医生，各135万）；爱康单部位 CT（30万）",
+                "quota": "30-135万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "疾病早筛",
+                "content": "重疾与基因居家早筛",
+                "detail": "常卫清PRO（60万，阳性肠镜报销上限1200元）、瘦身基因（60万）、心血管12项（31.5万）、HPV（30万）及4项自检（7.5-8万）",
+                "quota": "7.5-60万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "洁牙理疗",
+                "content": "洁牙与中医问诊理疗",
+                "detail": "洁牙：爱康（15万）、瑞尔/好医生（各18万）；理疗：固生堂/中经堂/同仁堂（各26万）",
+                "quota": "15-26万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "在线问诊与健管计划",
+                "detail": "7×24h AI+好医生真人图文问诊、北大国际 AI 问诊及 9 主题健管计划",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "门诊预约协助与陪诊",
+                "detail": "好医生/元化门诊协助及陪诊、就医陪同导诊（院内≤4h）；就医协助（门诊2次/重疾住院1次）",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "专家门诊·家医·住院检查",
+                "detail": "专家门诊及陪诊（65万）；家庭医生月卡（可共享2亲属，年限3次）、住院协助、检查协调（各8万）",
+                "quota": "8-65万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "护理服务",
+                "content": "居家护工与住院照护",
+                "detail": "居家护工/住院照护 5 天（各135万，5×24h）及 3 天（各80万，提前48h申请）",
+                "quota": "80-135万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "护理服务",
+                "content": "院后护理与重疾陪诊",
+                "detail": "出院交通（≤200km配车）+3次上门康护/复诊陪诊+6月远程指导（1套）；重疾专业陪诊（1次，覆716城）",
+                "quota": "0积分"
+              },
+              {
+                "category": "急难救援",
+                "item": "",
+                "content": "平安全球急难救援",
+                "detail": "出行突发重病或重大意外时，协调远程支持、紧急转运、身后关怀、旅行与理赔协助（95511-9）",
+                "quota": "专属享有"
+              },
+              {
+                "category": "便民生活",
+                "item": "出行服务",
+                "content": "机场/高铁接送车",
+                "detail": "龙腾/至尊尊享型（50万/次）与舒适型（25万/次），同城市区 60 公里内接送",
+                "quota": "25-50万"
+              },
+              {
+                "category": "便民生活",
+                "item": "出行服务",
+                "content": "贵宾厅·代泊·安检·云际",
+                "detail": "贵宾厅（15.5万起，国际31万，2h）；代泊车1/2/3天（10/15/20万）；快速安检（7万）；云际参观（20万）",
+                "quota": "7-31万"
+              },
+              {
+                "category": "便民生活",
+                "item": "清洁收纳",
+                "content": "焕新保洁·收纳·家政清洗",
+                "detail": "好慷全屋焕新（135万，3人全天）/ 衣柜收纳（99.9万，8h）；轻喜大扫除（59.9万）/ 保洁3h（27万）；啄木鸟家电清洗4件（49.9万）",
+                "quota": "27-135万"
+              },
+              {
+                "category": "便民生活",
+                "item": "健康套装",
+                "content": "居家与出行健康包",
+                "detail": "口腔健康服务包（10万）、户外防疫套装（10万）、防护消毒套装（7.5万）",
+                "quota": "7.5-10万"
+              },
+              {
+                "category": "便民生活",
+                "item": "法税服务",
+                "content": "法税服务卡与律师咨询",
+                "detail": "法税卡尊享（135万，含线下律师+税务师面谈）/ 高端（80万，含诉讼代理）/ 优选（60万）；资深律师面谈（50万）；线上法律咨询（5万）",
+                "quota": "5-135万"
+              },
+              {
+                "category": "子女教育",
+                "item": "",
+                "content": "子女留学教育全周期规划",
+                "detail": "覆盖国际 K-12、留学申请、背景提升、文书面试与行前指导全龄段规划",
+                "quota": "4万积分"
+              },
+              {
+                "category": "子女教育",
+                "item": "",
+                "content": "注意力四维综合训练",
+                "detail": "针对儿童青少年，AI 游戏关卡训练（建议每日15分、持续8周共40天）",
+                "quota": "8万积分"
+              }
+            ]
+          },
+          "cards": [
+            {
+              "title": "上海高频推荐与积分组合",
+              "lines": [
+                "上海客户高频首选：尊享级体检、机场接送机、全屋焕新保洁与家庭单挂号。",
+                "200 万积分组合示例：尊享体检（135万）+ 尊享接送机（50万）+ 口腔包（10万）+ 线上法律（5万）；或 2 次高端体检（160万）+ 舒适接送机（25万）+ 洁牙（15万）。"
+              ]
+            },
+            {
+              "title": "服务入口与使用规则",
+              "lines": [
+                "服务入口：平安金管家 App → 首页上方“享权益” → “会员权益”（支持在线预约与订单查询）。",
+                "专属热线：4008895511（7×24h 转寿险）；平安全球急难救援热线：95511-9。",
+                "有效期限：自确认会员级别起 1 年内有效，积分随会籍期发放；体检/早筛/洁牙支持投被保人及直系亲属使用。"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence_quotes": [
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "| 金钻 | ≥60 万元 | 200 万 |"
+        },
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "App 预览项数与钻石一致，差异主要为会籍积分提高至 200 万/会籍期"
+        }
+      ],
+      "standalone_header": {
+        "eyebrow": "平安人寿上海版VIP礼遇",
+        "title": "金钻会员权益方案",
+        "subtitle": "200 万会籍积分/年 · 完整开放尊享级医疗、护理、家政与法税礼遇",
+        "highlights": [
+          {
+            "label": "达标条件",
+            "value": "≥60",
+            "unit": "万元",
+            "detail": "折标保费标准"
+          },
+          {
+            "label": "会籍积分",
+            "value": "200",
+            "unit": "万积分",
+            "detail": "会籍生效起1年内有效"
+          },
+          {
+            "label": "礼遇等级",
+            "value": "尊享",
+            "detail": "医疗 · 护理 · 家政 · 法税"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vip_shanghai.black_diamond",
+      "tier_code": "black_diamond",
+      "name": "黑钻会员",
+      "rank": 9,
+      "badge": "300万积分 + 三私一检",
+      "threshold": {
+        "basis": "vip_std_premium",
+        "unit": "wan",
+        "new_policy_min_wan": null,
+        "new_and_old_min_wan": null,
+        "designated_product_min_wan": null,
+        "annual_min_wan": null,
+        "vip_std_min_wan": 100,
+        "lifetime_paid_min_wan": null,
+        "summary": "折标保费≥100万元，会籍积分300万/会籍期，享私享健康定制",
+        "prerequisites": [
+          "私享健康定制须在会籍期内激活（与终身VIP不叠加）",
+          "上海版动态口径，以金管家App为准"
+        ]
+      },
+      "entitlement": {
+        "quota": "300万VIP积分/会籍期 + 私享健康定制",
+        "beneficiaries": "投保人及适用亲属",
+        "duration": "会籍1年有效；私享健康定制激活后自然年有效"
+      },
+      "render_modes": {
+        "compact": {
+          "title": "平安VIP · 黑钻会员",
+          "badge": "300万积分 + 三私一检",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 100 万元。",
+            "300 万 VIP 积分/年 + 专属“私享健康定制（三私一检）”。"
+          ],
+          "cards": [
+            {
+              "title": "私享健康定制（三私一检）",
+              "lines": [
+                "高端体检多选一（PET-CT/胶囊胃镜/肿瘤排除/心脑血管专项，PET-CT单选）。",
+                "线上私家医生 + 线上私人营养师 + 线上私人教练（激活后自然年有效）。"
+              ]
+            },
+            {
+              "title": "300万积分可兑目录",
+              "lines": [
+                "300万积分可兑尊享体检/专项、5天护工/照护、尊享法税、接送机与焕新保洁。",
+                "入口：金管家 App“享权益→会员权益” / “私享健康定制服务”。"
+              ]
+            }
+          ]
+        },
+        "full": {
+          "title": "平安人寿 VIP · 黑钻会员权益总览",
+          "badge": "300万积分 + 三私一检",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：折标保费 ≥ 100 万元。",
+            "会籍积分 300 万/年 + 专属“私享健康定制（三私一检）”，完整开放尊享医疗、出行、家政与法税礼遇。"
+          ],
+          "matrix": {
+            "columns": [
+              {
+                "key": "category",
+                "label": "权益类别",
+                "weight": 1.05,
+                "align": "center",
+                "merge": true,
+                "role": "category"
+              },
+              {
+                "key": "item",
+                "label": "服务板块",
+                "weight": 1.24,
+                "align": "center",
+                "merge": true,
+                "role": "group"
+              },
+              {
+                "key": "content",
+                "label": "代表服务项",
+                "weight": 2.48,
+                "align": "left",
+                "span_align": "center",
+                "role": "item"
+              },
+              {
+                "key": "detail",
+                "label": "核心服务内容",
+                "weight": 3.83,
+                "align": "left",
+                "role": "detail"
+              },
+              {
+                "key": "quota",
+                "label": "兑换积分\n/ 方式",
+                "weight": 1.4,
+                "align": "center",
+                "merge_key": "quota_group",
+                "role": "quota"
+              }
+            ],
+            "span_empty_left": [
+              "content"
+            ],
+            "rows": [
+              {
+                "category": "健康医疗",
+                "item": "私享定制",
+                "content": "高端体检（多选一）",
+                "detail": "PET-CT（单选）/ 胶囊胃镜 / 360度肿瘤排除 / 心脑血管专项（会籍期激活，自然年有效）",
+                "quota": "专属享有",
+                "quota_group": "sishan"
+              },
+              {
+                "category": "健康医疗",
+                "item": "私享定制",
+                "content": "线上三私团队",
+                "detail": "线上私家医生（问诊/档案/随访）+ 线上私人营养师 + 线上私人教练",
+                "quota": "专属享有",
+                "quota_group": "sishan"
+              },
+              {
+                "category": "健康医疗",
+                "item": "健康体检",
+                "content": "综合体检·尊享/高端/优选",
+                "detail": "爱康尊享（135万）；好医生/爱康高端（各80万）、优选（各60万），提前≥3工作日预约",
+                "quota": "60-135万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "健康体检",
+                "content": "专项体检与单部位 CT",
+                "detail": "心脑/肿瘤/内分泌专项体检（好医生，各135万）；爱康单部位 CT（30万）",
+                "quota": "30-135万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "疾病早筛",
+                "content": "重疾与基因居家早筛",
+                "detail": "常卫清PRO（60万，阳性肠镜报销上限1200元）、瘦身基因（60万）、心血管12项（31.5万）、HPV（30万）及4项自检（7.5-8万）",
+                "quota": "7.5-60万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "洁牙理疗",
+                "content": "洁牙与中医问诊理疗",
+                "detail": "洁牙：爱康（15万）、瑞尔/好医生（各18万）；理疗：固生堂/中经堂/同仁堂（各26万）",
+                "quota": "15-26万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "在线问诊与健管计划",
+                "detail": "7×24h AI+好医生真人图文问诊、北大国际 AI 问诊及 9 主题健管计划",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "门诊预约协助与陪诊",
+                "detail": "好医生/元化门诊协助及陪诊、就医陪同导诊（院内≤4h）；就医协助（门诊2次/重疾住院1次）",
+                "quota": "0积分",
+                "quota_group": "med_free"
+              },
+              {
+                "category": "健康医疗",
+                "item": "就医问诊",
+                "content": "专家门诊·家医·住院检查",
+                "detail": "专家门诊及陪诊（65万）；家庭医生月卡（可共享2亲属，年限3次）、住院协助、检查协调（各8万）",
+                "quota": "8-65万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "护理服务",
+                "content": "居家护工与住院照护",
+                "detail": "居家护工/住院照护 5 天（各135万，5×24h）及 3 天（各80万，提前48h申请）",
+                "quota": "80-135万"
+              },
+              {
+                "category": "健康医疗",
+                "item": "护理服务",
+                "content": "院后护理与重疾陪诊",
+                "detail": "出院交通（≤200km配车）+3次上门康护/复诊陪诊+6月远程指导（1套）；重疾专业陪诊（1次，覆716城）",
+                "quota": "0积分"
+              },
+              {
+                "category": "急难救援",
+                "item": "",
+                "content": "平安全球急难救援",
+                "detail": "出行突发重病或重大意外时，协调远程支持、紧急转运、身后关怀、旅行与理赔协助（95511-9）",
+                "quota": "专属享有"
+              },
+              {
+                "category": "便民生活",
+                "item": "出行服务",
+                "content": "机场/高铁接送车",
+                "detail": "龙腾/至尊尊享型（50万/次）与舒适型（25万/次），同城市区 60 公里内接送",
+                "quota": "25-50万"
+              },
+              {
+                "category": "便民生活",
+                "item": "出行服务",
+                "content": "贵宾厅·代泊·安检·云际",
+                "detail": "贵宾厅（15.5万起，国际31万，2h）；代泊车1/2/3天（10/15/20万）；快速安检（7万）；云际参观（20万）",
+                "quota": "7-31万"
+              },
+              {
+                "category": "便民生活",
+                "item": "清洁收纳",
+                "content": "焕新保洁·收纳·家政清洗",
+                "detail": "好慷全屋焕新（135万，3人全天）/ 衣柜收纳（99.9万，8h）；轻喜大扫除（59.9万）/ 保洁3h（27万）；啄木鸟家电清洗4件（49.9万）",
+                "quota": "27-135万"
+              },
+              {
+                "category": "便民生活",
+                "item": "健康套装",
+                "content": "居家与出行健康包",
+                "detail": "口腔健康服务包（10万）、户外防疫套装（10万）、防护消毒套装（7.5万）",
+                "quota": "7.5-10万"
+              },
+              {
+                "category": "便民生活",
+                "item": "法税服务",
+                "content": "法税服务卡与律师咨询",
+                "detail": "法税卡尊享（135万，含线下律师+税务师面谈）/ 高端（80万，含诉讼代理）/ 优选（60万）；资深律师面谈（50万）；线上法律咨询（5万）",
+                "quota": "5-135万"
+              },
+              {
+                "category": "子女教育",
+                "item": "",
+                "content": "子女留学教育全周期规划",
+                "detail": "覆盖国际 K-12、留学申请、背景提升、文书面试与行前指导全龄段规划",
+                "quota": "4万积分"
+              },
+              {
+                "category": "子女教育",
+                "item": "",
+                "content": "注意力四维综合训练",
+                "detail": "针对儿童青少年，AI 游戏关卡训练（建议每日15分、持续8周共40天）",
+                "quota": "8万积分"
+              }
+            ]
+          },
+          "cards": [
+            {
+              "title": "上海高频推荐与积分组合",
+              "lines": [
+                "上海客户高频首选：私享健康定制（三私一检）、尊享体检、机场接送机、家庭单挂号与上门保洁。",
+                "300 万积分组合示例：尊享体检/专项（135万）+ 2 次尊享接送机（100万）+ 2 次 3h 上门保洁（54万）+ 留学规划（4万）+ 线上法律（5万），另享三私一检。"
+              ]
+            },
+            {
+              "title": "服务入口与使用规则",
+              "lines": [
+                "服务入口：金管家 App“享权益 → 会员权益”；三私一检入口“享权益 → 私享健康定制服务”。",
+                "专属热线：4008895511（7×24h 转寿险）；平安全球急难救援热线：95511-9。",
+                "有效期限：自确认会员级别起 1 年内有效，积分随会籍期发放；体检/早筛/洁牙支持投被保人及直系亲属使用。"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence_quotes": [
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "| 黑钻 | ≥100 万元 | 300 万 VIP 积分/会籍期 |"
+        },
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "终身 VIP 与黑钻会员的“私享健康定制”（三私一检）权益**不叠加享受**。"
+        }
+      ],
+      "standalone_header": {
+        "eyebrow": "平安人寿上海版VIP礼遇",
+        "title": "黑钻会员权益方案",
+        "subtitle": "300 万 VIP 积分/年 + 专属私享健康定制（三私一检）尊荣礼遇",
+        "highlights": [
+          {
+            "label": "达标条件",
+            "value": "≥100",
+            "unit": "万元",
+            "detail": "折标保费标准"
+          },
+          {
+            "label": "会籍积分",
+            "value": "300",
+            "unit": "万积分",
+            "detail": "会籍生效起1年内有效"
+          },
+          {
+            "label": "专属定制",
+            "value": "三私一检",
+            "detail": "激活后自然年内专属享有"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vip_shanghai.lifetime_vip",
+      "tier_code": "lifetime_vip",
+      "name": "终身VIP会员",
+      "rank": 10,
+      "badge": "终身VIP + 三私一检",
+      "threshold": {
+        "basis": "vip_lifetime_paid",
+        "unit": "wan",
+        "new_policy_min_wan": null,
+        "new_and_old_min_wan": null,
+        "designated_product_min_wan": null,
+        "annual_min_wan": null,
+        "vip_std_min_wan": null,
+        "lifetime_paid_min_wan": 600,
+        "summary": "名下有效保单累交保费达到600万元",
+        "prerequisites": [
+          "因退保等使累交保费低于600万时资格同时终止",
+          "私享健康定制与黑钻不叠加"
+        ]
+      },
+      "entitlement": {
+        "quota": "终身VIP身份 + 私享健康定制",
+        "beneficiaries": "投保人本人及适用亲属",
+        "duration": "有效保单累交保持≥600万元期间持续享有"
+      },
+      "render_modes": {
+        "compact": {
+          "title": "平安VIP · 终身VIP",
+          "badge": "终身VIP + 三私一检",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：名下有效保单累交保费 ≥ 600 万元。",
+            "终身 VIP 尊荣身份 · 持续享有专属“私享健康定制（三私一检）”及全系积分兑换礼遇。"
+          ],
+          "cards": [
+            {
+              "title": "私享健康定制（三私一检）",
+              "lines": [
+                "高端体检多选一（PET-CT单选/胶囊胃镜/肿瘤排除/心脑专项）。",
+                "线上私家医生 + 线上私人营养师 + 线上私人教练（会籍期激活，自然年有效）。"
+              ]
+            },
+            {
+              "title": "年度积分与专属入口",
+              "lines": [
+                "会籍积分与可兑目录依当年对应 VIP 等级配置。",
+                "入口：金管家 App“享权益→会员权益” / 专线 4008895511。"
+              ]
+            }
+          ]
+        },
+        "full": {
+          "title": "平安人寿 VIP · 终身 VIP 权益总览",
+          "badge": "终身VIP + 三私一检",
+          "cards_per_row": 2,
+          "paragraphs": [
+            "达标条件：名下有效保单累交保费 ≥ 600 万元。",
+            "终身 VIP 尊荣身份 · 持续享有“私享健康定制（三私一检）”，年度积分依对应 VIP 等级配置。"
+          ],
+          "matrix": {
+            "columns": [
+              {
+                "key": "category",
+                "label": "权益类别",
+                "weight": 1.05,
+                "align": "center",
+                "merge": true,
+                "role": "category"
+              },
+              {
+                "key": "item",
+                "label": "服务板块",
+                "weight": 1.24,
+                "align": "center",
+                "merge": true,
+                "role": "group"
+              },
+              {
+                "key": "content",
+                "label": "代表服务项",
+                "weight": 2.48,
+                "align": "left",
+                "span_align": "center",
+                "role": "item"
+              },
+              {
+                "key": "detail",
+                "label": "核心服务内容",
+                "weight": 3.83,
+                "align": "left",
+                "role": "detail"
+              },
+              {
+                "key": "quota",
+                "label": "兑换积分\n/ 方式",
+                "weight": 1.4,
+                "align": "center",
+                "merge_key": "quota_group",
+                "role": "quota"
+              }
+            ],
+            "span_empty_left": [
+              "content"
+            ],
+            "rows": [
+              {
+                "category": "健康医疗",
+                "item": "私享定制",
+                "content": "高端体检（多选一）",
+                "detail": "PET-CT（单选）/ 胶囊胃镜 / 360度肿瘤排除 / 心脑血管专项（会籍期激活，自然年有效）",
+                "quota": "专属享有",
+                "quota_group": "sishan"
+              },
+              {
+                "category": "健康医疗",
+                "item": "私享定制",
+                "content": "线上三私团队",
+                "detail": "线上私家医生（问诊/档案/随访）+ 线上私人营养师 + 线上私人教练",
+                "quota": "专属享有",
+                "quota_group": "sishan"
+              },
+              {
+                "category": "健康医疗",
+                "item": "积分兑换",
+                "content": "体检·早筛·就医·护理",
+                "detail": "依当年对应 VIP 等级享综合/专项体检、基因早筛、门诊陪诊、住院照护与护工",
+                "quota": "依对应等级"
+              },
+              {
+                "category": "急难救援",
+                "item": "",
+                "content": "平安全球急难救援",
+                "detail": "出行突发重病或重大意外时，协调远程支持、紧急转运、身后关怀、旅行与理赔协助（95511-9）",
+                "quota": "专属享有"
+              },
+              {
+                "category": "便民生活",
+                "item": "积分兑换",
+                "content": "出行·保洁·法税·健康包",
+                "detail": "依当年对应 VIP 等级享机场接送车、贵宾候机、上门保洁/收纳与法税服务卡",
+                "quota": "依对应等级"
+              },
+              {
+                "category": "子女教育",
+                "item": "积分兑换",
+                "content": "留学规划与注意力训练",
+                "detail": "子女留学教育全周期规划（4万积分）与儿童青少年注意力四维训练（8万积分）",
+                "quota": "4-8万积分"
+              }
+            ]
+          },
+          "cards": [
+            {
+              "title": "上海高频推荐与积分组合",
+              "lines": [
+                "终身尊荣保障：持续享有专属“私享健康定制（三私一检）”（会籍期内激活，激活后自然年有效）。",
+                "年度积分配置：当年会籍积分额度与健康、出行、保洁、法税等可兑权益依当年对应 VIP 等级配置。"
+              ]
+            },
+            {
+              "title": "服务入口与使用规则",
+              "lines": [
+                "服务入口：金管家 App“享权益 → 会员权益”；三私一检入口“享权益 → 私享健康定制服务”。",
+                "专属热线：4008895511（7×24h 转寿险）；平安全球急难救援热线：95511-9。",
+                "有效期限：有效保单存续期间持续享有终身 VIP 身份；三私一检须在会籍期内激活，激活后自然年有效。"
+              ]
+            }
+          ]
+        }
+      },
+      "evidence_quotes": [
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "名下有效保单累交保费达到 600 万元，可获得终身 VIP 身份（因退保等情形使累交保费低于 600 万元，终身 VIP 资格同时终止）"
+        },
+        {
+          "source": "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md",
+          "quote": "终身 VIP 与黑钻会员的“私享健康定制”（三私一检）权益**不叠加享受**。"
+        }
+      ],
+      "standalone_header": {
+        "eyebrow": "平安人寿上海版最高礼遇",
+        "title": "终身VIP会员权益",
+        "subtitle": "终身 VIP 尊荣身份 · 持续享有专属私享健康定制（三私一检）礼遇",
+        "highlights": [
+          {
+            "label": "达标条件",
+            "value": "≥600",
+            "unit": "万元",
+            "detail": "名下有效保单累交保费"
+          },
+          {
+            "label": "会籍身份",
+            "value": "终身",
+            "unit": "VIP",
+            "detail": "有效保单存续期间持续享有"
+          },
+          {
+            "label": "专属定制",
+            "value": "三私一检",
+            "detail": "高端体检多选一 + 三私团队"
+          }
+        ]
+      }
+    }
+  ]
+}

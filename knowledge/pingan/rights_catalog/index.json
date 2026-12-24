@@ -1,0 +1,734 @@
+{
+  "schema_version": 1,
+  "tracks": {
+    "comprehensive": "综合会员",
+    "eldercare": "养老",
+    "family_office": "家办",
+    "medical": "医健"
+  },
+  "source_count": 18,
+  "program_count": 11,
+  "tier_count": 43,
+  "sources": {
+    "知识库/客户权益/安有医健康服务手册（加享版）.md": {
+      "sha256": "176ad71813477765681f88cbe7082619da041fd5dd04af862e0174fd8a3ecdf1",
+      "version": "2025年9月版",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/安有医健康服务手册（尊享易核版）.md": {
+      "sha256": "a2dbcdcee1389ed28f9fdfe07abf2f750a14e99ec429545265abc339500dcfab",
+      "version": "2026年4月版",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/安有医健康服务手册（尊享版）.md": {
+      "sha256": "2ab7088fccea09df09bc68da042533298043066568bd9f5f85c0cac551543e3e",
+      "version": "2025年12月版",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/安有医健康服务手册（悦享版）.md": {
+      "sha256": "c0915b5fc34b3d3a072414555aa3b453002961d72bf1e8df6286f4ecc2a8e3c1",
+      "version": "2025年11月版",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/安有医健康服务手册（惠享版）.md": {
+      "sha256": "a9ab2252cc37d77bbe1a64e0f0324f706fe34db8044d6af335bef2c4f8bfca7c",
+      "version": "2025年9月版",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/安有医健康服务手册（颐享版）.md": {
+      "sha256": "95fc28d47419a2dd04445f02157b5b036f48a66e0b5bf8c7086899b66a7b3c6e",
+      "version": "2025年9月版",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/安有护健康服务计划服务手册(2025.09).md": {
+      "sha256": "b8d17e8fedf4d254ebb34f99cf433235ac48329f6b5d5802e8b87861cf6d0683",
+      "version": "2025年9月版",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/平安人寿VIP会员权益手册(上海版2026.11).md": {
+      "sha256": "ca021cf46b22e24330bdf80bb4902534a400b50e7c80890fb95a91905fc03b87",
+      "version": "上海版 2026年11月30日",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/平安家族办公室服务手册(2026.6).md": {
+      "sha256": "898daf2fa72d86acb12458101e8295b0103ab74a460c0be9874b1855bd417dc2",
+      "version": "2026年6月版",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/平安就医通健康服务计划服务手册(2026.6).md": {
+      "sha256": "e8a2edc0f7e66047bdf7ba4a2adde54bbb83f04cc67186dde5631044d73423ca",
+      "version": "2026年6月版",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/平安居家服务手册(2026.7).md": {
+      "sha256": "58d971a5f7361e171cad532ea714611264e69001342591df44199481561e90d2",
+      "version": "2026年7月版",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/平安生命尊严保障服务手册(2026.11).md": {
+      "sha256": "3701e5597e7a07b9ef911430860f3aa2be9941f6a32fc8dfa53b799d924dd35f",
+      "version": "2026年11月版",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/康养服务说明书之入会即服务(2026.11).md": {
+      "sha256": "7540c734de3e27bd9cbaf611713d1f76550fb5fe23e14642a6af46484e200213",
+      "version": "2026年11月版",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/御享国医健康服务手册(2026.6).md": {
+      "sha256": "468b23be8d9bdae5cc8ee92fcd506978658282c11187e1d8da61eea578d3080a",
+      "version": "2026年6月版",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/服务全景图.pdf": {
+      "sha256": "852382a11c3aae8325e6143b14b750b6e67c129cc06833f355dcb9f549ba028d",
+      "version": "现行版",
+      "kind": "pdf"
+    },
+    "知识库/客户权益/私董保健医服务手册（京华版）(2026.6).md": {
+      "sha256": "8545528cb1ee8bf06f37d35124588425381a008b7b6c5bbdc0bc2efa2cb9d475",
+      "version": "京华版 2026年6月版",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/私董保健医服务手册（繁花版）(2026.6).md": {
+      "sha256": "4013b685549fe03cf756d44112ad20ca795a47e59e2bf6ccedb49dad64548404",
+      "version": "繁花版 2026年6月版",
+      "kind": "markdown"
+    },
+    "知识库/客户权益/臻享家医服务手册(2026.6).md": {
+      "sha256": "64a3f3c332561ebc3a7f82d703b119e9364e7e7dca8717b25ceb49e4fb4c0d80",
+      "version": "2026年6月版",
+      "kind": "markdown"
+    }
+  },
+  "programs": [
+    {
+      "program_id": "anyouhu",
+      "program_name": "平安安有护健康服务计划",
+      "track": "medical",
+      "track_label": "医健",
+      "file": "programs/anyouhu.json",
+      "tier_count": 2,
+      "tier_ids": [
+        "anyouhu.domestic",
+        "anyouhu.international"
+      ]
+    },
+    {
+      "program_id": "anyouyi",
+      "program_name": "平安安有医健康服务计划",
+      "track": "medical",
+      "track_label": "医健",
+      "file": "programs/anyouyi.json",
+      "tier_count": 8,
+      "tier_ids": [
+        "anyouyi.huixiang",
+        "anyouyi.yuexiang",
+        "anyouyi.zunxiang",
+        "anyouyi.zunxiang_yihe",
+        "anyouyi.yixiang",
+        "anyouyi.jiaxiang_plan1",
+        "anyouyi.jiaxiang_plan2",
+        "anyouyi.jiaxiang_plan345"
+      ]
+    },
+    {
+      "program_id": "family_office",
+      "program_name": "平安家族办公室会员服务",
+      "track": "family_office",
+      "track_label": "家办",
+      "file": "programs/family_office.json",
+      "tier_count": 4,
+      "tier_ids": [
+        "family_office.zhun",
+        "family_office.formal",
+        "family_office.zungui",
+        "family_office.zhizun"
+      ]
+    },
+    {
+      "program_id": "jiuyitong",
+      "program_name": "平安就医通健康服务计划",
+      "track": "medical",
+      "track_label": "医健",
+      "file": "programs/jiuyitong.json",
+      "tier_count": 1,
+      "tier_ids": [
+        "jiuyitong.standard"
+      ]
+    },
+    {
+      "program_id": "jujia",
+      "program_name": "平安居家会员服务",
+      "track": "eldercare",
+      "track_label": "养老",
+      "file": "programs/jujia.json",
+      "tier_count": 5,
+      "tier_ids": [
+        "jujia.v0",
+        "jujia.v1",
+        "jujia.v1_youxiang",
+        "jujia.v2",
+        "jujia.v2_youxiang"
+      ]
+    },
+    {
+      "program_id": "kangyang",
+      "program_name": "平安臻颐年康养入会服务",
+      "track": "eldercare",
+      "track_label": "养老",
+      "file": "programs/kangyang.json",
+      "tier_count": 6,
+      "tier_ids": [
+        "kangyang.yixiang",
+        "kangyang.yixiang_plus",
+        "kangyang.yixiangjia",
+        "kangyang.zhenxiang_v1",
+        "kangyang.zhenxiang_v2",
+        "kangyang.zhenxiang_v3"
+      ]
+    },
+    {
+      "program_id": "life_dignity",
+      "program_name": "平安生命尊严保障服务",
+      "track": "eldercare",
+      "track_label": "养老",
+      "file": "programs/life_dignity.json",
+      "tier_count": 1,
+      "tier_ids": [
+        "life_dignity.standard"
+      ]
+    },
+    {
+      "program_id": "sidong_baojianyi",
+      "program_name": "平安私董保健医健康服务计划",
+      "track": "medical",
+      "track_label": "医健",
+      "file": "programs/sidong_baojianyi.json",
+      "tier_count": 2,
+      "tier_ids": [
+        "sidong_baojianyi.jinghua",
+        "sidong_baojianyi.fanhua"
+      ]
+    },
+    {
+      "program_id": "vip_shanghai",
+      "program_name": "平安人寿VIP会员权益（上海版）",
+      "track": "comprehensive",
+      "track_label": "综合会员",
+      "file": "programs/vip_shanghai.json",
+      "tier_count": 10,
+      "tier_ids": [
+        "vip_shanghai.baiyin",
+        "vip_shanghai.gold_v1",
+        "vip_shanghai.gold_v2",
+        "vip_shanghai.gold_v3",
+        "vip_shanghai.platinum_v1",
+        "vip_shanghai.platinum_v2",
+        "vip_shanghai.diamond",
+        "vip_shanghai.gold_diamond",
+        "vip_shanghai.black_diamond",
+        "vip_shanghai.lifetime_vip"
+      ]
+    },
+    {
+      "program_id": "yuxiang_guoyi",
+      "program_name": "平安御享国医健康服务计划",
+      "track": "medical",
+      "track_label": "医健",
+      "file": "programs/yuxiang_guoyi.json",
+      "tier_count": 1,
+      "tier_ids": [
+        "yuxiang_guoyi.standard"
+      ]
+    },
+    {
+      "program_id": "zhenxiang_jiayi",
+      "program_name": "平安臻享家医健康服务计划",
+      "track": "medical",
+      "track_label": "医健",
+      "file": "programs/zhenxiang_jiayi.json",
+      "tier_count": 3,
+      "tier_ids": [
+        "zhenxiang_jiayi.v1",
+        "zhenxiang_jiayi.v2",
+        "zhenxiang_jiayi.v3"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "id": "anyouhu.domestic",
+      "program_id": "anyouhu",
+      "tier_code": "domestic",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "安有护（国内版）",
+      "rank": 1,
+      "badge": "被保人本人 · 12项服务",
+      "threshold_summary": "指定重疾产品组合年交保费3000元（含）至10000元（不含）"
+    },
+    {
+      "id": "anyouhu.international",
+      "program_id": "anyouhu",
+      "tier_code": "international",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "安有护（国际版）",
+      "rank": 2,
+      "badge": "被保人本人 · 18项含海外",
+      "threshold_summary": "指定重疾产品组合年交保费10000元（含）以上"
+    },
+    {
+      "id": "anyouyi.huixiang",
+      "program_id": "anyouyi",
+      "tier_code": "huixiang",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "安有医（惠享版）",
+      "rank": 1,
+      "badge": "惠享版 · 9项医疗服务",
+      "threshold_summary": "投保平安e生保（惠享版）长期医疗保险（费率可调）"
+    },
+    {
+      "id": "anyouyi.yuexiang",
+      "program_id": "anyouyi",
+      "tier_code": "yuexiang",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "安有医（悦享版）",
+      "rank": 2,
+      "badge": "悦享版 · 14项含特药",
+      "threshold_summary": "投保平安安医保（悦享版）医疗保险（原e生保悦享版）"
+    },
+    {
+      "id": "anyouyi.zunxiang",
+      "program_id": "anyouyi",
+      "tier_code": "zunxiang",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "安有医（尊享版）",
+      "rank": 3,
+      "badge": "尊享版 · 21项一码直付",
+      "threshold_summary": "对应安医保（尊享版）等适用医疗险"
+    },
+    {
+      "id": "anyouyi.zunxiang_yihe",
+      "program_id": "anyouyi",
+      "tier_code": "zunxiang_yihe",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "安有医（尊享易核版）",
+      "rank": 4,
+      "badge": "尊享易核版 · 20项含健管",
+      "threshold_summary": "投保平安安医保（尊享易核版）医疗保险"
+    },
+    {
+      "id": "anyouyi.yixiang",
+      "program_id": "anyouyi",
+      "tier_code": "yixiang",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "安有医（颐享版）",
+      "rank": 5,
+      "badge": "颐享版 · 25项全覆盖",
+      "threshold_summary": "投保平安安医保（颐享版）医疗保险（原e生保颐享版）"
+    },
+    {
+      "id": "anyouyi.jiaxiang_plan1",
+      "program_id": "anyouyi",
+      "tier_code": "jiaxiang_plan1",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "安有医（加享版·计划1）",
+      "rank": 6,
+      "badge": "加享计划1 · 6项特药",
+      "threshold_summary": "投保平安e生保（加享版）医疗保险·计划1（服务补充包）"
+    },
+    {
+      "id": "anyouyi.jiaxiang_plan2",
+      "program_id": "anyouyi",
+      "tier_code": "jiaxiang_plan2",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "安有医（加享版·计划2）",
+      "rank": 7,
+      "badge": "加享计划2 · 13项直付",
+      "threshold_summary": "投保平安e生保（加享版）医疗保险·计划2（服务补充包）"
+    },
+    {
+      "id": "anyouyi.jiaxiang_plan345",
+      "program_id": "anyouyi",
+      "tier_code": "jiaxiang_plan345",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "安有医（加享版·计划3/4/5）",
+      "rank": 8,
+      "badge": "加享计划3/4/5 · 19项",
+      "threshold_summary": "投保平安e生保（加享版）医疗保险·计划3/4/5（服务补充包）"
+    },
+    {
+      "id": "family_office.zhun",
+      "program_id": "family_office",
+      "tier_code": "zhun",
+      "track": "family_office",
+      "track_label": "家办",
+      "name": "家办准会员",
+      "rank": 1,
+      "badge": "9 项家办专属礼遇",
+      "threshold_summary": "新单门槛600万元，或财富（新老单）门槛688万元"
+    },
+    {
+      "id": "family_office.formal",
+      "program_id": "family_office",
+      "tier_code": "formal",
+      "track": "family_office",
+      "track_label": "家办",
+      "name": "家办正式会员",
+      "rank": 2,
+      "badge": "13 项家办专属礼遇",
+      "threshold_summary": "新单门槛1000万元，或财富（新老单）门槛1888万元"
+    },
+    {
+      "id": "family_office.zungui",
+      "program_id": "family_office",
+      "tier_code": "zungui",
+      "track": "family_office",
+      "track_label": "家办",
+      "name": "家办尊贵会员",
+      "rank": 3,
+      "badge": "完整 16 项家办礼遇",
+      "threshold_summary": "新单门槛3000万元，或财富（新老单）门槛4388万元"
+    },
+    {
+      "id": "family_office.zhizun",
+      "program_id": "family_office",
+      "tier_code": "zhizun",
+      "track": "family_office",
+      "track_label": "家办",
+      "name": "家办至尊会员",
+      "rank": 4,
+      "badge": "至尊完整 16 项礼遇",
+      "threshold_summary": "财富门槛1亿元（新老单均可计入，具体按规则）"
+    },
+    {
+      "id": "jiuyitong.standard",
+      "program_id": "jiuyitong",
+      "tier_code": "standard",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "平安就医通",
+      "rank": 1,
+      "badge": "投保人本人 · 全程就医",
+      "threshold_summary": "指定产品单件新单总保费≥20万元且非趸交（2026.6.1含后投保）"
+    },
+    {
+      "id": "jujia.v0",
+      "program_id": "jujia",
+      "tier_code": "v0",
+      "track": "eldercare",
+      "track_label": "养老",
+      "name": "居家V0",
+      "rank": 1,
+      "badge": "1份限定权益 · 30年",
+      "threshold_summary": "特定产品新单总保费≥108万元，其中指定产品≥40万元"
+    },
+    {
+      "id": "jujia.v1",
+      "program_id": "jujia",
+      "tier_code": "v1",
+      "track": "eldercare",
+      "track_label": "养老",
+      "name": "居家V1",
+      "rank": 2,
+      "badge": "1份完整权益 · 终身",
+      "threshold_summary": "特定产品新单总保费≥158万元，其中指定产品≥60万元"
+    },
+    {
+      "id": "jujia.v1_youxiang",
+      "program_id": "jujia",
+      "tier_code": "v1_youxiang",
+      "track": "eldercare",
+      "track_label": "养老",
+      "name": "居家V1优享",
+      "rank": 3,
+      "badge": "2份权益 · 终身",
+      "threshold_summary": "特定产品新单总保费≥208万元，其中指定产品≥80万元"
+    },
+    {
+      "id": "jujia.v2",
+      "program_id": "jujia",
+      "tier_code": "v2",
+      "track": "eldercare",
+      "track_label": "养老",
+      "name": "居家V2",
+      "rank": 4,
+      "badge": "2份高阶权益 · 终身",
+      "threshold_summary": "特定产品新单总保费≥358万元，其中指定产品≥140万元"
+    },
+    {
+      "id": "jujia.v2_youxiang",
+      "program_id": "jujia",
+      "tier_code": "v2_youxiang",
+      "track": "eldercare",
+      "track_label": "养老",
+      "name": "居家V2优享",
+      "rank": 5,
+      "badge": "3份高阶权益 · 终身",
+      "threshold_summary": "特定产品新单总保费≥408万元，其中指定产品≥160万元"
+    },
+    {
+      "id": "kangyang.yixiang",
+      "program_id": "kangyang",
+      "tier_code": "yixiang",
+      "track": "eldercare",
+      "track_label": "养老",
+      "name": "康养逸享会员",
+      "rank": 1,
+      "badge": "逸享城×1 · 终身入会服务",
+      "threshold_summary": "新单500万元，或新老单588万元（选择康养意向）"
+    },
+    {
+      "id": "kangyang.yixiang_plus",
+      "program_id": "kangyang",
+      "tier_code": "yixiang_plus",
+      "track": "eldercare",
+      "track_label": "养老",
+      "name": "康养逸享Plus会员",
+      "rank": 2,
+      "badge": "逸享城×1 + 居家V1",
+      "threshold_summary": "新单600万元，或新老单688万元（选择康养意向）"
+    },
+    {
+      "id": "kangyang.yixiangjia",
+      "program_id": "kangyang",
+      "tier_code": "yixiangjia",
+      "track": "eldercare",
+      "track_label": "养老",
+      "name": "康养颐享家会员",
+      "rank": 3,
+      "badge": "逸享城 + 颐年城优先",
+      "threshold_summary": "新单800万元，或新老单1000万元（选择康养意向）"
+    },
+    {
+      "id": "kangyang.zhenxiang_v1",
+      "program_id": "kangyang",
+      "tier_code": "zhenxiang_v1",
+      "track": "eldercare",
+      "track_label": "养老",
+      "name": "康养臻享V1",
+      "rank": 4,
+      "badge": "颐年城×1 · 终身入会服务",
+      "threshold_summary": "新单1000万元，或新老单1888万元（选择康养意向）"
+    },
+    {
+      "id": "kangyang.zhenxiang_v2",
+      "program_id": "kangyang",
+      "tier_code": "zhenxiang_v2",
+      "track": "eldercare",
+      "track_label": "养老",
+      "name": "康养臻享V2",
+      "rank": 5,
+      "badge": "颐年城×2 · 终身入会服务",
+      "threshold_summary": "新老单合计3288万元（选择康养意向）"
+    },
+    {
+      "id": "kangyang.zhenxiang_v3",
+      "program_id": "kangyang",
+      "tier_code": "zhenxiang_v3",
+      "track": "eldercare",
+      "track_label": "养老",
+      "name": "康养臻享V3",
+      "rank": 6,
+      "badge": "颐年城×3 · 终身入会服务",
+      "threshold_summary": "新老单合计4388万元（选择康养意向）"
+    },
+    {
+      "id": "life_dignity.standard",
+      "program_id": "life_dignity",
+      "tier_code": "standard",
+      "track": "eldercare",
+      "track_label": "养老",
+      "name": "平安生命尊严保障服务",
+      "rank": 1,
+      "badge": "主+副权益人 · 全周期守护",
+      "threshold_summary": "康养会员新单≥800万 / 非康养会员新单≥1000万，或新老单总保费≥2688万"
+    },
+    {
+      "id": "sidong_baojianyi.jinghua",
+      "program_id": "sidong_baojianyi",
+      "tier_code": "jinghua",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "私董保健医（京华版）",
+      "rank": 1,
+      "badge": "10年期 · 北大国际医院",
+      "threshold_summary": "当年度购买指定产品新单总保费达到1000万元（2025.12.20含后生效）"
+    },
+    {
+      "id": "sidong_baojianyi.fanhua",
+      "program_id": "sidong_baojianyi",
+      "tier_code": "fanhua",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "私董保健医（繁花版）",
+      "rank": 2,
+      "badge": "10年期 · 上海健康检测",
+      "threshold_summary": "当年度购买指定产品新单总保费达到1000万元（2025.12.20含后生效）"
+    },
+    {
+      "id": "vip_shanghai.baiyin",
+      "program_id": "vip_shanghai",
+      "tier_code": "baiyin",
+      "track": "comprehensive",
+      "track_label": "综合会员",
+      "name": "白银会员（非VIP）",
+      "rank": 1,
+      "badge": "1-3万会籍积分",
+      "threshold_summary": "折标保费<3万元（白银1:<1万/1万分，白银2:≥1万/2万分，白银3:≥2万/3万分）"
+    },
+    {
+      "id": "vip_shanghai.gold_v1",
+      "program_id": "vip_shanghai",
+      "tier_code": "gold_v1",
+      "track": "comprehensive",
+      "track_label": "综合会员",
+      "name": "黄金V1会员",
+      "rank": 2,
+      "badge": "8万积分 · VIP起始档",
+      "threshold_summary": "折标保费≥3万元（VIP起始档），会籍积分8万/会籍期"
+    },
+    {
+      "id": "vip_shanghai.gold_v2",
+      "program_id": "vip_shanghai",
+      "tier_code": "gold_v2",
+      "track": "comprehensive",
+      "track_label": "综合会员",
+      "name": "黄金V2会员",
+      "rank": 3,
+      "badge": "15万积分 · 黄金V2",
+      "threshold_summary": "折标保费≥5万元，会籍积分15万/会籍期"
+    },
+    {
+      "id": "vip_shanghai.gold_v3",
+      "program_id": "vip_shanghai",
+      "tier_code": "gold_v3",
+      "track": "comprehensive",
+      "track_label": "综合会员",
+      "name": "黄金V3会员",
+      "rank": 4,
+      "badge": "30万积分 · 黄金V3",
+      "threshold_summary": "折标保费≥7万元，会籍积分30万/会籍期"
+    },
+    {
+      "id": "vip_shanghai.platinum_v1",
+      "program_id": "vip_shanghai",
+      "tier_code": "platinum_v1",
+      "track": "comprehensive",
+      "track_label": "综合会员",
+      "name": "铂金V1会员",
+      "rank": 5,
+      "badge": "60万积分 · 铂金V1",
+      "threshold_summary": "折标保费≥10万元，会籍积分60万/会籍期"
+    },
+    {
+      "id": "vip_shanghai.platinum_v2",
+      "program_id": "vip_shanghai",
+      "tier_code": "platinum_v2",
+      "track": "comprehensive",
+      "track_label": "综合会员",
+      "name": "铂金V2会员",
+      "rank": 6,
+      "badge": "100万积分 · 铂金V2",
+      "threshold_summary": "折标保费≥20万元，会籍积分100万/会籍期"
+    },
+    {
+      "id": "vip_shanghai.diamond",
+      "program_id": "vip_shanghai",
+      "tier_code": "diamond",
+      "track": "comprehensive",
+      "track_label": "综合会员",
+      "name": "钻石会员",
+      "rank": 7,
+      "badge": "150万积分 · 钻石",
+      "threshold_summary": "折标保费≥30万元，会籍积分150万/会籍期"
+    },
+    {
+      "id": "vip_shanghai.gold_diamond",
+      "program_id": "vip_shanghai",
+      "tier_code": "gold_diamond",
+      "track": "comprehensive",
+      "track_label": "综合会员",
+      "name": "金钻会员",
+      "rank": 8,
+      "badge": "200万积分 · 金钻",
+      "threshold_summary": "折标保费≥60万元，会籍积分200万/会籍期"
+    },
+    {
+      "id": "vip_shanghai.black_diamond",
+      "program_id": "vip_shanghai",
+      "tier_code": "black_diamond",
+      "track": "comprehensive",
+      "track_label": "综合会员",
+      "name": "黑钻会员",
+      "rank": 9,
+      "badge": "300万积分 + 三私一检",
+      "threshold_summary": "折标保费≥100万元，会籍积分300万/会籍期，享私享健康定制"
+    },
+    {
+      "id": "vip_shanghai.lifetime_vip",
+      "program_id": "vip_shanghai",
+      "tier_code": "lifetime_vip",
+      "track": "comprehensive",
+      "track_label": "综合会员",
+      "name": "终身VIP会员",
+      "rank": 10,
+      "badge": "终身VIP + 三私一检",
+      "threshold_summary": "名下有效保单累交保费达到600万元"
+    },
+    {
+      "id": "yuxiang_guoyi.standard",
+      "program_id": "yuxiang_guoyi",
+      "tier_code": "standard",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "御享国医",
+      "rank": 1,
+      "badge": "10年期 · 主+4位亲属",
+      "threshold_summary": "当年度指定产品新单总保费每满200万元获1份（每年最多2份）"
+    },
+    {
+      "id": "zhenxiang_jiayi.v1",
+      "program_id": "zhenxiang_jiayi",
+      "tier_code": "v1",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "臻享家医V1",
+      "rank": 1,
+      "badge": "1人尊享 · 专属家医",
+      "threshold_summary": "指定产品单件新单总保费30万元（含）至40万元（不含）"
+    },
+    {
+      "id": "zhenxiang_jiayi.v2",
+      "program_id": "zhenxiang_jiayi",
+      "tier_code": "v2",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "臻享家医V2",
+      "rank": 2,
+      "badge": "3人共享（含1名60+）",
+      "threshold_summary": "指定产品单件新单总保费40万元（含）至60万元（不含）"
+    },
+    {
+      "id": "zhenxiang_jiayi.v3",
+      "program_id": "zhenxiang_jiayi",
+      "tier_code": "v3",
+      "track": "medical",
+      "track_label": "医健",
+      "name": "臻享家医V3",
+      "rank": 3,
+      "badge": "4人共享（含2名60+）",
+      "threshold_summary": "指定产品单件新单总保费60万元（含）以上"
+    }
+  ]
+}

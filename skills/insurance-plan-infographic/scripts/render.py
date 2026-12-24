@@ -1,8 +1,10 @@
 import argparse
 from decimal import Decimal
 from functools import lru_cache
+import importlib.util
 import json
 import math
+import os
 from pathlib import Path
 import re
 
@@ -20,8 +22,10 @@ DEFAULT_LOGOS = (
     {"file": "logo-fengming.png", "height": 72, "y_offset": 0},
 )
 TOKEN = re.compile(
-    r"[A-Za-z0-9][A-Za-z0-9.,%/+–-]*(?:[ \t]?(?:万元|元|积分|个月|岁|天|周|次|年))?[）。、，；：？！]?"
-    r"|[^\s][）。、，；：？！]*|[ \t]+"
+    r"[（《「【“]?[A-Za-z0-9][A-Za-z0-9.,%/+–-]*(?:[ \t]?(?:万元|元|积分|个月|岁|天|周|次|年))?[）》」】”。、，；：？！]*"
+    r"|[（《「【“]+[^\s][）》」】”。、，；：？！]*"
+    r"|[^\s][）》」】”。、，；：？！]*"
+    r"|[ \t]+"
 )
 
 
@@ -63,16 +67,35 @@ def resolve_logos(spec, canvas_width):
     return resolved
 
 
+def resolve_ttc_index(path):
+    if path.suffix.lower() not in {".ttc", ".otc"}:
+        return 0
+    fallback_sc = None
+    for index in range(16):
+        try:
+            family = ImageFont.truetype(str(path), 16, index=index).getname()[0]
+        except OSError:
+            break
+        upper = family.upper()
+        if "SC" in upper.split() or "HANS" in upper or "SIMPLIFIED" in upper:
+            if "MONO" not in upper:
+                return index
+            if fallback_sc is None:
+                fallback_sc = index
+    return fallback_sc if fallback_sc is not None else 0
+
+
 class Canvas:
     def __init__(self, width, scale, regular, bold, title):
         self.width = width
         self.scale = scale
         self.faces = {"regular": regular, "bold": bold or regular, "title": title or bold or regular}
+        self.indices = {role: resolve_ttc_index(face) for role, face in self.faces.items()}
         self.commands = []
 
     @lru_cache(maxsize=None)
     def font(self, size, role):
-        face = ImageFont.truetype(str(self.faces[role]), size * self.scale)
+        face = ImageFont.truetype(str(self.faces[role]), size * self.scale, index=self.indices[role])
         if "Noto" in self.faces[role].name:
             try:
                 face.set_variation_by_axes([430 if role == "regular" else 660])
@@ -102,7 +125,7 @@ class Canvas:
         return result
 
     def text(self, x, y, text, size, color=BODY, role="regular", align="left"):
-        anchor = "rt" if align == "right" else "lt"
+        anchor = "mt" if align == "center" else ("rt" if align == "right" else "lt")
         self.commands.append(("text", (self.xy(x, y), text),
                               {"font": self.font(size, role), "fill": color, "anchor": anchor}))
 
@@ -378,10 +401,273 @@ def draw_table(c, spec, right, y):
     return y + 32
 
 
-def draw_sections(c, sections, right, y):
-    for section in sections:
-        c.line((MARGIN, y, right, y), DARK_LINE)
-        y += 25
+def resolve_rights_catalog(explicit, spec):
+    candidates = []
+    if explicit:
+        candidates.append(Path(explicit))
+    if spec.get("rights_catalog"):
+        candidates.append(Path(spec["rights_catalog"]))
+    if os.environ.get("PINGAN_RIGHTS_CATALOG"):
+        candidates.append(Path(os.environ["PINGAN_RIGHTS_CATALOG"]))
+    candidates.append(Path("/home/ubuntu/knowledge/pingan/rights_catalog"))
+    script_path = Path(__file__).resolve()
+    if len(script_path.parents) > 3:
+        candidates.append(script_path.parents[3] / "knowledge/pingan/rights_catalog")
+    for candidate in candidates:
+        if (candidate / "rights_tool.py").is_file() and (candidate / "programs").is_dir():
+            return candidate
+    raise ValueError("Cannot find rights_catalog directory; specify --rights-catalog or rights_catalog in JSON")
+
+
+_RIGHTS_TOOL_CACHE = {}
+
+
+def load_rights_tool(catalog_dir):
+    key = str(Path(catalog_dir).resolve())
+    if key not in _RIGHTS_TOOL_CACHE:
+        tool_path = Path(catalog_dir) / "rights_tool.py"
+        loader = importlib.util.spec_from_file_location("pingan_rights_tool", str(tool_path))
+        if loader is None or loader.loader is None:
+            raise ValueError(f"Failed to load rights tool from {tool_path}")
+        module = importlib.util.module_from_spec(loader)
+        loader.loader.exec_module(module)
+        _RIGHTS_TOOL_CACHE[key] = module
+    return _RIGHTS_TOOL_CACHE[key]
+
+
+def expand_rights_sections(spec, catalog_dir, tool_module=None):
+    base_sections = list(spec.get("sections", []))
+    refs = spec.get("rights_refs")
+    if not refs:
+        return base_sections
+    module = tool_module or load_rights_tool(catalog_dir)
+    assembled = module.assemble_sections(
+        refs,
+        mode=spec.get("rights_mode", "compact"),
+        catalog_dir=catalog_dir,
+        context=spec.get("rights_context"),
+    )
+    return base_sections + assembled
+
+
+def draw_matrix(c, matrix, right, y):
+    cols = matrix["columns"]
+    rows = matrix["rows"]
+    if not cols or not rows:
+        raise ValueError("Matrix requires non-empty columns and rows")
+    weights = [float(col.get("weight", 1)) for col in cols]
+    if not all(math.isfinite(w) and w > 0 for w in weights):
+        raise ValueError("Matrix column weights must be positive and finite")
+    total_w = sum(weights)
+    avail = right - MARGIN
+    bounds = []
+    cur_x = MARGIN
+    for col, weight in zip(cols, weights):
+        nxt_x = cur_x + avail * weight / total_w
+        bounds.append((cur_x, nxt_x))
+        cur_x = nxt_x
+    bounds[-1] = (bounds[-1][0], right)
+
+    # Header row
+    h_labels = []
+    for col, (x0, x1) in zip(cols, bounds):
+        h_labels.append(c.wrap(col["label"], max(20, x1 - x0 - 20), 19, "bold"))
+    header_h = max(48, max(len(ls) for ls in h_labels) * 24 + 18)
+    c.box((MARGIN, y, right, y + header_h + 8), DARK_HEADER, 13, "#365F52")
+    for idx, (col, (x0, x1), lines) in enumerate(zip(cols, bounds, h_labels)):
+        if idx:
+            c.line((x0, y + 8, x0, y + header_h - 4), "#2D5549")
+        align = col.get("header_align", col.get("align", "center"))
+        tx = (x0 + x1) / 2 if align == "center" else (x1 - 12 if align == "right" else x0 + 14)
+        c.lines(tx, y + (header_h - len(lines) * 24) // 2, lines, 19, 24,
+                color=WHITE, role="bold", align=align)
+    y += header_h
+
+    span_empty_left = set(matrix.get("span_empty_left", []))
+    n_rows = len(rows)
+    n_cols = len(cols)
+    cat_key = cols[0]["key"]
+
+    # Determine skipped cells (spanned over by right neighbor when empty)
+    skipped = set()
+    h_span_left = {}
+    for r_idx, row in enumerate(rows):
+        for c_idx in range(1, n_cols):
+            if cols[c_idx]["key"] in span_empty_left:
+                left_val = display(row.get(cols[c_idx - 1]["key"], "")).strip()
+                if not left_val:
+                    skipped.add((r_idx, c_idx - 1))
+                    h_span_left[(r_idx, c_idx)] = c_idx - 1
+
+    # Compute category block index per row for alternating subtle tinting
+    cat_blocks = []
+    block_idx = -1
+    prev_cat = None
+    for row in rows:
+        cat_val = display(row.get(cat_key, ""))
+        if cat_val != prev_cat:
+            block_idx += 1
+            prev_cat = cat_val
+        cat_blocks.append(block_idx)
+
+    # Build vertical merge spans -> list of active cells: (r0, r1, c_idx, x0, x1, text, align)
+    ROLE_STYLES = {
+        "category": (19, 25, "bold", 10),
+        "group": (18, 24, "bold", 10),
+        "item": (18, 24, "bold", 14),
+        "detail": (17, 22, "regular", 14),
+        "quota": (18, 24, "bold", 10),
+    }
+    cells = []
+    for c_idx, col in enumerate(cols):
+        key = col["key"]
+        role = col.get("role", "detail")
+        merge = bool(col.get("merge"))
+        merge_key = col.get("merge_key")
+        r_idx = 0
+        while r_idx < n_rows:
+            if (r_idx, c_idx) in skipped:
+                r_idx += 1
+                continue
+            raw_val = rows[r_idx].get(key, "")
+            val = "" if raw_val is None else display(raw_val)
+            start_col = h_span_left.get((r_idx, c_idx), c_idx)
+            x0, x1 = bounds[start_col][0], bounds[c_idx][1]
+            align = col.get("span_align", col.get("align", "left")) if start_col != c_idx else col.get("align", "left")
+            r_end = r_idx + 1
+            if merge_key:
+                mg = rows[r_idx].get(merge_key)
+                if mg:
+                    while (
+                        r_end < n_rows
+                        and (r_end, c_idx) not in skipped
+                        and h_span_left.get((r_end, c_idx), c_idx) == start_col
+                        and rows[r_end].get(merge_key) == mg
+                        and display(rows[r_end].get(key, "")) == val
+                    ):
+                        r_end += 1
+            elif merge and val.strip():
+                cat_v = display(rows[r_idx].get(cat_key, ""))
+                while (
+                    r_end < n_rows
+                    and (r_end, c_idx) not in skipped
+                    and h_span_left.get((r_end, c_idx), c_idx) == start_col
+                    and display(rows[r_end].get(key, "")) == val
+                    and (c_idx == 0 or display(rows[r_end].get(cat_key, "")) == cat_v)
+                ):
+                    r_end += 1
+            fsize, pitch, frole, pad_x = ROLE_STYLES.get(role, (17, 22, "regular", 12))
+            wrapped = c.wrap(val, max(20, x1 - x0 - pad_x * 2), fsize, frole) if val.strip() else []
+            text_h = len(wrapped) * pitch
+            cells.append({
+                "r0": r_idx,
+                "r1": r_end,
+                "c_idx": c_idx,
+                "x0": x0,
+                "x1": x1,
+                "val": val,
+                "lines": wrapped,
+                "text_h": text_h,
+                "role": role,
+                "fsize": fsize,
+                "pitch": pitch,
+                "frole": frole,
+                "pad_x": pad_x,
+                "align": align,
+                "cat_block": cat_blocks[r_idx],
+            })
+            r_idx = r_end
+
+    # Compute row heights
+    row_heights = [38] * n_rows
+    for cell in cells:
+        if cell["r1"] - cell["r0"] == 1:
+            row_heights[cell["r0"]] = max(row_heights[cell["r0"]], cell["text_h"] + 14)
+    for cell in cells:
+        span = cell["r1"] - cell["r0"]
+        if span > 1:
+            cur_h = sum(row_heights[cell["r0"]:cell["r1"]])
+            need = cell["text_h"] + 16
+            if need > cur_h:
+                extra = math.ceil((need - cur_h) / span)
+                for r in range(cell["r0"], cell["r1"]):
+                    row_heights[r] += extra
+
+    row_tops = [y]
+    for h in row_heights:
+        row_tops.append(row_tops[-1] + h)
+    bottom = row_tops[-1]
+
+    # Pass 1: cell backgrounds
+    gold_quotas = {"不限次", "0积分", "专属享有", "免费专属", "专属礼遇"}
+    for cell in cells:
+        y0, y1 = row_tops[cell["r0"]], row_tops[cell["r1"]]
+        role = cell["role"]
+        alt_block = cell["cat_block"] % 2
+        if role == "category":
+            bg = "#EFECE2" if alt_block == 0 else "#E6EFEA"
+        elif role == "group":
+            bg = "#F7F5EE" if alt_block == 0 else "#EFF5F1"
+        elif role == "quota":
+            if cell["val"].strip() in gold_quotas:
+                bg = "#FAF3E3"
+            elif cell["r1"] - cell["r0"] > 1:
+                bg = "#F7F5EE"
+            else:
+                bg = WHITE if cell["r0"] % 2 == 0 else "#F4F7F3"
+        else:
+            bg = WHITE if cell["r0"] % 2 == 0 else "#F4F7F3"
+        c.box((cell["x0"], y0, cell["x1"], y1), bg)
+
+    # Pass 2: cell grid lines
+    for cell in cells:
+        y0, y1 = row_tops[cell["r0"]], row_tops[cell["r1"]]
+        if cell["c_idx"] < n_cols - 1:
+            v_color = "#C8D0C8" if cell["c_idx"] == 0 else "#DCE3DC"
+            c.line((cell["x1"], y0, cell["x1"], y1), v_color)
+        if cell["r1"] < n_rows:
+            is_cat_edge = cat_blocks[cell["r1"]] != cat_blocks[cell["r1"] - 1]
+            h_color = "#BFC9C2" if is_cat_edge else "#E0E6E0"
+            c.line((cell["x0"], y1, cell["x1"], y1), h_color)
+    c.line((MARGIN, y, MARGIN, bottom), "#365F52")
+    c.line((right, y, right, bottom), "#365F52")
+    c.line((MARGIN, bottom, right, bottom), "#365F52")
+
+    # Pass 3: cell text
+    for cell in cells:
+        if not cell["lines"]:
+            continue
+        y0, y1 = row_tops[cell["r0"]], row_tops[cell["r1"]]
+        top = y0 + (y1 - y0 - cell["text_h"]) // 2
+        align = cell["align"]
+        if align == "center":
+            tx = (cell["x0"] + cell["x1"]) / 2
+        elif align == "right":
+            tx = cell["x1"] - cell["pad_x"]
+        else:
+            tx = cell["x0"] + cell["pad_x"]
+        role = cell["role"]
+        if role == "quota":
+            color = GOLD_TEXT if cell["val"].strip() in gold_quotas else INK
+        elif role == "detail":
+            color = BODY
+        elif role == "group":
+            color = "#26463E"
+        else:
+            color = INK
+        c.lines(tx, top, cell["lines"], cell["fsize"], cell["pitch"],
+                color=color, role=cell["frole"], align=align)
+
+    return bottom + 20
+
+
+def draw_sections(c, sections, right, y, top_divider=True):
+    for idx, section in enumerate(sections):
+        if idx or top_divider:
+            c.line((MARGIN, y, right, y), DARK_LINE)
+            y += 25
+        else:
+            y += 8
         badge = section.get("badge", "")
         badge_width = c.width_of(badge, 18, "bold") + 36 if badge else 0
         title = c.wrap(section["title"], right - MARGIN - badge_width - 22, 33, "title")
@@ -395,40 +681,63 @@ def draw_sections(c, sections, right, y):
             c.lines(MARGIN, y, lines, 19, 27, color="#D3E0D8")
             y += len(lines) * 27 + 10
 
+        if section.get("matrix"):
+            y = draw_matrix(c, section["matrix"], right, y)
+
         cards = section.get("cards", [])
-        count = section.get("cards_per_row", min(2, len(cards)) or 1)
-        if type(count) is not int or not 1 <= count <= 3:
-            raise ValueError("cards_per_row must be 1, 2, or 3")
-        width = (right - MARGIN - (count - 1) * 18) / count
-        for start in range(0, len(cards), count):
-            group = []
-            for card in cards[start:start + count]:
-                name = c.wrap(card["title"], width - 60, 22, "bold")
-                lines = [line for paragraph in card["lines"]
-                         for line in c.wrap(paragraph, width - 38, 18)]
-                group.append((name, lines, len(name) * 28 + len(lines) * 25 + 52))
-            height = max(item[2] for item in group)
-            for index, (name, lines, _) in enumerate(group):
-                x = MARGIN + index * (width + 18)
-                c.box((x, y, x + width, y + height), "#F4F6F1", 16, "#DCE6DA")
-                c.line((x + 19, y + 27, x + 36, y + 27), GOLD)
-                c.lines(x + 47, y + 16, name, 22, 28, color=INK, role="bold")
-                c.lines(x + 19, y + 26 + len(name) * 28, lines, 18, 25)
-            y += height + 16
+        if cards:
+            count = section.get("cards_per_row", min(2, len(cards)) or 1)
+            if type(count) is not int or not 1 <= count <= 3:
+                raise ValueError("cards_per_row must be 1, 2, or 3")
+            width = (right - MARGIN - (count - 1) * 18) / count
+            for start in range(0, len(cards), count):
+                group = []
+                for card in cards[start:start + count]:
+                    name = c.wrap(card["title"], width - 60, 22, "bold")
+                    lines = [line for paragraph in card["lines"]
+                             for line in c.wrap(paragraph, width - 38, 18)]
+                    group.append((name, lines, len(name) * 28 + len(lines) * 25 + 52))
+                height = max(item[2] for item in group)
+                for index, (name, lines, _) in enumerate(group):
+                    x = MARGIN + index * (width + 18)
+                    c.box((x, y, x + width, y + height), "#F4F6F1", 16, "#DCE6DA")
+                    c.line((x + 19, y + 27, x + 36, y + 27), GOLD)
+                    c.lines(x + 47, y + 16, name, 22, 28, color=INK, role="bold")
+                    c.lines(x + 19, y + 26 + len(name) * 28, lines, 18, 25)
+                y += height + 16
         y += 14
     return y
 
 
 def main():
     parser = argparse.ArgumentParser(description="Render a Chinese insurance plan infographic")
-    parser.add_argument("input", type=Path)
+    parser.add_argument("input", type=Path, nargs="?")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--width", type=int, default=1120)
     parser.add_argument("--scale", type=int, choices=(1, 2, 3), default=2)
     parser.add_argument("--font")
     parser.add_argument("--bold-font")
     parser.add_argument("--title-font")
+    parser.add_argument("--rights-catalog", type=Path)
+    parser.add_argument("--rights", nargs="+", action="append", help="One-shot rights selection(s), e.g. '平安居家 v2优享' or '康养 v3+家办至尊'")
+    parser.add_argument("--mode", choices=("auto", "compact", "full"), default="auto")
+    parser.add_argument("--eyebrow")
+    parser.add_argument("--title")
+    parser.add_argument("--subtitle")
+    parser.add_argument("--new-premium", type=float)
+    parser.add_argument("--total-premium", type=float)
+    parser.add_argument("--designated-jujia", type=float)
+    parser.add_argument("--ci-annual", type=float)
+    parser.add_argument("--medical-product")
+    parser.add_argument("--vip-std", type=float)
+    parser.add_argument("--lifetime-paid", type=float)
+    parser.add_argument("--region")
+    parser.add_argument("--single-pay", action="store_true")
     args = parser.parse_args()
+    has_input = args.input is not None
+    has_rights = bool(args.rights)
+    if has_input == has_rights:
+        parser.error("Provide exactly one of positional input JSON or --rights")
     if args.width < 720 or args.out.suffix.lower() != ".png":
         parser.error("Set --width to at least 720 and use a .png output path")
     windows = Path("C:/Windows/Fonts")
@@ -443,16 +752,57 @@ def main():
         title = font_path(args.title_font, [bold or regular] if args.font else [
             windows / "NotoSerifSC-VF.ttf", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
         ])
-        spec = json.loads(args.input.read_text(encoding="utf-8-sig"), parse_float=Decimal)
+        tool_mod = None
+        if has_rights:
+            flat_rights = [item for group in args.rights for item in group]
+            ctx = {}
+            if args.new_premium is not None:
+                ctx["new_premium_wan"] = args.new_premium
+            if args.total_premium is not None:
+                ctx["total_premium_wan"] = args.total_premium
+            if args.designated_jujia is not None:
+                ctx["designated_jujia_wan"] = args.designated_jujia
+            if args.ci_annual is not None:
+                ctx["critical_illness_annual_wan"] = args.ci_annual
+            if args.medical_product is not None:
+                ctx["medical_product"] = args.medical_product
+            if args.vip_std is not None:
+                ctx["vip_std_wan"] = args.vip_std
+            if args.lifetime_paid is not None:
+                ctx["lifetime_paid_wan"] = args.lifetime_paid
+            if args.region is not None:
+                ctx["region"] = args.region
+            if args.single_pay:
+                ctx["non_single_pay"] = False
+            catalog_dir = resolve_rights_catalog(args.rights_catalog, {})
+            tool_mod = load_rights_tool(catalog_dir)
+            spec = tool_mod.build_render_spec(
+                flat_rights,
+                mode=args.mode,
+                context=ctx or None,
+                title=args.title,
+                subtitle=args.subtitle,
+                eyebrow=args.eyebrow,
+                catalog_dir=catalog_dir,
+            )
+            sections = expand_rights_sections(spec, catalog_dir, tool_module=tool_mod)
+        else:
+            spec = json.loads(args.input.read_text(encoding="utf-8-sig"), parse_float=Decimal)
+            catalog_dir = resolve_rights_catalog(args.rights_catalog, spec) if spec.get("rights_refs") else None
+            sections = expand_rights_sections(spec, catalog_dir)
+        has_table = bool(spec.get("table"))
+        if not has_table and not sections:
+            raise ValueError("Provide either 'table' or 'sections'/'rights_refs'")
         c = Canvas(args.width, args.scale, regular, bold, title)
         right = c.width - MARGIN
         y = draw_header(c, spec, right)
-        y = draw_table(c, spec["table"], right, y)
+        if has_table:
+            y = draw_table(c, spec["table"], right, y)
         for note in spec.get("notes", []):
             lines = c.wrap(note, right - MARGIN, 17)
             c.lines(MARGIN, y, lines, 17, 24, color="#C3D4CB")
             y += len(lines) * 24 + 7
-        y = draw_sections(c, spec.get("sections", []), right, y)
+        y = draw_sections(c, sections, right, y, top_divider=has_table)
         c.save(y + 24, args.out)
     except (TypeError, ValueError, KeyError, OSError) as exc:
         parser.exit(1, f"Render error: {exc}\n")
