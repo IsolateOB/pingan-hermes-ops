@@ -267,17 +267,20 @@ class WCDBReader:
         if stem.endswith(".dat"):
             stem = stem[:-4]
 
-        full_cands: list[str] = []
+        hd_cands: list[str] = []
+        mid_cands: list[str] = []
         thumb_cands: list[str] = []
         seen: set[str] = set()
 
         def add_name(name: str):
             if name and name not in seen:
                 seen.add(name)
-                if name.endswith("_t.dat"):
+                if name.endswith("_h.dat"):
+                    hd_cands.append(name)
+                elif name.endswith("_t.dat"):
                     thumb_cands.append(name)
                 else:
-                    full_cands.append(name)
+                    mid_cands.append(name)
 
         def add_stem_variants(s: str):
             s = s.strip().lower()
@@ -287,8 +290,8 @@ class WCDBReader:
                 if s.endswith(suf):
                     s = s[: -len(suf)]
                     break
-            add_name(f"{s}.dat")
             add_name(f"{s}_h.dat")
+            add_name(f"{s}.dat")
             add_name(f"{s}_t.dat")
 
         try:
@@ -310,12 +313,39 @@ class WCDBReader:
             pass
 
         add_stem_variants(stem)
-        return full_cands + thumb_cands
+        return hd_cands + mid_cands + thumb_cands
+
+    def has_hd_image(
+        self, chat_username: str, img_md5: str | None, expected_hd_len: int = 0
+    ) -> Path | None:
+        """Return path to a complete local *_h.dat original image if present on disk."""
+        if not img_md5:
+            return None
+        attach_root = self.db_dir.parent / "msg" / "attach"
+        chat_hash = hashlib.md5(chat_username.encode("utf-8")).hexdigest()
+        chat_dir = attach_root / chat_hash
+        search_roots = [d for d in (chat_dir, attach_root) if d.exists()]
+        if not search_roots:
+            return None
+        hd_cands = [c for c in self._resolve_dat_candidates(img_md5) if c.endswith("_h.dat")]
+        for cand in hd_cands:
+            for root in search_roots:
+                for p in root.rglob(cand):
+                    try:
+                        sz = p.stat().st_size
+                    except OSError:
+                        continue
+                    if sz < 100:
+                        continue
+                    if expected_hd_len > 0 and sz < expected_hd_len:
+                        continue
+                    return p
+        return None
 
     def decrypt_chat_image(
         self, chat_username: str, img_md5: str | None, out_dir: Path
     ) -> str | None:
-        """Decrypt a V2 .dat image for chat_username directly from msg/attach/ into out_dir."""
+        """Decrypt a V2 .dat image for chat_username directly from msg/attach/ into out_dir (prefers *_h.dat originals)."""
         if not self.img_aes_key:
             return None
         attach_root = self.db_dir.parent / "msg" / "attach"
@@ -329,7 +359,7 @@ class WCDBReader:
         if img_md5:
             for cand in self._resolve_dat_candidates(img_md5):
                 for root in search_roots:
-                    matches = list(root.rglob(cand))
+                    matches = [p for p in root.rglob(cand) if p.is_file() and p.stat().st_size > 100]
                     if matches:
                         target = matches[0]
                         break
@@ -339,10 +369,16 @@ class WCDBReader:
                 return None
         elif chat_dir.exists():
             dats = sorted(
-                [p for p in chat_dir.rglob("*.dat") if not p.name.endswith("_t.dat") and p.stat().st_size > 100],
+                [p for p in chat_dir.rglob("*.dat") if p.name.endswith("_h.dat") and p.stat().st_size > 100],
                 key=lambda p: p.stat().st_mtime,
                 reverse=True,
             )
+            if not dats:
+                dats = sorted(
+                    [p for p in chat_dir.rglob("*.dat") if not p.name.endswith("_t.dat") and p.stat().st_size > 100],
+                    key=lambda p: p.stat().st_mtime,
+                    reverse=True,
+                )
             if not dats:
                 dats = sorted(
                     [p for p in chat_dir.rglob("*.dat") if p.stat().st_size > 100],
@@ -353,6 +389,13 @@ class WCDBReader:
                 target = dats[0]
         if target is None:
             return None
+
+        # Fast-path: reuse already-decrypted file if up-to-date
+        target_mtime = target.stat().st_mtime
+        for cached_ext in (".jpg", ".png", ".gif"):
+            cached = out_dir / f"img_{target.stem}{cached_ext}"
+            if cached.is_file() and cached.stat().st_size > 100 and cached.stat().st_mtime >= target_mtime:
+                return str(cached)
 
         raw = target.read_bytes()
         if raw[:6] == b"\x07\x08V2\x08\x07":
@@ -535,10 +578,17 @@ class WCDBReader:
                 text, file_name, kind, media_url = _parse_message_text(
                     int(ltype or 0), raw_text, is_group
                 )
+                hd_length = 0
                 if kind == "image":
                     stem = _extract_packed_dat_stem(packed_info)
                     if stem:
                         media_url = stem
+                    m_hd = re.search(r'\bhdlength="(\d+)"', raw_text)
+                    if m_hd:
+                        try:
+                            hd_length = int(m_hd.group(1))
+                        except ValueError:
+                            hd_length = 0
                 elif kind == "quote":
                     m_svr = re.search(r"<refermsg>.*?<svrid>(\d+)</svrid>", raw_text, re.S)
                     if "[图片]" in text and m_svr:
@@ -562,7 +612,7 @@ class WCDBReader:
                                 ref_parsed = ref_parsed[len("[卡片/链接] "):]
                             if "#接龙" in ref_parsed:
                                 head_title = text.split("（引用", 1)[0].strip()
-                                text = f"{head_title}（引用接龙：\n{ref_parsed[:8000]}\n）" 
+                                text = f"{head_title}（引用接龙：\n{ref_parsed[:8000]}\n）"
                 msgs.append(
                     {
                         "local_id": int(lid),
@@ -574,6 +624,7 @@ class WCDBReader:
                         "text": text,
                         "file_name": file_name,
                         "media_url": media_url,
+                        "hd_length": hd_length,
                     }
                 )
         finally:

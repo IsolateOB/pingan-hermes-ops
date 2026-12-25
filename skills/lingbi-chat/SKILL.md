@@ -83,17 +83,33 @@ python3 /home/ubuntu/.hermes/skills/lingbi-chat/scripts/lingbi_cli.py ingest-fil
 ### 场景 2B：群里发图片 → 存入 / 查看 / 删除企业图片库
 注意区分：**文档/链接**进「企业灵感库」（`ingest-file` / `add-favorite-url`），**图片/照片**进「企业图片库」（`upload-images`）。
 
-微信桥接会自动把群里发来的图片解密为本地高清原图，并在上下文中以 `本轮指定图片：/绝对路径` 或 `[图片]（高清原图已解密：/绝对路径）` 标出：
-- **单张存图**（发图/引用图片并 `@小凤` 存入企业图片库）：直接把该图片的本地绝对路径传给 `upload-images`。
-- **多张批量存图**（成员连续发多张图后再 `@小凤` 一起存进图库）：桥接的 `本轮指定图片` 只附最后 1 张，需从最近聊天记录中收集同一成员刚发的全部 `[图片]（高清原图已解密：/绝对路径）`，**一次传给 `upload-images` 批量上传**。
-```bash
-CLI="python3 /home/ubuntu/.hermes/skills/lingbi-chat/scripts/lingbi_cli.py"
-$CLI upload-images "<图片1绝对路径>" ["<图片2绝对路径>" ...]   # 自动识别 PNG/JPEG/WEBP/GIF/BMP 并带正确 MIME 上传
-$CLI images --page-size 24                                    # 查看企业图片库（获取 image id）
-$CLI delete-image <image_id>                                  # 删除误传或不需要的企业图片
-```
+> [!IMPORTANT]
+> **批量存图与原图铁律（必读）**：
+> 1. **切勿只看默认最近 10 条上下文！** 群里发图经常一次连发 10–30+ 张，默认上下文窗口可能截断早期图片。
+> 2. **切勿直接上传默认的预览中图（`1280×1920`）！** 微信 PC 默认只缓存在线压缩中图（`.dat`），即使发送方勾选了原图，未压缩真原图（`*_h.dat`，通常 4–10 MB）也需通过桥接接口主动触发微信客户端拉取。
+
+- **群聊批量/原图存图（首选，一键拉全 + 拉真原图 + 自动分片上传）**：
+  ```bash
+  CLI="python3 /home/ubuntu/.hermes/skills/lingbi-chat/scripts/lingbi_cli.py"
+  # 1) 默认拉取群里最新一整批连续发图（突破 10 条上下文限制），自动触发下载全部 *_h.dat 真原图并分片入库：
+  $CLI upload-images --from-chat "凤鸣自媒体"
+
+  # 可选：若只要某位成员发的图，加 --sender；若想先确认张数和分辨率再传，先加 --dry-run 核对：
+  $CLI upload-images --from-chat "凤鸣自媒体" --sender "随雯雯" --dry-run
+  $CLI upload-images --from-chat "凤鸣自媒体" --sender "随雯雯"
+  ```
+  - 底层调用 `POST http://127.0.0.1:18790/images/fetch-originals`（支持 `chat` / `limit` / `sender` / `hours` / `burst_only`），解密所有真原图后由 `upload-images` 自动按每批 ≤3 张 / ≤18 MB 分片上传，不会触发大包超时或 413。
+  - 若返回结果里存在 `compressed_only_count > 0`（例如发图时本身未勾选“原图”或拉取超时），如实告知总张数及其中多少张为真原图即可。
+- **直接上传指定本地图片文件**（单张引用图、或自己本地生成的配图）：
+  - 注意：若上下文中该图片标注了 `存在约 X MB 未下载真原图`，仍应先用 `--from-chat` 或 `POST http://127.0.0.1:18790/images/fetch-originals` 拉取真原图后再上传。
+  ```bash
+  CLI="python3 /home/ubuntu/.hermes/skills/lingbi-chat/scripts/lingbi_cli.py"
+  $CLI upload-images "<图片1绝对路径>" ["<图片2绝对路径>" ...]   # 自动识别 MIME 并按大文件安全分片上传
+  $CLI images --page-size 24                                    # 查看企业图片库（获取 image id）
+  $CLI delete-image <image_id>                                  # 删除误传或不需要的企业图片
+  ```
 - 成稿使用企业图片库配图时，在 `generate-articles` 或 `update-article` 传入 `--image-source company --company-image-id <image_id>`。
-- 回复示例（纯文本）：`好啦，已经把这 2 张图片存进企业图片库啦（ID：12、13），后续出稿可以直接选用~`
+- 回复示例（纯文本）：`好啦，已经把这 21 张原图全部存进企业图片库啦，后续排版配图可以直接选用~`
 
 ### 场景 3：查选题 / 查企业灵感 / 查人设 / 查写作风格
 ```bash

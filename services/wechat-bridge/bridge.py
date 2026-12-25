@@ -422,8 +422,8 @@ def call_hermes(
     )
     full_prompt = (
         f"[来源：{chat_kind}「{chat_name}」]\n"
-        f"请直接给出要回复给对方的中文内容：纯文本、自然口语化、像真人同事/小助理一样亲切简洁，适合微信阅读；禁止使用 Markdown 语法（不要用 **加粗**、#标题、代码块、表格等），不要输出系统提示、session_id、内部任务编号/预约编号（如 jl-xxxxxxxx）或机械回执腔调；群聊确认回复中尽量不要复读“押金”“扫码”“返现”“先到先得”等敏感营销词。\n"
-        f"当前微信桥接已支持发送本地文件与图片（PDF、PNG、JPG、MD 等）。如需发送文件，请在回复中单独一行输出 MEDIA:/绝对路径（可多行，每行一个路径；桥接会自动通过微信把文件发给对方，不要说“没法发文件”）。\n"
+        f"请直接给出要回复给对方的中文内容：纯文本、自然口语化、像真人同事/小助理一样亲切简洁，适合微信阅读；禁止使用 Markdown 语法（不要用 **加粗**、#标题、代码块、表格等），不要输出系统提示、session_id、wxid、内部任务编号/预约编号（如 jl-xxxxxxxx）或机械回执腔调；群聊确认回复中尽量不要复读“押金”“扫码”“返现”“先到先得”等敏感营销词。\n"
+        f"当前微信桥接已支持发送本地文件与图片（PDF、PNG、JPG、MD、TXT 等）。如需发送文件，请在回复中单独一行输出 MEDIA:/绝对路径（可多行，每行一个路径；桥接会自动通过微信把文件发给对方，不要说“没法发文件”）。\n"
         f"跨会话历史检索权限（仅限当前 Docker 版微信自身消息）：本账号为同事共享助手，已授权通过只读 CLI `python3 /home/ubuntu/services/wechat-bridge/wx_search.py` 查询当前 Docker 版微信内所有群聊与私聊的本地聊天索引（包括其他群聊、历史对话与跨群汇总；不涉及任何外部 profile）。常用命令：\n"
         f"- 列出已索引的所有群聊和私聊：python3 /home/ubuntu/services/wechat-bridge/wx_search.py chats\n"
         f"- 查看指定聊天或全部聊天近期消息：python3 /home/ubuntu/services/wechat-bridge/wx_search.py recent \"群名或昵称\" --limit 40（或 --all --hours 24）\n"
@@ -431,7 +431,8 @@ def call_hermes(
         f"- 统计各聊天活跃度：python3 /home/ubuntu/services/wechat-bridge/wx_search.py stats --hours 24\n"
         f"当对方询问其他群聊、私聊或更早历史消息时，请直接用 terminal 工具调用上述 wx_search.py 命令查证后再作答，不要说看不到别的群聊或私聊。\n"
         f"原生微信接龙规则：当群里任何人 @小凤 要求开启、定时开启、查看、取消微信 #接龙，或引用一条 #接龙 消息要求统计参加客户人数时，所有群成员均有权使用；请读取技能 wechat-jielong 并调用 `/home/ubuntu/.hermes/scripts/wechat-jielong.py` 处理（发起用 send/schedule，统计引用接龙必须用 count，严禁心算），不要以普通文本替代原生接龙。\n"
-        f"图片查看规则：最近聊天记录中的 [图片]（高清原图已解密：/绝对路径） 均已解密为本地图片。除非对方专门引用了图片或本条消息本身就是图片，桥接不会自动将历史图片作为附件传入；只要对方的提问可能指向最近发过的图片（例如“这是真的吗”“帮我看看”“这个怎么算”“什么意思”等指代不明或紧跟在图片后的消息），请先主动调用视觉工具查看对应图片路径的内容后再作答，切勿忽略图片而只按更早的文字记录猜测。\n"
+        f"灵笔自媒体内容协作规则：在微信群「凤鸣自媒体」中，当成员 @小凤 要求将上传的素材文件转为企业灵感、将群里图片存入企业图片库、查看选题/灵感、生成样稿、按个人人设单出文章（如“随便选个选题，发我一篇文章”）或执行内容分发时，请读取技能 lingbi-chat 并调用 `python3 /home/ubuntu/.hermes/skills/lingbi-chat/scripts/lingbi_cli.py` 处理；存图入企业图片库时，严禁只看最近10条上下文或直接上传压缩中图，必须先调用 `POST http://127.0.0.1:18790/images/fetch-originals` 拉全本批所有图片并触发下载未压缩真原图（*_h.dat），再把返回的原图路径批量传给 `lingbi_cli.py upload-images`；单人出稿必须结合发信人 `wxid` 走 `group-single-article` / `resolve-wechat` 检查绑定（若未绑定则按返回的 `available_personas` 提示其绑定，严禁硬猜别人的人设，也不要把 wxid 打印进回复）；内容分发时除同步分配至灵笔员工账号外，还需通过 `--export-dir` 或 `export-articles` 导出「人设名_标题.txt」纯文本文件，并在回复末尾逐行输出 MEDIA:/绝对路径 发到群里。\n"
+        f"图片查看规则：最近聊天记录中的 [图片] 均已解密为本地图片。默认上下文可能只含近期消息，若群里连续发送了超过10张图片或需要保存/查看未压缩真原图（当标注“存在未下载真原图”时），请调用 `POST http://127.0.0.1:18790/images/fetch-originals`（JSON 传 `{{\"chat\":\"群名或昵称\"}}`）获取本批全部图片及真原图路径。除非对方专门引用了图片或本条消息本身就是图片，桥接不会自动将历史图片作为附件传入；只要对方的提问可能指向最近发过的图片（例如“这是真的吗”“帮我看看”“这个怎么算”“什么意思”等指代不明或紧跟在图片后的消息），请先主动调用视觉工具查看对应图片路径的内容后再作答，切勿忽略图片而只按更早的文字记录猜测。\n"
         f"{vision_note}\n"
         f"{prompt_text}"
     )
@@ -1046,6 +1047,406 @@ class WeChatBridge:
                     return True
         return False
 
+    def _find_visible_image_bubble_click_point(self) -> tuple[int, int] | None:
+        """Locate the bottom-most visible image thumbnail in the active chat pane via screenshot."""
+        try:
+            res = self.pelorus.call("screenshot", {})
+            img_b64 = res.get("image")
+            if not img_b64:
+                return None
+            im = Image.open(io.BytesIO(base64.b64decode(img_b64))).convert("RGB")
+            w, h = im.size
+            if w < 800 or h < 500:
+                return None
+            px = im.load()
+
+            # Sample chat pane background color from empty center band
+            bg_samples = [px[x, y] for x in range(1000, min(1200, w), 25) for y in range(180, min(720, h), 40)]
+            if not bg_samples:
+                return None
+            bg = tuple(sorted(c[i] for c in bg_samples)[len(bg_samples) // 2] for i in range(3))
+
+            def l1(a: tuple[int, int, int], b: tuple[int, int, int]) -> int:
+                return abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])
+
+            y_top = 115
+            y_bot = min(820, h - 180)
+            best_cand: tuple[int, int, int] | None = None  # (y_bottom, cx, cy)
+
+            # Check incoming (left) and outgoing (right) image bubble x-columns
+            col_ranges = [
+                (385, min(535, w - 10)),
+                (max(600, w - 265), min(w - 115, w - 10)),
+            ]
+            for x0, x1 in col_ranges:
+                xs = list(range(x0, x1, 10))
+                if not xs:
+                    continue
+                active_rows: list[bool] = []
+                for y in range(y_top, y_bot, 4):
+                    non_bg = sum(1 for x in xs if l1(px[x, y], bg) > 22)
+                    active_rows.append(non_bg >= max(4, int(len(xs) * 0.45)))
+
+                # Extract contiguous vertical runs
+                run_start = None
+                runs: list[tuple[int, int]] = []
+                for idx, flag in enumerate(active_rows):
+                    if flag and run_start is None:
+                        run_start = idx
+                    elif not flag and run_start is not None:
+                        y_s = y_top + run_start * 4
+                        y_e = y_top + idx * 4
+                        if y_e - y_s >= 72:
+                            runs.append((y_s, y_e))
+                        run_start = None
+                if run_start is not None:
+                    y_s = y_top + run_start * 4
+                    y_e = y_top + len(active_rows) * 4
+                    if y_e - y_s >= 72:
+                        runs.append((y_s, y_e))
+
+                for y_s, y_e in runs:
+                    # Reject flat solid-color text bubbles (check pixel color diversity inside box)
+                    inner_samples = [
+                        px[x, y]
+                        for x in range(x0 + 10, x1 - 10, 12)
+                        for y in range(y_s + 10, y_e - 10, 12)
+                    ]
+                    if len(inner_samples) < 9:
+                        continue
+                    med = tuple(sorted(c[i] for c in inner_samples)[len(inner_samples) // 2] for i in range(3))
+                    varied = sum(1 for c in inner_samples if l1(c, med) > 24)
+                    if varied / len(inner_samples) < 0.14:
+                        continue
+                    cx = (x0 + x1) // 2
+                    cy = (y_s + y_e) // 2
+                    if best_cand is None or y_e > best_cand[0]:
+                        best_cand = (y_e, cx, cy)
+
+            return (best_cand[1], best_cand[2]) if best_cand else None
+        except Exception as e:
+            log.warning("Failed to detect visible image bubble: %s", e)
+            return None
+
+    def _find_image_viewer_wid(self) -> int | None:
+        top = self.pelorus.call("look", {}).get("text", "")
+        m = re.search(r'#(\d+)\s+"图片和视频"\s+\(wechat\)', top)
+        return int(m.group(1)) if m else None
+
+    def _close_image_viewer(self) -> None:
+        for _ in range(3):
+            vwid = self._find_image_viewer_wid()
+            if vwid is None:
+                return
+            try:
+                self.pelorus.call("look", {"window": vwid})
+                self.pelorus.call("key", {"keys": "Escape"})
+                time.sleep(0.35)
+            except Exception:
+                break
+
+    @staticmethod
+    def _select_image_burst(
+        recent: list[dict],
+        sender: str = "",
+        hours: float = 24.0,
+        burst_only: bool = True,
+    ) -> list[dict]:
+        """Select target image messages from recent history (oldest -> newest)."""
+        cutoff = int(time.time() - hours * 3600) if hours and hours > 0 else 0
+        sender_q = (sender or "").strip().lower()
+
+        def matches(m: dict) -> bool:
+            if m.get("kind") != "image" or not m.get("media_url"):
+                return False
+            if cutoff and int(m.get("create_time") or 0) < cutoff:
+                return False
+            if sender_q and sender_q not in (m.get("sender_name") or "").lower():
+                return False
+            return True
+
+        matched_idxs = [i for i, m in enumerate(recent) if matches(m)]
+        if not matched_idxs:
+            return []
+        if not burst_only:
+            return [recent[i] for i in matched_idxs]
+
+        # Walk backward from the newest matching image to capture the entire contiguous burst
+        burst_idxs = [matched_idxs[-1]]
+        last_idx = matched_idxs[-1]
+        last_ts = int(recent[last_idx].get("create_time") or 0)
+        for idx in reversed(matched_idxs[:-1]):
+            ts = int(recent[idx].get("create_time") or 0)
+            non_img_between = sum(
+                1 for j in range(idx + 1, last_idx) if recent[j].get("kind") != "image"
+            )
+            if (last_ts - ts) <= 600 and non_img_between <= 3:
+                burst_idxs.append(idx)
+                last_idx = idx
+                last_ts = ts
+            else:
+                break
+        burst_idxs.reverse()
+        return [recent[i] for i in burst_idxs]
+
+    def hydrate_chat_originals(
+        self,
+        chat_username: str,
+        chat_name: str,
+        target_imgs: list[dict],
+        timeout_sec: float = 90.0,
+    ) -> dict:
+        """Trigger WeChat 4.x Image Viewer to download missing full-resolution *_h.dat originals."""
+        expected: dict[str, int] = {}
+        for m in target_imgs:
+            stem = m.get("media_url")
+            hd_len = int(m.get("hd_length") or 0)
+            if stem and hd_len > 0:
+                if not self.wcdb.has_hd_image(chat_username, stem, hd_len):
+                    expected[stem] = hd_len
+
+        if not expected:
+            return {"needed": 0, "hydrated": 0, "remaining": 0, "viewer_opened": False}
+
+        initial_needed = len(expected)
+        chat_hash = hashlib.md5(chat_username.encode("utf-8")).hexdigest()
+        chat_dir = self.wcdb.db_dir.parent / "msg" / "attach" / chat_hash
+
+        def snapshot_h_sizes() -> dict[str, int]:
+            if not chat_dir.exists():
+                return {}
+            out: dict[str, int] = {}
+            for p in chat_dir.rglob("*_h.dat"):
+                try:
+                    out[p.name] = p.stat().st_size
+                except OSError:
+                    pass
+            return out
+
+        def prune_completed() -> int:
+            done_stems = []
+            for stem, hlen in expected.items():
+                p = self.wcdb.has_hd_image(chat_username, stem, hlen)
+                if p is not None:
+                    done_stems.append(stem)
+            for s in done_stems:
+                expected.pop(s, None)
+            return len(done_stems)
+
+        def wait_settle(prev_sizes: dict[str, int], max_wait: float = 5.5, min_wait: float = 0.45) -> dict[str, int]:
+            t0 = time.time()
+            time.sleep(min_wait)
+            cur = snapshot_h_sizes()
+            last_change = t0 if cur == prev_sizes else time.time()
+            while time.time() - t0 < max_wait:
+                prune_completed()
+                if not expected:
+                    return cur
+                time.sleep(0.30)
+                nxt = snapshot_h_sizes()
+                if nxt != cur:
+                    cur = nxt
+                    last_change = time.time()
+                    continue
+                # Stop early once sizes stabilized and no new download started within 0.9s
+                if cur == prev_sizes and (time.time() - t0) >= 0.95:
+                    break
+                if cur != prev_sizes and (time.time() - last_change) >= 0.55:
+                    # Also ensure no partially-written target _h.dat is still smaller than expected
+                    partial = False
+                    for stem, hlen in expected.items():
+                        sz = cur.get(f"{stem}_h.dat", 0)
+                        if 0 < sz < hlen:
+                            partial = True
+                            break
+                    if not partial:
+                        break
+            prune_completed()
+            return cur
+
+        viewer_opened = False
+        deadline = time.time() + max(15.0, float(timeout_sec))
+
+        with self.ui_lock:
+            try:
+                wid = self.ensure_wechat_ready()
+                if wid is None or not self.open_chat_by_search(wid, chat_name):
+                    log.warning("hydrate_chat_originals: could not open chat %s", chat_name)
+                    return {
+                        "needed": initial_needed,
+                        "hydrated": 0,
+                        "remaining": len(expected),
+                        "viewer_opened": False,
+                    }
+
+                # Ensure no stale viewer is left open
+                self._close_image_viewer()
+                prev_sizes = snapshot_h_sizes()
+
+                # Try clicking the bottom-most visible image bubble (scrolling up if buried under text)
+                vwid = None
+                for attempt in range(6):
+                    if time.time() >= deadline:
+                        break
+                    pt = self._find_visible_image_bubble_click_point()
+                    if pt:
+                        self.pelorus.call("click", {"at": [pt[0], pt[1]]})
+                        time.sleep(1.1)
+                        vwid = self._find_image_viewer_wid()
+                        if vwid is not None:
+                            viewer_opened = True
+                            break
+                    # Scroll up message list to reveal images above recent text replies
+                    self.pelorus.call("click", {"at": [1100, 450]})
+                    time.sleep(0.15)
+                    self.pelorus.call("key", {"keys": "Page_Up"})
+                    time.sleep(0.55)
+
+                if vwid is not None:
+                    prev_sizes = wait_settle(prev_sizes, max_wait=6.0, min_wait=0.8)
+                    max_steps = min(max(len(target_imgs) + 8, 25), 65)
+                    # Step backward (Left) through chat images
+                    for _ in range(max_steps):
+                        if not expected or time.time() >= deadline:
+                            break
+                        vtree = self.pelorus.call("look", {"window": vwid}).get("text", "")
+                        if 'button "上一张" [disabled' in vtree:
+                            break
+                        self.pelorus.call("key", {"keys": "Left"})
+                        prev_sizes = wait_settle(prev_sizes, max_wait=6.0, min_wait=0.40)
+
+                    # If we started mid-burst after scrolling up, step Right to catch any newer ones
+                    if expected and time.time() < deadline:
+                        for _ in range(min(max_steps, 25)):
+                            if not expected or time.time() >= deadline:
+                                break
+                            vtree = self.pelorus.call("look", {"window": vwid}).get("text", "")
+                            if 'button "下一张" [disabled' in vtree:
+                                break
+                            self.pelorus.call("key", {"keys": "Right"})
+                            prev_sizes = wait_settle(prev_sizes, max_wait=6.0, min_wait=0.40)
+            finally:
+                self._close_image_viewer()
+
+        prune_completed()
+        hydrated = initial_needed - len(expected)
+        log.info(
+            "hydrate_chat_originals(%s): needed=%d hydrated=%d remaining=%d viewer_opened=%s",
+            chat_name,
+            initial_needed,
+            hydrated,
+            len(expected),
+            viewer_opened,
+        )
+        return {
+            "needed": initial_needed,
+            "hydrated": hydrated,
+            "remaining": len(expected),
+            "viewer_opened": viewer_opened,
+        }
+
+    def fetch_chat_images(
+        self,
+        chat_query: str,
+        limit: int = 60,
+        sender: str = "",
+        hours: float = 24.0,
+        burst_only: bool = True,
+        fetch_originals: bool = True,
+        timeout_sec: float = 90.0,
+    ) -> dict:
+        """Collect all images in a chat's recent burst (even >10 msgs) and hydrate full-resolution originals."""
+        q = (chat_query or "").strip()
+        sessions = self.wcdb.list_sessions()
+        match = None
+        for s in sessions:
+            if s["name"] == q or s["username"] == q:
+                match = s
+                break
+        if match is None and q:
+            for s in sessions:
+                if q in s["name"]:
+                    match = s
+                    break
+        if match is None:
+            return {"ok": False, "error": f"Chat not found: {chat_query}"}
+
+        u = match["username"]
+        chat_name = match["name"]
+        fetch_limit = max(10, min(int(limit or 60), 100))
+        recent = self.wcdb.get_recent_messages(u, limit=fetch_limit)
+        selected = self._select_image_burst(
+            recent, sender=sender, hours=hours, burst_only=burst_only
+        )
+        if not selected:
+            return {
+                "ok": True,
+                "chat": chat_name,
+                "chat_username": u,
+                "total": 0,
+                "originals_count": 0,
+                "compressed_only_count": 0,
+                "paths": [],
+                "images": [],
+            }
+
+        hydration = {"needed": 0, "hydrated": 0, "remaining": 0, "viewer_opened": False}
+        if fetch_originals:
+            hydration = self.hydrate_chat_originals(
+                u, chat_name, selected, timeout_sec=timeout_sec
+            )
+
+        tz = ZoneInfo("Asia/Shanghai")
+        images_out = []
+        originals_count = 0
+        compressed_only_count = 0
+        for m in selected:
+            stem = m.get("media_url")
+            hd_len = int(m.get("hd_length") or 0)
+            out_path = self.wcdb.decrypt_chat_image(u, stem, INBOX_HOST)
+            if not out_path:
+                continue
+            p = Path(out_path)
+            w_px, h_px = 0, 0
+            try:
+                with Image.open(p) as im:
+                    w_px, h_px = im.size
+            except Exception:
+                pass
+            is_hd_file = p.stem.endswith("_h")
+            # True original if decrypted from _h.dat, OR sender didn't send an HD variant (hd_length == 0)
+            is_original = is_hd_file or (hd_len == 0)
+            if is_original:
+                originals_count += 1
+            else:
+                compressed_only_count += 1
+            images_out.append(
+                {
+                    "local_id": m["local_id"],
+                    "time": datetime.fromtimestamp(int(m.get("create_time") or 0), tz).strftime("%Y-%m-%d %H:%M:%S"),
+                    "sender": m["sender_name"],
+                    "path": out_path,
+                    "width": w_px,
+                    "height": h_px,
+                    "bytes": p.stat().st_size,
+                    "hd_length": hd_len,
+                    "is_original": is_original,
+                    "from_hd_dat": is_hd_file,
+                }
+            )
+
+        return {
+            "ok": True,
+            "chat": chat_name,
+            "chat_username": u,
+            "total": len(images_out),
+            "originals_count": originals_count,
+            "compressed_only_count": compressed_only_count,
+            "hydration": hydration,
+            "paths": [it["path"] for it in images_out],
+            "images": images_out,
+        }
+
     def ensure_wechat_ready(self) -> int | None:
         self._close_stray_jielong_dialogs()
         wid, state, is_max = self.pelorus.find_main_wechat_window()
@@ -1199,21 +1600,64 @@ class WeChatBridge:
                 "; ".join(f"{m['sender_name']}: {m['text'][:40]}" for m in new_msgs),
             )
 
+            # Expand lookback beyond 10 messages automatically when a multi-image burst crosses the boundary
+            recent_deep = self.wcdb.get_recent_messages(u, limit=60)
+            if not recent_deep:
+                recent_deep = recent
+            start_idx = max(0, len(recent_deep) - 10)
+            base_window = recent_deep[start_idx:]
+            img_in_base = sum(1 for m in base_window if m.get("kind") == "image")
+            if start_idx > 0 and (
+                (base_window and base_window[0].get("kind") == "image")
+                or img_in_base >= 2
+            ):
+                # Walk backward to capture the full contiguous image burst (capped at 45 msgs)
+                first_img_ts = next(
+                    (int(m.get("create_time") or 0) for m in base_window if m.get("kind") == "image"),
+                    int(base_window[0].get("create_time") or 0) if base_window else 0,
+                )
+                min_idx = max(0, len(recent_deep) - 45)
+                non_img_streak = 0
+                cur = start_idx - 1
+                while cur >= min_idx:
+                    cm = recent_deep[cur]
+                    cts = int(cm.get("create_time") or 0)
+                    if cm.get("kind") == "image" and (first_img_ts - cts) <= 600:
+                        start_idx = cur
+                        first_img_ts = cts
+                        non_img_streak = 0
+                    elif non_img_streak < 2 and (first_img_ts - cts) <= 600:
+                        non_img_streak += 1
+                    else:
+                        break
+                    cur -= 1
+            ctx_msgs = recent_deep[start_idx:]
+
             # Build rich context with exact senders, inline decrypted image paths & staged file attributions
-            ctx_lines = ["最近聊天记录（每条均带真实发送人）："]
+            ctx_lines = [f"最近聊天记录（共 {len(ctx_msgs)} 条，每条均带真实发送人）："]
             staged_files_notes = []
             decrypted_img_entries: list[tuple[dict, str]] = []
             quoted_img_entries: list[tuple[dict, str]] = []
             quoted_sticker_entries: list[tuple[dict, str]] = []
-            for m in recent[-10:]:
+            pending_hd_count = 0
+            total_ctx_imgs = 0
+            for m in ctx_msgs:
                 tag = "[新消息] " if m["local_id"] > last_seen else ""
                 line_txt = m["text"]
                 if m["kind"] == "image" and m.get("media_url"):
+                    total_ctx_imgs += 1
                     try:
                         hd = self.wcdb.decrypt_chat_image(u, m["media_url"], INBOX_HOST)
                         if hd:
                             decrypted_img_entries.append((m, hd))
-                            line_txt = f"[图片]（高清原图已解密：{hd}）"
+                            hd_len = int(m.get("hd_length") or 0)
+                            if Path(hd).stem.endswith("_h"):
+                                line_txt = f"[图片]（真原图已解密：{hd}）"
+                            elif hd_len > 0:
+                                pending_hd_count += 1
+                                line_txt = f"[图片]（预览中图已解密：{hd}；存在约 {hd_len / 1048576:.1f}MB 未下载真原图）"
+                            else:
+                                line_txt = f"[图片]（已解密：{hd}）"
                     except Exception as e:
                         log.warning("Inline V2 image decrypt failed: %s", e)
                 elif m["kind"] == "quote":
@@ -1240,7 +1684,10 @@ class WeChatBridge:
                             f"{line_txt}（注意：这张被引用的历史图片本地未缓存，"
                             f"请明确说明无法查看该引用图，切勿把上下文中的其他图片当成这张图评价）"
                         )
-                ctx_lines.append(f"{tag}[{m['sender_name']}]: {line_txt}")
+                if is_group and m.get("sender_wxid"):
+                    ctx_lines.append(f"{tag}[{m['sender_name']} | wxid:{m['sender_wxid']}]: {line_txt}")
+                else:
+                    ctx_lines.append(f"{tag}[{m['sender_name']}]: {line_txt}")
                 if m["file_name"]:
                     staged = self.stage_received_file(m["file_name"])
                     if staged:
@@ -1248,6 +1695,14 @@ class WeChatBridge:
                             f"- [{m['sender_name']}] 发送的文件：{staged}"
                         )
             prompt_payload = "\n".join(ctx_lines)
+            if total_ctx_imgs > 0 and (pending_hd_count > 0 or total_ctx_imgs >= 5):
+                prompt_payload += (
+                    f"\n\n[批量图片/原图提示：当前聊天附近检测到 {total_ctx_imgs} 张图片"
+                    f"（其中 {pending_hd_count} 张本地仅有压缩中图、微信服务器上有未下载真原图）。"
+                    f"若对方要求把这些图存入企业图片库或需要原图，切勿直接上传上述预览中图，也不要假设上下文已经看全，"
+                    f"请务必先调用 `POST http://127.0.0.1:18790/images/fetch-originals`（传 `{{\"chat\":\"{name}\"}}`）"
+                    f"自动拉全本批所有图片并下载未压缩真原图后再处理。]"
+                )
             if staged_files_notes:
                 prompt_payload += (
                     "\n\n[以下对方发来的原始文件已自动保存，可直接读取解析：\n"
@@ -1531,11 +1986,37 @@ def start_http_server(bridge: WeChatBridge, port: int):
                     return
                 n = bridge.store.cancel_jielong(job_id=job_id, chat=chat)
                 self._json(200, {"ok": True, "cancelled": n})
+            elif sp.path == "/images/fetch-originals":
+                chat = str(payload.get("chat", "")).strip()
+                if not chat:
+                    self._json(400, {"ok": False, "error": "chat is required"})
+                    return
+                limit = int(payload.get("limit", 60) or 60)
+                sender = str(payload.get("sender", "") or "").strip()
+                hours = float(payload.get("hours", 24.0) if payload.get("hours") is not None else 24.0)
+                burst_only = bool(payload.get("burst_only", True))
+                fetch_originals = bool(payload.get("fetch_originals", True))
+                timeout_sec = float(payload.get("timeout", 90.0) or 90.0)
+                try:
+                    res = bridge.fetch_chat_images(
+                        chat,
+                        limit=limit,
+                        sender=sender,
+                        hours=hours,
+                        burst_only=burst_only,
+                        fetch_originals=fetch_originals,
+                        timeout_sec=timeout_sec,
+                    )
+                    self._json(200 if res.get("ok") else 404, res)
+                except Exception as e:
+                    log.exception("/images/fetch-originals failed: %s", e)
+                    self._json(500, {"ok": False, "error": str(e)})
             else:
                 self._json(404, {"ok": False, "error": "not found"})
 
-    class ReuseTCPServer(socketserver.TCPServer):
+    class ReuseTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
         allow_reuse_address = True
+        daemon_threads = True
 
     srv = ReuseTCPServer(("127.0.0.1", port), Handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()

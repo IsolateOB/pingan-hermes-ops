@@ -737,16 +737,124 @@ def cmd_images(args: argparse.Namespace) -> None:
     with_session(args, lambda sess: print_json(sess.api("GET", "/api/v1/company/images", params=params)))
 
 
-def cmd_upload_images(args: argparse.Namespace) -> None:
-    files_arg = []
-    for p_str in args.files:
-        p = Path(p_str)
+def _fetch_chat_originals_from_bridge(
+    chat: str,
+    *,
+    bridge_url: str = "http://127.0.0.1:18790",
+    limit: int = 60,
+    sender: str = "",
+    hours: float = 24.0,
+    burst_only: bool = True,
+    timeout: float = 150.0,
+) -> dict[str, Any]:
+    url = bridge_url.rstrip("/") + "/images/fetch-originals"
+    body = {
+        "chat": chat,
+        "limit": limit,
+        "sender": sender,
+        "hours": hours,
+        "burst_only": burst_only,
+        "fetch_originals": True,
+    }
+    try:
+        r = httpx.post(url, json=body, timeout=timeout)
+    except Exception as e:
+        die(f"Failed to contact local WeChat bridge at {url}: {e}")
+    if r.status_code >= 400:
+        die(f"Bridge /images/fetch-originals HTTP {r.status_code}: {r.text[:400]}")
+    data = r.json()
+    if not isinstance(data, dict) or not data.get("ok"):
+        die(f"Bridge /images/fetch-originals failed: {json.dumps(data, ensure_ascii=False)[:400]}")
+    return data
+
+
+def _upload_image_paths_chunked(
+    sess: LingbiSession,
+    file_paths: list[Path],
+    *,
+    max_files_per_batch: int = 3,
+    max_bytes_per_batch: int = 18 * 1024 * 1024,
+) -> list[Any]:
+    prepared: list[tuple[str, bytes, str]] = []
+    for p in file_paths:
         if not p.is_file():
             die(f"File not found: {p}")
         data = p.read_bytes()
         upload_name, mime = _detect_image_meta(p, data)
-        files_arg.append(("files", (upload_name, data, mime)))
-    with_session(args, lambda sess: print_json(sess.api("POST", "/api/v1/company/images", files=files_arg, timeout=120.0)))
+        prepared.append((upload_name, data, mime))
+
+    batches: list[list[tuple[str, bytes, str]]] = []
+    cur_batch: list[tuple[str, bytes, str]] = []
+    cur_bytes = 0
+    for item in prepared:
+        item_sz = len(item[1])
+        if cur_batch and (
+            len(cur_batch) >= max_files_per_batch or cur_bytes + item_sz > max_bytes_per_batch
+        ):
+            batches.append(cur_batch)
+            cur_batch = []
+            cur_bytes = 0
+        cur_batch.append(item)
+        cur_bytes += item_sz
+    if cur_batch:
+        batches.append(cur_batch)
+
+    merged: list[Any] = []
+    for batch in batches:
+        files_arg = [("files", item) for item in batch]
+        res = sess.api("POST", "/api/v1/company/images", files=files_arg, timeout=180.0)
+        if isinstance(res, list):
+            merged.extend(res)
+        elif res is not None:
+            merged.append(res)
+    return merged
+
+
+def cmd_upload_images(args: argparse.Namespace) -> None:
+    from_chat = (getattr(args, "from_chat", "") or "").strip()
+    raw_files = list(getattr(args, "files", []) or [])
+    if not from_chat and not raw_files:
+        die("Provide image file paths or --from-chat <chat_name>.")
+
+    bridge_meta: dict[str, Any] | None = None
+    if from_chat:
+        bridge_meta = _fetch_chat_originals_from_bridge(
+            from_chat,
+            bridge_url=getattr(args, "bridge_url", "http://127.0.0.1:18790"),
+            limit=int(getattr(args, "limit", 60) or 60),
+            sender=str(getattr(args, "sender", "") or ""),
+            hours=float(getattr(args, "hours", 24.0) or 24.0),
+            burst_only=not bool(getattr(args, "all_recent", False)),
+        )
+        raw_files = list(bridge_meta.get("paths") or [])
+        if getattr(args, "dry_run", False):
+            print_json(bridge_meta)
+            return
+        if not raw_files:
+            print_json({**bridge_meta, "uploaded": []})
+            return
+
+    paths = [Path(p) for p in raw_files]
+
+    def run(sess: LingbiSession) -> None:
+        uploaded = _upload_image_paths_chunked(sess, paths)
+        if bridge_meta is not None:
+            print_json(
+                {
+                    "chat": bridge_meta.get("chat"),
+                    "total": bridge_meta.get("total", len(paths)),
+                    "originals_count": bridge_meta.get("originals_count", 0),
+                    "compressed_only_count": bridge_meta.get("compressed_only_count", 0),
+                    "hydration": bridge_meta.get("hydration"),
+                    "uploaded_count": len(uploaded),
+                    "uploaded": uploaded,
+                    "images": bridge_meta.get("images", []),
+                }
+            )
+        else:
+            print_json(uploaded)
+
+    with_session(args, run)
 
 
 def cmd_delete_image(args: argparse.Namespace) -> None:
@@ -2402,8 +2510,15 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--page-size", type=int, default=24)
     s.set_defaults(func=cmd_images)
 
-    s = sub.add_parser("upload-images", help="Upload images to enterprise image library (auto-detects MIME)")
-    s.add_argument("files", nargs="+")
+    s = sub.add_parser("upload-images", help="Upload images to enterprise image library (supports --from-chat full original batch)")
+    s.add_argument("files", nargs="*")
+    s.add_argument("--from-chat", default="", help="Fetch full recent image burst + true originals (*_h.dat) from local WeChat bridge")
+    s.add_argument("--sender", default="", help="Filter --from-chat images by sender display name substring")
+    s.add_argument("--limit", type=int, default=60, help="Lookback message count when using --from-chat (default 60)")
+    s.add_argument("--hours", type=float, default=24.0, help="Lookback hours when using --from-chat (default 24)")
+    s.add_argument("--all-recent", action="store_true", help="Include all matching images in --limit/--hours instead of latest contiguous burst")
+    s.add_argument("--bridge-url", default="http://127.0.0.1:18790", help="Local wechat-bridge HTTP API base URL")
+    s.add_argument("--dry-run", action="store_true", help="With --from-chat, only fetch/hydrate originals and print metadata without uploading")
     s.set_defaults(func=cmd_upload_images)
 
     s = sub.add_parser("delete-image", help="Delete an image from the enterprise image library")
