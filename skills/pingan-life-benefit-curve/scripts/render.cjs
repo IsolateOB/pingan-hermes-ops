@@ -61,10 +61,8 @@ async function render(input,dir){
  add(`<rect x="0" y="${splitY}" width="${W}" height="4" fill="${c.gold}"/>`);
  add(`<g font-family="${bodyFont}">`);
  // Top-left editorial masthead aligned with top-right dual brand logos
- line(M,55,M+42,55,c.gold,3);
- text(M+58,64,plan.insured2?'双被保险人专属利益演示':'专属生存总利益演示',24,c.muted,700);
- text(M,128,plan.insured2?'双被保险人 · 生存总利益曲线':'生存总利益曲线',60,c.ink,700,'start',titleFont);
- text(M,174,plan.product,27,c.muted,400);
+ text(M,108,plan.insured2?'双被保险人 · 生存总利益曲线':'生存总利益曲线',60,c.ink,700,'start',titleFont);
+ text(M,158,plan.product,27,c.muted,400);
  if(plan.chart?.showLogos!==false){
   const logos=loadBrandLogos();
   add(`<g data-brand-logos="pingan-fengming">`);

@@ -62,6 +62,7 @@ async function main(){
  const footerNumberNodes=[...customSvg.matchAll(/<text x="(225|525|825)" y="1500" font-size="46"[^>]*>([^<]+)<\/text>/g)];
  assert.deepEqual(footerNumberNodes.map(m=>m[2]),['1.75%','1.45%','3.2%']);
  for(const svg of [sourceSvg,customSvg]){
+  assert(!svg.includes('专属生存总利益演示')&&!svg.includes('双被保险人专属利益演示'),'Top-left eyebrow must be removed');
   const colors=[...svg.matchAll(/<text x="(225|525|825)" y="1500" font-size="46" fill="([^"]+)"/g)];
   assert.deepEqual(colors.map(m=>[Number(m[1]),m[2]]),[[225,'#276C78'],[525,'#2D7A5B'],[825,'#B8731E']]);
   assert(!svg.includes('#0C241E'),'Old dark top bar above plot must be removed');

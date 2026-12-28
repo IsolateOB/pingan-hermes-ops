@@ -148,7 +148,8 @@ test('render.cjs dispatches life-ci deterministically with clean title, CI multi
     assert.equal(res1.width, 2800);
     assert.equal(res1.height, 1600);
     const svg = fs.readFileSync(res1.outputs.svg, 'utf8');
-    assert(svg.includes('保单利益与重疾保障曲线'));
+    assert(svg.includes('重疾保险金与生存总利益曲线'));
+    assert(!svg.includes('保单利益与重疾保障曲线') && !svg.includes('专属保单利益与重疾保障演示') && !svg.includes('保单利益与重疾保障演示'));
     assert(!svg.includes('增额寿'), 'Rendered SVG must not mention 增额寿');
     assert(svg.includes('data-brand-logos="pingan-fengming"'));
     assert.equal((svg.match(/<image /g) || []).length, 2);

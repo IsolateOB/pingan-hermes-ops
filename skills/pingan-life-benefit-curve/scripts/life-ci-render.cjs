@@ -159,27 +159,17 @@ async function renderLifeCi(input, dir) {
   add(`<g font-family="${bodyFont}">`);
 
   // Top-left masthead aligned with top-right dual brand logos
-  line(M, 55, M + 42, 55, c.gold, 3);
-  text(
-    M + 58,
-    64,
-    plan.chart?.eyebrow ??
-      (isDual ? '双被保险人 · 保单利益与重疾保障演示' : '专属保单利益与重疾保障演示'),
-    24,
-    c.muted,
-    700
-  );
   text(
     M,
-    128,
-    plan.chart?.title ?? '保单利益与重疾保障曲线',
+    108,
+    plan.chart?.title ?? '重疾保险金与生存总利益曲线',
     60,
     c.ink,
     700,
     'start',
     titleFont
   );
-  text(M, 174, plan.product, 27, c.muted, 400);
+  text(M, 158, plan.product, 27, c.muted, 400);
   if (plan.chart?.showLogos !== false) {
     const logos = loadBrandLogos();
     add(`<g data-brand-logos="pingan-fengming">`);
