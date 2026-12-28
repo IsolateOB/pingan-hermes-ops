@@ -65,7 +65,7 @@ pingan-hermes-ops/
 ### 1. 平安业务知识库（`knowledge/pingan/`）
 - **轻量化纯 Markdown 产品库**：`知识库/产品/` 目录统一按险种归类、不再冗余保存大体积产品 PDF（已移除历史产品 PDF 与人工 `已停售归档/` 分类，仅在 `代理人相关/`、`客户权益/`、`品牌宣传/` 保留 22 份非产品原件 PDF 及 `产品全景图.png`）。
 - **前置意图决策 + 官网按需直拉 + 后台自生长**：
-  - [knowledge_search.py](knowledge/pingan/knowledge_search.py) 优先调用 **Gemini Decisions API（`gemini-decision-2`）** 对用户消息做前置意图分类（`--route` / `--intent`）与候选语义重排，并执行严格产品精确匹配防误发校验（不可用时自动降级为本地规则）。
+  - [knowledge_search.py](knowledge/pingan/knowledge_search.py) 优先调用 **Gemini Decisions API（`gemini-decision-2`）** 对用户消息做前置意图分类（`--route` / `--intent`）与候选语义重排，不可用或限流时自动切换 **DeepSeek（`deepseek-chat`，`DEEPSEEK_API_KEY`）** 兜底，全部不可用时再降级为本地规则，并执行严格产品精确匹配防误发校验。
   - 索要产品条款/费率 PDF 时，依据 [product_catalog.json](knowledge/pingan/product_catalog.json)（50 款常用产品映射）或实时查询平安人寿官网在售（349 款，6 小时缓存）/停售双公开接口直接拉取原版 PDF 缓存至 `/tmp/pingan-official-pdf/`（保留 7 天）；遇到本地未收录产品时，自动拉起 [auto_ingest_pdf.py](knowledge/pingan/auto_ingest_pdf.py) 在后台抽取正文并沉淀 Markdown 至 `知识库/产品/自动收录/` 同时更新 `knowledge.sqlite`。
   - 询问产品是否在售/停售时，支持 `--sale-status` 直接联动官网实时接口返回准确在售状态与停售日期，不再依赖本地静态归档目录。
 - 为减小仓库体积并保证索引环境一致，生成的 SQLite 数据库 `knowledge.sqlite` 已通过 `.gitignore` 排除。首次部署或更新文档后可执行以下命令重建索引并测试：
@@ -140,7 +140,7 @@ node scripts/self-test.cjs
 ### 4. 运维脚本与定时任务（`scripts/`）
 - **工作日打卡（`hermes-workday-checkin.py` / `.sh`）**：结合 [holiday-cn](https://github.com/NateScarlet/holiday-cn) 法定节假日日历自动判定工作日/补班/放假前一晚，向已绑定私聊微信（兼容带下划线的小写拼音档案名如 `zhang_san`）及 `BRIDGE_GROUPS` 指定群发送打卡提醒；部署前请修改脚本顶部的 `BRIDGE_GROUPS` 与路径配置。
 - **周四周五扫码提醒（`hermes-saoma-reminder.py` / `.sh`）**：通过 `wechat-bridge`（`POST /send`）向目标团队群定时发送扫码提醒——每周四 `09:25` / `11:05` 提醒「高才」，每周五相同时间提醒「英才、优才」，并支持 `--mode preview/audit/send` 预演与巡检。
-- **每日使用指南轮播（`hermes-daily-guide.py` / `.sh` & `daily-guide-assets/`）**：通过 `wechat-bridge`（`POST /send` + `preserve_newlines: true`）每天 `13:00` 按周一至周日 7 大主题轮播发送小凤触发指南，生图类主题附带脱敏高清案例 PNG（7 张静态资产随仓库版本控制，零模型调用成本），支持 `--mode preview --all`、`--mode audit`、`--weekday`、`--chat`。
+- **每日使用指南轮播（`hermes-daily-guide.py` / `.sh` & `daily-guide-assets/`）**：通过 `wechat-bridge`（`POST /send` + `preserve_newlines: true`）每周一至周五 `13:00` 按 5 大主题轮播发送小凤触发指南（周二合并增额寿/年金与重疾综合曲线，暂不含 PPT），生图类主题附带脱敏高清案例 PNG（6 张静态资产随仓库版本控制，零模型调用成本），支持 `--mode preview --all`、`--mode audit`、`--weekday`、`--chat`。
 - **自助微信实名入驻（`weixin-connect-worker.py`）**：与 `skills/weixin-add-account` 配合，出码前先询问扫码人姓名并转为小写 `xing_ming` 拼音（重名自动 `_2` 避让，跳过则回退 `wechat-<id>`），默认配置 `deepseek-flash` 模型、自动继承主配置 `fallback_providers` 及 `GEMINI_API_KEY` / `DEEPSEEK_API_KEY`、写入中文 `profile describe` 备注、软链 5 套核心技能（`pingan-knowledge`、`pingan-life-benefit-curve`、`insurance-plan-infographic`、`weixin-add-account`、`nano-banana-ppt`）并热加载上线。
 - **原生微信接龙（`wechat-jielong.py` / `hermes-golf-jielong.sh`）**：通过 `wechat-bridge`（`POST /jielong`、`GET /jielong`、`POST /jielong/cancel`）操作桌面版微信原生接龙表单发出可点击「参与接龙」的卡片，并持久化调度定时接龙队列；`golf-weekly` 子命令每周日自动生成下周一至下周日（`M.D～M.D`）的高尔夫练习接龙；`count` 子命令支持根据引用接龙精确汇总参与客户数（兼容 `+` / `＋` / `➕` 并自动忽略加号后无数字条目）。
 
@@ -154,7 +154,7 @@ node scripts/self-test.cjs
 | `0 12 * * 0` | `scripts/hermes-golf-jielong.sh` | 每周日 12:00 向高尔夫培训群发起下周整周接龙 |
 | `25 9 * * 4,5` | `scripts/hermes-saoma-reminder.sh` | 每周四提醒高才、每周五提醒英才与优才早间 `09:25` 扫码 |
 | `5 11 * * 4,5` | `scripts/hermes-saoma-reminder.sh` | 每周四提醒高才、每周五提醒英才与优才午间 `11:05` 扫码 |
-| `0 13 * * *` | `scripts/hermes-daily-guide.sh` | 每天 `13:00` 向部门大群按周一～周日轮播小凤使用指南及案例图 |
+| `0 13 * * 1-5` | `scripts/hermes-daily-guide.sh` | 周一至周五 `13:00` 向部门大群轮播小凤使用指南及案例图（不含 PPT） |
 
 ---
 

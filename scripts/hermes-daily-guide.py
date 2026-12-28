@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Daily rotating Hermes (小凤) usage guide dispatcher for 凤鸣九霄部家族办公室 via wechat-bridge.
-Runs at 13:00 Asia/Shanghai (zero-LLM cron via --no-agent), rotating Mon (0) .. Sun (6).
+Weekday (Mon-Fri) rotating Hermes (小凤) usage guide dispatcher for 凤鸣九霄部家族办公室 via wechat-bridge.
+Runs at 13:00 Asia/Shanghai (cron 0 13 * * 1-5, zero-LLM via --no-agent), rotating Mon (0) .. Fri (4).
 """
 
 from __future__ import annotations
@@ -38,31 +38,19 @@ GUIDES: dict[int, dict] = {
         "assets": [],
     },
     1: {
-        "topic": "增额寿 / 养老年金收益曲线图",
+        "topic": "保单收益曲线图（增额寿 / 养老年金 & 重疾综合曲线）",
         "capabilities": (
-            "根据计划书 PDF 自动绘制双品牌高清收益曲线图，"
-            "直观展示所交保费与含红利生存总利益的长期增长走势。"
+            "根据计划书 PDF 一键绘制双品牌高清曲线图：既支持增额寿 / 养老年金的「所交保费 vs 含红利生存总利益」收益曲线，"
+            "也支持倍佑福等带重疾责任产品的「所交保费 / 生存总利益 / 身故总利益 / 重疾保险金」四线综合曲线。"
         ),
         "triggers": [
-            "先把计划书 PDF 发给小凤，再发：@小凤 按3.2%收益率帮我画一张收益曲线图",
-            "也可自由指定其他演示收益率，例如按3.0%或3.5%绘制",
+            "增额寿 / 养老年金：先发计划书 PDF 给小凤，再发 @小凤 按3.2%收益率帮我画一张收益曲线图（可指定其他收益率）",
+            "增额寿绑定重疾（如倍佑福）：发计划书 PDF 后，再发 @小凤 画一张重疾保险金与生存总利益曲线图",
         ],
-        "tip": "生存总利益每超过所交保费 1 倍自动高亮标注（超2倍、超3倍……）；演示含红利利益，红利分配是不确定的，请以保单利益演示为准。案例图如下👇",
-        "assets": ["02_life_benefit_curve.png"],
+        "tip": "自动在每超过所交保费 1 倍时高亮标注关键节点（超2倍、超3倍……）；演示含红利利益，红利分配是不确定的，请以保单利益演示为准。两类案例图如下👇",
+        "assets": ["02_life_benefit_curve.png", "03_life_ci_benefit_curve.png"],
     },
     2: {
-        "topic": "重疾保险金与生存总利益综合曲线",
-        "capabilities": (
-            "针对倍佑福等增额寿附加/绑定重疾产品，一张图同屏呈现所交保费、生存总利益、"
-            "身故总利益、重疾保险金四条含红利曲线，保障与储蓄一目了然。"
-        ),
-        "triggers": [
-            "把倍佑福等带重疾责任的计划书 PDF 发给小凤，再发：@小凤 画一张重疾保险金与生存总利益曲线图",
-        ],
-        "tip": "自动按重疾保险金每超过所交保费 1 倍标注关键里程碑节点，客户一眼看懂杠杆与现金价值变化。案例图如下👇",
-        "assets": ["03_life_ci_benefit_curve.png"],
-    },
-    3: {
         "topic": "年金险 8 列 / 增额寿 4 列逐年利益明细表",
         "capabilities": (
             "将厚重的计划书浓缩成高颜值手机长图表格，支持年金险 8 列全景明细表"
@@ -75,34 +63,22 @@ GUIDES: dict[int, dict] = {
         "tip": "年金表含保单年度、年龄、期交保费、含红利年金、累计领取、现价、生存总利益、身故金 8 列；增额寿 4 列表每次生存总利益超保费 1 倍自动标注提醒。两版案例图如下👇",
         "assets": ["04a_annuity_8col_table.png", "04b_wholelife_4col_table.png"],
     },
-    4: {
+    3: {
         "topic": "客户权益一页纸（43 档预制菜秒出）",
         "capabilities": (
-            "覆盖平安居家、臻颐年康养、家办、VIP 等 43 档预制权益模块，"
+            "覆盖平安居家、臻颐年康养、家办、VIP、臻享家医等 43 档预制权益模块，"
             "按档位极速拼装高清客户权益一页纸长图，无需翻手册核对。"
         ),
         "triggers": [
             "@小凤 出一张康养v3+家办至尊的客户权益一页纸",
             "@小凤 生成一份平安居家v2优享权益图",
-            "@小凤 客户年交30万10年交，帮我配一张康养权益图",
+            "@小凤 客户新单总保费500万，帮我配一张康养权益图",
+            "@小凤 客户单件新单总保费60万，帮我配一张臻享家医权益图",
         ],
-        "tip": "支持指定任意档位自选拼装（每一档均自带达标条件），也可只报保费由小凤自动测算档位，成图可直接发客户确认。案例图如下👇",
+        "tip": "支持指定任意档位自选拼装（每档均自带达标条件），也可按保费自动定级（如单件新单 30万/40万/60万 起配臻享家医 V1–V3，新单 500万 起配康养各档位），成图可直接发客户确认。案例图如下👇",
         "assets": ["05a_rights_kangyang_fo.png", "05b_rights_jujia_v2.png"],
     },
-    5: {
-        "topic": "AI 生成高颜值可编辑 PPT",
-        "capabilities": (
-            "根据客户方案主题或计划书内容，自动生成商务风 16:9 演示文稿，"
-            "同时交付可编辑 PPTX 与高清预览 PDF。"
-        ),
-        "triggers": [
-            "@小凤 帮我做一份8页的家族财富传承与康养方案PPT，深绿金商务风，给我pptx和pdf",
-            "@小凤 把这份计划书核心亮点整理成6页早会分享PPT",
-        ],
-        "tip": "输出的是真正可编辑的 .pptx，文字与表格均可直接在 PowerPoint/WPS 中二次修改。单页效果案例如下👇",
-        "assets": ["06_ppt_demo_slide.png"],
-    },
-    6: {
+    4: {
         "topic": "微信群原生 #接龙 & 绑定个人专属小凤",
         "capabilities": (
             "支持在群内发起可点击「参与接龙」的原生微信接龙卡片、精准统计接龙人数，"
@@ -150,7 +126,7 @@ def audit_assets() -> tuple[list[dict], list[str]]:
     checked: list[dict] = []
     missing: list[str] = []
     seen: set[str] = set()
-    for weekday in range(7):
+    for weekday in sorted(GUIDES):
         for name in GUIDES[weekday]["assets"]:
             if name in seen:
                 continue
@@ -192,10 +168,10 @@ def send_message(chat_name: str, text: str, files: list[Path]) -> tuple[bool, di
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Daily rotating Hermes usage guide dispatcher")
+    parser = argparse.ArgumentParser(description="Weekday rotating Hermes usage guide dispatcher")
     parser.add_argument("--mode", choices=("send", "audit", "preview"), default="send")
     parser.add_argument("--weekday", type=int, choices=range(7), default=None, help="0=Mon..6=Sun (default: Asia/Shanghai now)")
-    parser.add_argument("--all", action="store_true", help="With --mode preview, print all 7 days")
+    parser.add_argument("--all", action="store_true", help="With --mode preview, print all Mon-Fri days")
     parser.add_argument("--chat", default=DEFAULT_TARGET, help="Target WeChat group/chat name")
     args = parser.parse_args()
 
@@ -224,7 +200,7 @@ def main() -> None:
     if args.mode == "preview":
         if args.all:
             items = []
-            for wd in range(7):
+            for wd in sorted(GUIDES):
                 files = resolve_assets(wd)
                 items.append(
                     {
@@ -236,23 +212,56 @@ def main() -> None:
                     }
                 )
             print(json.dumps({"mode": "preview", "target": args.chat, "days": items}, ensure_ascii=False, indent=2))
-        else:
-            files = resolve_assets(weekday)
+            return
+        if weekday not in GUIDES:
             print(
                 json.dumps(
                     {
-                        "mode": "preview",
+                        "date": now.date().isoformat(),
+                        "mode": args.mode,
                         "target": args.chat,
                         "weekday": weekday,
                         "day": WEEKDAY_CN[weekday],
-                        "topic": GUIDES[weekday]["topic"],
-                        "assets": [str(p) for p in files],
-                        "message": build_message(weekday),
+                        "sent": 0,
+                        "reason": "weekend_skipped",
                     },
                     ensure_ascii=False,
-                    indent=2,
                 )
             )
+            return
+        files = resolve_assets(weekday)
+        print(
+            json.dumps(
+                {
+                    "mode": "preview",
+                    "target": args.chat,
+                    "weekday": weekday,
+                    "day": WEEKDAY_CN[weekday],
+                    "topic": GUIDES[weekday]["topic"],
+                    "assets": [str(p) for p in files],
+                    "message": build_message(weekday),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return
+
+    if weekday not in GUIDES:
+        print(
+            json.dumps(
+                {
+                    "date": now.date().isoformat(),
+                    "mode": args.mode,
+                    "target": args.chat,
+                    "weekday": weekday,
+                    "day": WEEKDAY_CN[weekday],
+                    "sent": 0,
+                    "reason": "weekend_skipped",
+                },
+                ensure_ascii=False,
+            )
+        )
         return
 
     files = resolve_assets(weekday)

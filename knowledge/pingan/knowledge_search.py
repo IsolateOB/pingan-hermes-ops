@@ -17,6 +17,11 @@ CATALOG_PATH = ROOT.parent / 'product_catalog.json'
 
 DECISIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/decisions'
 DECISIONS_MODEL = 'gemini-decision-2'
+DEEPSEEK_BASE_URL_DEFAULT = 'https://api.deepseek.com/v1'
+DEEPSEEK_DECISIONS_MODEL = os.environ.get('PINGAN_DEEPSEEK_MODEL', 'deepseek-chat').strip() or 'deepseek-chat'
+DEEPSEEK_TIMEOUT = 15
+GEMINI_COOLDOWN_PATH = Path('/tmp/pingan-gemini-decisions-cooldown.json')
+GEMINI_COOLDOWN_TTL = 300
 HTTP_TIMEOUT = 10
 OFFICIAL_TIMEOUT = 15
 ARCHIVE_PENALTY = 1.2
@@ -24,6 +29,8 @@ MAX_RERANK = 16
 NO_RERANK = False
 NO_OFFICIAL = False
 NO_INGEST = False
+_LAST_DECIDE_SOURCE = DECISIONS_MODEL
+_GEMINI_SKIP = False
 
 OFFICIAL_LIST_URL = 'https://life.pingan.com/ilife-home/product/getProductList'
 OFFICIAL_PDF_URL = 'https://life.pingan.com/ilife-home/product/getPlanClausePdf'
@@ -119,35 +126,236 @@ def rebuild():
     print(json.dumps({'files': count, 'markdown': len(list(ROOT.rglob('*.md'))), 'pdf_content_indexed': 0, 'chunks': chunks}, ensure_ascii=False))
 
 
-# ---------------------------------------------------------------- Gemini Decisions
+# ---------------------------------------------------------------- Gemini Decisions (+ DeepSeek fallback)
 
-def _api_key():
-    key = os.environ.get('GEMINI_API_KEY', '').strip()
-    if key:
-        return key
+def _read_env_var(name, default=''):
+    val = os.environ.get(name, '').strip()
+    if val:
+        return val
+    prefix = name + '='
     for env in (Path.home() / '.hermes' / '.env', Path('/home/ubuntu/.hermes/.env')):
         try:
             for line in env.read_text(encoding='utf-8', errors='ignore').splitlines():
-                if line.startswith('GEMINI_API_KEY='):
+                if line.startswith(prefix):
                     return line.split('=', 1)[1].strip().strip('"').strip("'")
         except OSError:
             continue
-    return ''
+    return default
 
 
-def decide(text, questions):
-    """调用 gemini-decision-2。任何失败返回 None，调用方必须有本地兜底。"""
+def _api_key():
+    return _read_env_var('GEMINI_API_KEY')
+
+
+def _gemini_in_cooldown():
+    if _GEMINI_SKIP:
+        return True
+    if not GEMINI_COOLDOWN_PATH.exists():
+        return False
+    try:
+        data = json.loads(GEMINI_COOLDOWN_PATH.read_text(encoding='utf-8'))
+        return float(data.get('until') or 0) > time.time()
+    except (OSError, ValueError, TypeError):
+        return False
+
+
+def _mark_gemini_cooldown(http_code=None):
+    global _GEMINI_SKIP
+    _GEMINI_SKIP = True
+    if http_code in (401, 403, 429):
+        try:
+            GEMINI_COOLDOWN_PATH.write_text(
+                json.dumps({'until': time.time() + GEMINI_COOLDOWN_TTL, 'code': http_code}),
+                encoding='utf-8',
+            )
+        except OSError:
+            pass
+
+
+def _decide_gemini(text, questions):
+    global _LAST_DECIDE_SOURCE
     key = _api_key()
-    if not key or NO_RERANK:
+    if not key or _gemini_in_cooldown():
         return None
     body = json.dumps({'model': DECISIONS_MODEL, 'input': text, 'questions': questions}, ensure_ascii=False).encode('utf-8')
     req = urllib.request.Request(DECISIONS_URL, data=body, method='POST',
                                  headers={'x-goog-api-key': key, 'Content-Type': 'application/json'})
     try:
         with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as resp:
-            return json.loads(resp.read().decode('utf-8')).get('answers')
-    except (urllib.error.URLError, OSError, ValueError):
+            answers = json.loads(resp.read().decode('utf-8')).get('answers')
+        if answers:
+            _LAST_DECIDE_SOURCE = DECISIONS_MODEL
+            return answers
         return None
+    except urllib.error.HTTPError as exc:
+        _mark_gemini_cooldown(exc.code)
+        return None
+    except (urllib.error.URLError, OSError, ValueError):
+        _mark_gemini_cooldown(None)
+        return None
+
+
+_DEEPSEEK_DECIDE_SYSTEM = (
+    'You are a strict structured classifier for Ping An Life Insurance queries. '
+    'Return ONLY a valid JSON object whose top-level keys match the exact question IDs provided.\n'
+    'Rules:\n'
+    '- For "type": "noul" questions, the value MUST be a float in [0.0, 1.0] representing the probability of "yes" '
+    '(e.g., 0.95 for clearly yes, 0.05 for clearly no).\n'
+    '- For "type": "choice" questions with numeric ordinal criteria keys {"0","1","2","3"}, the value MUST be '
+    '{"choice": "<0|1|2|3>", "confidence": <0.0-1.0>, "score": <0.0-3.0>} where "score" is a calibrated continuous '
+    'relevance/match score matching the criteria (use >=2.2 ONLY when clearly matching / same product).\n'
+    '- For all other "type": "choice" questions, the value MUST be {"choice": "<exact criteria key>", "confidence": <0.0-1.0>}.'
+)
+
+
+def _strip_json_fences(raw):
+    s = (raw or '').strip()
+    if s.startswith('```'):
+        s = re.sub(r'^```(?:json)?\s*', '', s, flags=re.I)
+        s = re.sub(r'\s*```$', '', s)
+    return s.strip()
+
+
+def _clamp01(val):
+    return max(0.0, min(1.0, float(val)))
+
+
+def _decide_deepseek(text, questions):
+    global _LAST_DECIDE_SOURCE
+    key = _read_env_var('DEEPSEEK_API_KEY')
+    if not key:
+        return None
+    base_url = _read_env_var('DEEPSEEK_BASE_URL', DEEPSEEK_BASE_URL_DEFAULT).rstrip('/')
+    url = f'{base_url}/chat/completions'
+    user_payload = json.dumps({'input': text, 'questions': questions}, ensure_ascii=False)
+    body = json.dumps({
+        'model': DEEPSEEK_DECISIONS_MODEL,
+        'messages': [
+            {'role': 'system', 'content': _DEEPSEEK_DECIDE_SYSTEM},
+            {'role': 'user', 'content': user_payload},
+        ],
+        'response_format': {'type': 'json_object'},
+        'temperature': 0,
+        'max_tokens': 1200,
+    }, ensure_ascii=False).encode('utf-8')
+    req = urllib.request.Request(
+        url,
+        data=body,
+        method='POST',
+        headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=DEEPSEEK_TIMEOUT) as resp:
+            payload = json.loads(resp.read().decode('utf-8'))
+        content = payload['choices'][0]['message']['content']
+        parsed = json.loads(_strip_json_fences(content))
+        if not isinstance(parsed, dict):
+            return None
+    except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError):
+        return None
+
+    out = {}
+    for qid, qspec in questions.items():
+        if qid not in parsed:
+            return None
+        raw = parsed[qid]
+        qtype = qspec.get('type')
+        if qtype == 'noul':
+            try:
+                if isinstance(raw, bool):
+                    p = 1.0 if raw else 0.0
+                elif isinstance(raw, (int, float)):
+                    p = _clamp01(raw)
+                elif isinstance(raw, dict):
+                    nv = raw.get('noul') if 'noul' in raw else raw.get('probability')
+                    if nv is None:
+                        return None
+                    p = 1.0 if isinstance(nv, bool) and nv else (0.0 if isinstance(nv, bool) else _clamp01(nv))
+                else:
+                    return None
+            except (ValueError, TypeError):
+                return None
+            out[qid] = {'noul': p}
+        elif qtype == 'choice':
+            criteria = qspec.get('criteria') or {}
+            keys = list(criteria.keys())
+            if not keys:
+                return None
+            if isinstance(raw, str):
+                raw = {'choice': raw}
+            elif isinstance(raw, (int, float)) and not isinstance(raw, bool):
+                raw = {'choice': str(int(round(raw))), 'score': float(raw)}
+            if not isinstance(raw, dict):
+                return None
+            raw_choice = raw.get('choice')
+            choice = str(raw_choice) if raw_choice is not None else ''
+            try:
+                conf = _clamp01(raw.get('confidence', 0.85))
+            except (ValueError, TypeError):
+                conf = 0.85
+
+            if set(keys) == {'0', '1', '2', '3'}:
+                raw_probs = raw.get('probabilities')
+                probs = None
+                if isinstance(raw_probs, dict) and all(k in raw_probs for k in ('0', '1', '2', '3')):
+                    try:
+                        vals = {k: max(0.0, float(raw_probs[k])) for k in ('0', '1', '2', '3')}
+                        total = sum(vals.values())
+                        if total > 0:
+                            probs = {k: round(v / total, 6) for k, v in vals.items()}
+                    except (ValueError, TypeError):
+                        probs = None
+                if probs is None:
+                    s = None
+                    if 'score' in raw and raw['score'] is not None:
+                        try:
+                            s = max(0.0, min(3.0, float(raw['score'])))
+                        except (ValueError, TypeError):
+                            s = None
+                    if s is None:
+                        if choice not in ('0', '1', '2', '3'):
+                            return None
+                        s = max(0.0, min(3.0, float(choice)))
+                    lo = min(2, int(s))
+                    hi = lo + 1
+                    frac = s - lo
+                    probs = {'0': 0.0, '1': 0.0, '2': 0.0, '3': 0.0}
+                    probs[str(hi)] = round(frac, 6)
+                    probs[str(lo)] = round(1.0 - frac, 6)
+                    if choice not in ('0', '1', '2', '3'):
+                        choice = str(round(s))
+                elif choice not in ('0', '1', '2', '3'):
+                    choice = max(probs, key=lambda k: probs[k])
+            else:
+                if choice not in criteria:
+                    return None
+                others = [k for k in keys if k != choice]
+                if others:
+                    rem = round((1.0 - conf) / len(others), 6)
+                    probs = {k: (conf if k == choice else rem) for k in keys}
+                else:
+                    probs = {choice: 1.0}
+            out[qid] = {'choice': choice, 'confidence': conf, 'probabilities': probs}
+        else:
+            return None
+
+    _LAST_DECIDE_SOURCE = f'deepseek:{DEEPSEEK_DECISIONS_MODEL}'
+    return out
+
+
+def decide(text, questions):
+    """优先调用 gemini-decision-2；失败或限流时兜底 DeepSeek；均失败返回 None 由调用方降级本地规则。"""
+    if NO_RERANK:
+        return None
+    provider = os.environ.get('PINGAN_DECIDE_PROVIDER', 'auto').strip().lower()
+    if provider == 'deepseek':
+        return _decide_deepseek(text, questions)
+    if provider == 'gemini':
+        return _decide_gemini(text, questions)
+    answers = _decide_gemini(text, questions)
+    if answers is not None:
+        return answers
+    return _decide_deepseek(text, questions)
 
 
 REL_CRITERIA = {
@@ -306,7 +514,7 @@ def classify_intent(text):
         if mode in ('send_files_only', 'qa_and_files') and kind == 'other':
             kind = heuristic_intent(text)[1]
         return {
-            'source': DECISIONS_MODEL,
+            'source': _LAST_DECIDE_SOURCE,
             'is_file_request': round(float(answers['is_file_request']['noul']), 3),
             'intent_mode': mode,
             'intent_confidence': round(float(answers['intent_mode']['confidence']), 3),
