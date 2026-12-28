@@ -63,6 +63,7 @@ async function renderLifeCi(input, dir) {
     variablePremium,
     finalYear,
     milestoneYears,
+    ciMultipleByYear,
     breakEven,
     yMaxWan,
     yStepWan,
@@ -162,12 +163,22 @@ async function renderLifeCi(input, dir) {
   text(
     M + 58,
     64,
-    isDual ? '双被保险人增额寿 · 重疾综合利益演示' : '增额寿险 · 重疾保障综合利益演示',
+    plan.chart?.eyebrow ??
+      (isDual ? '双被保险人 · 保单利益与重疾保障演示' : '专属保单利益与重疾保障演示'),
     24,
     c.muted,
     700
   );
-  text(M, 128, '增额寿 · 重疾保障利益曲线', 60, c.ink, 700, 'start', titleFont);
+  text(
+    M,
+    128,
+    plan.chart?.title ?? '保单利益与重疾保障曲线',
+    60,
+    c.ink,
+    700,
+    'start',
+    titleFont
+  );
   text(M, 174, plan.product, 27, c.muted, 400);
   if (plan.chart?.showLogos !== false) {
     const logos = loadBrandLogos();
@@ -327,6 +338,7 @@ async function renderLifeCi(input, dir) {
     const anchorCurveY =
       q.placement === 'above' ? Math.min(yCi, ySurv, yDeath) : Math.max(yCi, ySurv, yDeath);
     const isBreakEven = breakEven && r.year === breakEven.year;
+    const ciMult = ciMultipleByYear[r.year] ?? null;
     const labels = ageLabels(r);
 
     add(`<g data-milestone-year="${r.year}">`);
@@ -347,14 +359,17 @@ async function renderLifeCi(input, dir) {
 
     const lx = q.tx + 14;
     let cy = q.ty + 30;
-    text(
-      lx,
-      cy,
-      isBreakEven ? `第${r.year}年 · 回本` : `第${r.year}年`,
-      isBreakEven ? 24 : 22,
-      isBreakEven ? c.red : c.muted,
-      700
-    );
+    const headerText =
+      isBreakEven && ciMult
+        ? `第${r.year}年 · 回本 · 重疾超${ciMult}倍`
+        : isBreakEven
+          ? `第${r.year}年 · 回本`
+          : ciMult
+            ? `第${r.year}年 · 重疾超${ciMult}倍`
+            : `第${r.year}年`;
+    const headerSize = isBreakEven && ciMult ? 22 : isBreakEven || ciMult ? 24 : 22;
+    const headerColor = isBreakEven || ciMult ? c.red : c.muted;
+    text(lx, cy, headerText, headerSize, headerColor, 700);
     cy += 29;
     for (const ageTxt of labels) {
       text(lx, cy, ageTxt, 24, c.ink, 700);

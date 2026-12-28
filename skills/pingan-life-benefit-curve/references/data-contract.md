@@ -103,5 +103,5 @@
 - `firstYearPremium`（兼容 `annualPremium`）为首年实交保费；`totalPremium` 为组合累计所交总保费。若各年保费不等（如附加 19 年交豁免险），必须逐行填写 `cumulativePremium`（允许整数取整 `premium` 之和与 `totalPremium` 相差 ≤ `paymentYears` 元）。
 - `rows` 必填字段：`year`（自 1 起升序唯一整数）、`survival`（兼容 `dividend` 别名）、`death`（`身故总利益`）、`criticalIllness`（`重大疾病保险金`）。不强求 `death`/`survival`/`criticalIllness` 单调递增（如年龄段身故比例 160%→140% 切换时会自然回落）。
 - 可选字段：`deathSeries`（默认 `"death"`，显式指定 `"deathPlusRiderCv"` 时改绘 `deathPlusRiderCv`）、`basicCiSumInsured`（在顶部胶囊卡显示`基本重疾保额`及底部重疾倍率副标）、`riders`、以及归档字段 `deathPlusRiderCv` / `guaranteedSurvival` / `guaranteedDeath` / `guaranteedCriticalIllness` / `mildCi` / `moderateCi` / `sourcePage`。
-- 可选 `chart`：`stem`、`yMaxWan`、`yStepWan`、`milestoneYears`（须与自动计算的回本 + 前后每 10 年 + 105 岁/期末序列完全一致）、`callouts`（长度等于非期末节点数）。
+- 可选 `chart`：`stem`、`title`（默认`保单利益与重疾保障曲线`，不得含“增额寿”）、`eyebrow`、`yMaxWan`、`yStepWan`、`milestoneYears`（须与自动计算的回本 + 重疾超保费整倍数 + 105 岁/期末序列完全一致）、`callouts`（长度等于非期末节点数）。
 

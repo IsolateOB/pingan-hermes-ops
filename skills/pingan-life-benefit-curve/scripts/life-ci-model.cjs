@@ -290,43 +290,39 @@ function normalizeLifeCi(input) {
     );
   }
   const endpointIsAge105 = age105Years.some((e) => e.year === finalYear);
+  const initialMultiple = Math.floor(curve[0].criticalIllness / p.totalPremium);
+  let maxMultiple = initialMultiple;
+  const ciMultipleEvents = [];
+  for (let i = 1; i < curve.length; i++) {
+    const r = curve[i];
+    const m = Math.floor(r.criticalIllness / p.totalPremium);
+    if (m > maxMultiple && m >= 1) {
+      ciMultipleEvents.push({
+        year: r.year,
+        multiple: m,
+        criticalIllness: r.criticalIllness,
+        ratio: Number((r.criticalIllness / p.totalPremium).toFixed(4)),
+      });
+      maxMultiple = m;
+    }
+  }
+  const ciMultipleByYear = Object.fromEntries(
+    ciMultipleEvents.map((e) => [e.year, e.multiple])
+  );
+
   const requiredYears = uniqueSorted([
     ...(breakEven ? [breakEven.year] : []),
+    ...ciMultipleEvents.map((e) => e.year),
     ...age105Years.map((e) => e.year),
     finalYear,
   ]);
 
-  const anchor = breakEven ? breakEven.year : Math.min(p.paymentYears, finalYear);
-  const rawDecadeYears = [];
-  for (let yr = anchor - 10; yr >= 8; yr -= 10) rawDecadeYears.push(yr);
-  for (let yr = anchor + 10; yr <= finalYear; yr += 10) rawDecadeYears.push(yr);
-  rawDecadeYears.sort((a, b) => a - b);
-
-  const decadeYears = [];
-  const skippedDecadeYears = [];
-  for (const yr of rawDecadeYears) {
-    const near = requiredYears.filter((fixed) => Math.abs(fixed - yr) <= 3);
-    if (near.length) {
-      skippedDecadeYears.push({
-        year: yr,
-        nearFixedYears: near,
-        reason: 'within 3 years (inclusive) of a fixed milestone',
-      });
-      continue;
-    }
-    assert(
-      availableYears.has(yr),
-      `Missing source benefits for ten-year milestone ${yr}; supply that exact row, do not interpolate`
-    );
-    decadeYears.push(yr);
-  }
-
-  const milestoneYears = uniqueSorted([...requiredYears, ...decadeYears]);
+  const milestoneYears = uniqueSorted(requiredYears);
   if (chart.milestoneYears) {
     assert(
       Array.isArray(chart.milestoneYears) &&
         JSON.stringify(chart.milestoneYears) === JSON.stringify(milestoneYears),
-      'chart.milestoneYears must match computed break-even + ten-year cadence and fixed milestones'
+      'chart.milestoneYears must match computed break-even, CI premium-multiple crossings, and fixed milestones'
     );
   }
 
@@ -385,7 +381,7 @@ function normalizeLifeCi(input) {
     a.bottom + 14 > b.top;
 
   const interior = milestoneYears.filter((yr) => yr !== finalYear);
-  const boxW = 286;
+  const defaultBoxW = 286;
 
   let callouts;
   if (chart.callouts) {
@@ -399,6 +395,8 @@ function normalizeLifeCi(input) {
       const ageCount = Math.max(1, (row.age1 === null ? 0 : 1) + (row.age2 === null ? 0 : 1));
       const showPremium =
         q.showPremium ?? (yr <= p.paymentYears || yr === breakEven?.year);
+      const boxW =
+        q.boxW ?? (yr === breakEven?.year && ciMultipleByYear[yr] ? 328 : defaultBoxW);
       const boxH = q.boxH ?? 20 + 28 + 29 * ageCount + 27 * (showPremium ? 4 : 3);
       assert(
         ['tx', 'ty', 'ax', 'ay'].every((k) => Number.isFinite(q[k])),
@@ -413,7 +411,7 @@ function normalizeLifeCi(input) {
         year: yr,
         tx: q.tx,
         ty: q.ty,
-        boxW: q.boxW ?? boxW,
+        boxW,
         boxH,
         showPremium,
         ax: q.ax,
@@ -424,15 +422,16 @@ function normalizeLifeCi(input) {
   } else {
     const laneTops = [430, 632, 824];
     const sweepTops = Array.from({ length: 32 }, (_, i) => 426 + i * 20);
-    const gridX = Array.from({ length: 38 }, (_, i) =>
-      clamp(PLOT.l + 16 + i * 52, PLOT.l + 16, PLOT.r - boxW - 16)
-    );
     callouts = interior.map((yr, index) => {
       const row = curve.find((r) => r.year === yr);
       const px = x(yr);
       const ageCount = Math.max(1, (row.age1 === null ? 0 : 1) + (row.age2 === null ? 0 : 1));
       const showPremium = yr <= p.paymentYears || yr === breakEven?.year;
+      const boxW = yr === breakEven?.year && ciMultipleByYear[yr] ? 328 : defaultBoxW;
       const boxH = 20 + 28 + 29 * ageCount + 27 * (showPremium ? 4 : 3);
+      const gridX = Array.from({ length: 38 }, (_, i) =>
+        clamp(PLOT.l + 16 + i * 52, PLOT.l + 16, PLOT.r - boxW - 16)
+      );
 
       const rotatedLanes = [
         laneTops[index % 2],
@@ -464,7 +463,6 @@ function normalizeLifeCi(input) {
       // so callouts remain in strict left-to-right chronological order with short vertical leaders.
       for (const tx of xCandidates) {
         const horizDist = Math.abs(tx + boxW / 2 - px);
-        // Once we already have a well-aligned hit and remaining tx are much farther, stop early
         if (best && horizDist > best.horizDist + 160 && horizDist > 220) continue;
         for (const ty of yCandidates) {
           const box = { left: tx, right: tx + boxW, top: ty, bottom: ty + boxH };
@@ -477,7 +475,14 @@ function normalizeLifeCi(input) {
             continue;
           }
           const laneIdx = rotatedLanes.indexOf(ty);
-          const lanePenalty = laneIdx === 0 ? 0 : laneIdx === 1 ? 65 : laneIdx === 2 ? 120 : 180 + Math.abs(ty - laneTops[index % 2]) * 0.25;
+          const lanePenalty =
+            laneIdx === 0
+              ? 0
+              : laneIdx === 1
+                ? 65
+                : laneIdx === 2
+                  ? 120
+                  : 180 + Math.abs(ty - laneTops[index % 2]) * 0.25;
           const score = horizDist * 2.0 + lanePenalty;
           if (!best || score < best.score) {
             best = { tx, ty, box, horizDist, score };
@@ -499,7 +504,7 @@ function normalizeLifeCi(input) {
   }
 
   const stem =
-    chart.stem ?? `${p.caseName ?? '增额寿重疾'}_${p.paymentYears}年交_含红利综合利益曲线`;
+    chart.stem ?? `${p.caseName ?? '保单重疾'}_${p.paymentYears}年交_含红利综合利益曲线`;
   assert(
     stem && !/[\\/:*?"<>|]/.test(stem) && stem !== '.' && stem !== '..',
     'Invalid output stem'
@@ -509,19 +514,18 @@ function normalizeLifeCi(input) {
   const selection = {
     breakEvenYear: breakEven ? breakEven.year : null,
     breakEvenBasis: '含红利生存总利益首次达到累计所交保费（计划书原值演示）',
+    ciMultipleBasis: '含红利重疾保险金每超过累计所交保费1倍（整倍数首次达到年份）',
+    initialCiMultiple: initialMultiple,
+    ciMultipleEvents,
+    ciMultipleByYear,
     age105Years,
     requiredYears,
     endpointYear: finalYear,
     endpointIsAge105,
-    decadeAnchorYear: anchor,
-    decadeIntervalYears: 10,
-    fixedProximityExclusionYears: 3,
-    decadeYears,
-    skippedDecadeYears,
     gaps,
     minimumGapYears: gaps.length ? Math.min(...gaps) : null,
     selectionRule:
-      'exact break-even (if reached), age-105 event(s), endpoint, and every 10 years forward/backward (>=8) from anchor unless within 3 years inclusive of a fixed event',
+      'exact break-even (if reached), every +1x CI-to-total-premium integer multiple crossing, age-105 event(s), and endpoint',
   };
 
   return {
@@ -533,6 +537,8 @@ function normalizeLifeCi(input) {
     variablePremium,
     finalYear,
     milestoneYears,
+    ciMultipleByYear,
+    ciMultipleEvents,
     breakEven,
     yMaxWan,
     yStepWan,

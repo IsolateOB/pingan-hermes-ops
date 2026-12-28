@@ -10,6 +10,7 @@ const { sharpRuntime } = require('./model.cjs');
 function makeLifeCiFixture(overrides = {}) {
   const paymentYears = 20;
   const finalYear = 93;
+  const totalPremium = 189781;
   const rows = Array.from({ length: finalYear }, (_, i) => {
     const year = i + 1;
     const age = 12 + year;
@@ -17,7 +18,7 @@ function makeLifeCiFixture(overrides = {}) {
     const cum =
       year < paymentYears
         ? Math.round((year * 9496.28 * 100) / 100)
-        : 189781;
+        : totalPremium;
     // Synthesize realistic shape with break-even at year 23 and 160%->140% death step-down at year 30 (age 42)
     let survival;
     if (year <= 20) survival = Math.round((year / 20) * 175530);
@@ -28,7 +29,18 @@ function makeLifeCiFixture(overrides = {}) {
     let death = Math.round(survival * (age <= 41 ? 1.1 : 0.92));
     if (year === 29) death = 212873;
     if (year === 30) death = 192080;
-    const criticalIllness = Math.round(Math.max(300000 + year * 1800, survival * 1.05));
+    // Explicit CI crossings matching totalPremium = 189,781:
+    // Year 1: 1.58x (initialMultiple=1), Year 34: 2x, Year 65: 3x, Year 77: 4x, Year 86: 5x
+    let criticalIllness;
+    if (year < 34) criticalIllness = Math.round(300000 + (year - 1) * 2300);
+    else if (year === 34) criticalIllness = 380081;
+    else if (year < 65) criticalIllness = Math.round(380081 + (year - 34) * 5800);
+    else if (year === 65) criticalIllness = 578754;
+    else if (year < 77) criticalIllness = Math.round(578754 + (year - 65) * 14000);
+    else if (year === 77) criticalIllness = 769280;
+    else if (year < 86) criticalIllness = Math.round(769280 + (year - 77) * 19000);
+    else if (year === 86) criticalIllness = 960304;
+    else criticalIllness = Math.round(960304 + (year - 86) * 23000);
     return {
       year,
       age1: age,
@@ -53,7 +65,7 @@ function makeLifeCiFixture(overrides = {}) {
     insured1: { age: 12, sex: '女性' },
     firstYearPremium: 9496.28,
     paymentYears,
-    totalPremium: 189781,
+    totalPremium,
     basicCiSumInsured: 300000,
     rows,
     chart: { stem: 'synthetic-life-ci' },
@@ -77,15 +89,39 @@ test('non-monotonic death benefit step-down at age 41->42 is preserved accuratel
   assert(model.curve.find((r) => r.year === 30).deathPlot < model.curve.find((r) => r.year === 29).deathPlot);
 });
 
-test('backward + forward decade milestone cadence anchors at break-even year 23', () => {
+test('milestones select break-even, CI integer-multiple crossings (+1x), and endpoint (not 10-year cadence)', () => {
   const plan = makeLifeCiFixture();
   const model = normalizeLifeCi(plan);
-  assert.deepEqual(model.milestoneYears, [13, 23, 33, 43, 53, 63, 73, 83, 93]);
-  assert.equal(model.callouts.length, 8);
+  assert.deepEqual(model.milestoneYears, [23, 34, 65, 77, 86, 93]);
+  assert.equal(model.callouts.length, 5);
+  assert.equal(model.selection.initialCiMultiple, 1);
+  assert.deepEqual(model.ciMultipleByYear, { 34: 2, 65: 3, 77: 4, 86: 5 });
   assert.equal(model.selection.endpointIsAge105, true);
-  assert.equal(model.callouts.find((q) => q.year === 13).showPremium, true);
   assert.equal(model.callouts.find((q) => q.year === 23).showPremium, true);
-  assert.equal(model.callouts.find((q) => q.year === 33).showPremium, false);
+  assert.equal(model.callouts.find((q) => q.year === 34).showPremium, false);
+  // Ensure old mechanical decade years are NOT emitted
+  for (const oldYr of [13, 33, 43, 53]) {
+    assert(!model.milestoneYears.includes(oldYr), `Unexpected decade milestone year ${oldYr}`);
+  }
+});
+
+test('CI starting below 1x totalPremium captures the 1x crossing milestone', async () => {
+  const baseTmp = process.env.TMPDIR || os.tmpdir();
+  const dir = fs.mkdtempSync(path.join(baseTmp, 'life-ci-1x-test-'));
+  try {
+    const plan = makeLifeCiFixture({ chart: { stem: 'ci-below-1x' } });
+    plan.rows.forEach((r) => {
+      r.criticalIllness = 100000 + r.year * 15000;
+    });
+    const res = await render(plan, dir);
+    assert.equal(res.milestoneSelection.initialCiMultiple, 0);
+    assert.equal(res.milestoneSelection.ciMultipleByYear[6], 1);
+    const svg = fs.readFileSync(res.outputs.svg, 'utf8');
+    assert(svg.includes('重疾超1倍'));
+    assert(!svg.includes('增额寿'));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('endpoint vertical labels enforce >=56px separation even when values end close together', () => {
@@ -101,7 +137,7 @@ test('endpoint vertical labels enforce >=56px separation even when values end cl
   assert(ys[2] - ys[1] >= 55.9, `Expected >=56px gap, got ${ys[2] - ys[1]}`);
 });
 
-test('render.cjs dispatches life-ci deterministically with 4 series, dual logos, KPI & 4-col footer', async () => {
+test('render.cjs dispatches life-ci deterministically with clean title, CI multiple badges, 4 series & dual logos', async () => {
   const baseTmp = process.env.TMPDIR || os.tmpdir();
   const dir = fs.mkdtempSync(path.join(baseTmp, 'life-ci-render-test-'));
   try {
@@ -112,6 +148,8 @@ test('render.cjs dispatches life-ci deterministically with 4 series, dual logos,
     assert.equal(res1.width, 2800);
     assert.equal(res1.height, 1600);
     const svg = fs.readFileSync(res1.outputs.svg, 'utf8');
+    assert(svg.includes('保单利益与重疾保障曲线'));
+    assert(!svg.includes('增额寿'), 'Rendered SVG must not mention 增额寿');
     assert(svg.includes('data-brand-logos="pingan-fengming"'));
     assert.equal((svg.match(/<image /g) || []).length, 2);
     for (const key of ['cumulativePremium', 'death', 'survival', 'criticalIllness']) {
@@ -123,6 +161,10 @@ test('render.cjs dispatches life-ci deterministically with 4 series, dual logos,
     assert(svg.includes('重疾保险金（含红利）'));
     assert(svg.includes('基本重疾保额'));
     assert(svg.includes('第23年 · 回本'));
+    assert(svg.includes('第34年 · 重疾超2倍'));
+    assert(svg.includes('第65年 · 重疾超3倍'));
+    assert(svg.includes('第77年 · 重疾超4倍'));
+    assert(svg.includes('第86年 · 重疾超5倍'));
     assert(svg.includes('生存总利益超保费'));
     assert(svg.includes('期末重疾保险金（105岁）'));
     assert(svg.includes('被保人：105岁'));
