@@ -108,13 +108,29 @@ async function render(input,dir){
  const guaranteePoints=sourceRows.map(r=>`${x(r.year).toFixed(2)},${y(r.guaranteed).toFixed(2)}`).join(' ');
  add(`<polygon points="${x(1)},${p.b} ${dividendPoints} ${x(finalYear)},${p.b}" fill="url(#area)"/>`);
  add(`<polyline points="${guaranteePoints}" fill="none" stroke="${c.blue}" stroke-width="5" stroke-dasharray="12 8" stroke-linejoin="round"/><polyline points="${dividendPoints}" fill="none" stroke="${c.orange}" stroke-width="6" stroke-linejoin="round"/>`);
- for(const q of callouts.map((q,i)=>({...q,year:milestoneYears[i]}))){
-  add(`<g data-milestone-year="${q.year}">`);
-  const r=curve.find(r=>r.year===q.year),px=x(r.year),py=y(r.dividend),labels=ageLabels(r);
+ const milestoneNodes=callouts.map((q,i)=>({...q,year:milestoneYears[i],r:curve.find(r=>r.year===milestoneYears[i])}));
+ for(const q of milestoneNodes){
+  const px=x(q.r.year),py=y(q.r.dividend),labels=ageLabels(q.r);
   const leaderTop=q.ay<q.ty-labels.length*36;
-  line(px,py,px,p.b,'#D9BC8E',1.7,'5 7');add(`<path d="M ${px} ${py+(leaderTop?9:-9)} L ${px} ${q.ay+(leaderTop?-17:17)} L ${q.ax} ${q.ay}" fill="none" stroke="#A8B7B0" stroke-width="1.8"/>`);dot(px,py,7,c.orange);dot(px,y(r.guaranteed),5,c.white,c.blue,2.5);
-  labels.forEach((t,i)=>text(q.tx,q.ty-(labels.length-1-i)*36,t,29,c.ink,700));text(q.tx,q.ty+39,`保证利益 ${fmt(r.guaranteed)}万元`,26,c.blue);text(q.tx,q.ty+77,`含红利利益 ${fmt(r.dividend)}万元`,26,c.orangeText,700);
-  text(q.tx,q.ty-labels.length*36,r.year===selection.breakEvenYear?`第${r.year}年 · 回本`:`第${r.year}年`,r.year===selection.breakEvenYear?29:25,r.year===selection.breakEvenYear?c.red:c.muted,700);
+  line(px,py,px,p.b,'#D9BC8E',1.7,'5 7');add(`<path d="M ${px} ${py+(leaderTop?9:-9)} L ${px} ${q.ay+(leaderTop?-17:17)} L ${q.ax} ${q.ay}" fill="none" stroke="#A8B7B0" stroke-width="1.8"/>`);dot(px,py,7,c.orange);dot(px,y(q.r.guaranteed),5,c.white,c.blue,2.5);
+ }
+ for(const q of milestoneNodes){
+  add(`<g data-milestone-year="${q.year}">`);
+  const r=q.r,labels=ageLabels(r);
+  const leaderTop=q.ay<q.ty-labels.length*36;
+  const guarText=`保证利益 ${fmt(r.guaranteed)}万元`,divText=`含红利利益 ${fmt(r.dividend)}万元`;
+  const mult=selection.multipleByYear?.[r.year]??null;
+  const headerText=r.year===selection.breakEvenYear&&mult&&mult>=2?`第${r.year}年 · 回本 · 超${mult}倍`:r.year===selection.breakEvenYear?`第${r.year}年 · 回本`:mult?`第${r.year}年 · 超${mult}倍`:`第${r.year}年`;
+  if(!leaderTop){
+   const rectTop=q.ty-labels.length*36-28;
+   const textWidth=s=>[...s].reduce((w,ch)=>w+(ch.charCodeAt(0)>127?26.5:15.2),0);
+   const rectW=Math.ceil(Math.max(textWidth(headerText),textWidth(guarText),textWidth(divText),...labels.map(textWidth)))+12;
+   add(`<rect x="${q.tx-6}" y="${rectTop}" width="${rectW}" height="${q.ty+86-rectTop}" rx="6" fill="${c.white}" fill-opacity="0.92"/>`);
+  }
+  labels.forEach((t,i)=>text(q.tx,q.ty-(labels.length-1-i)*36,t,29,c.ink,700));text(q.tx,q.ty+39,guarText,26,c.blue);text(q.tx,q.ty+77,divText,26,c.orangeText,700);
+  const headerSize=r.year===selection.breakEvenYear&&mult&&mult>=2?27:r.year===selection.breakEvenYear?29:mult?27:25;
+  const headerColor=r.year===selection.breakEvenYear?c.red:mult?c.orangeText:c.muted;
+  text(q.tx,q.ty-labels.length*36,headerText,headerSize,headerColor,700);
   add('</g>');
  }
  add(`<g data-milestone-year="${finalYear}" data-endpoint-age105="true">`);

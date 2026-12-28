@@ -20,7 +20,8 @@ async function main(){
  assert(original.milestoneYears.includes(52)&&original.milestoneYears.includes(85));
  assert.equal(original.selection.fixedProximityExclusionYears,3);
  assert.equal(original.selection.endpointIsAge105,true);
- assert.deepEqual(original.milestoneYears,[10,20,30,40,52,60,70,80,85]);
+ assert.deepEqual(original.milestoneYears,[10,33,47,52,56,64,70,80,85]);
+ assert(original.selection.skippedMultipleYears.some(e=>e.year===75&&e.multiple===7));
  assert.equal(original.curve.find(r=>r.year===50).age1,103);
  assert.equal(original.curve.find(r=>r.year===60).age1,null);
  assert.equal(original.curve.at(-1).age2,105);
@@ -35,6 +36,7 @@ async function main(){
  assert(!sourceSvg.includes('利益按计划书原值演示'));
  assert(sourceSvg.includes(`>${fixture.product}</text>`));
  assert(sourceSvg.includes('第10年 · 回本'));
+ assert(sourceSvg.includes('第33年 · 超2倍')&&sourceSvg.includes('第47年 · 超3倍')&&sourceSvg.includes('第80年 · 超8倍'));
  assert(sourceSvg.includes('被保人1：105岁')&&sourceSvg.includes('被保人2：105岁'));
  assert(sourceSvg.includes('data-brand-logos="pingan-fengming"')&&(sourceSvg.match(/<image /g)||[]).length===2,'Header must embed both Ping An and Fengming logos');
  const scenario=structuredClone(fixture);
@@ -52,6 +54,7 @@ async function main(){
  assert(Math.abs(modeled.curve.at(-1).dividend-31327687*1.032**75)<1e-6);
  const customResult=await render(scenario,path.join(out,'explicit-scenario'));
  const customSvg=fs.readFileSync(customResult.outputs.svg,'utf8');
+ assert(customSvg.includes('第31年 · 超2倍')&&customSvg.includes('第44年 · 超3倍')&&customSvg.includes('第79年 · 超9倍'));
  assert.equal(customResult.rateEquation,'利益计算：保底1.75% + 分红1.45% = 总3.2%');
  assert(customSvg.includes('>1.75%</text>')&&customSvg.includes('>1.45%</text>')&&customSvg.includes('>3.2%</text>'));
  assert(customSvg.includes('>保证利益</text>')&&customSvg.includes('>分红利益</text>')&&customSvg.includes('>总利益</text>'));
