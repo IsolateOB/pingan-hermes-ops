@@ -700,7 +700,9 @@ class WeChatBridge:
         except Exception as e:
             log.warning("Failed to clear input box %s: %s", input_ref, e)
 
-    def send_text_in_current_chat(self, wid: int, text: str, is_reply: bool = False) -> bool:
+    def send_text_in_current_chat(
+        self, wid: int, text: str, is_reply: bool = False, preserve_newlines: bool = False
+    ) -> bool:
         clean_text = re.sub(r"\n{3,}", "\n\n", text).strip()
         if not clean_text:
             return False
@@ -713,16 +715,40 @@ class WeChatBridge:
         self.clear_input_box(wid, parsed["input_ref"])
         tree2 = self.pelorus.call("look", {"window": wid}).get("text", "")
         input_ref = parse_open_chat(tree2)["input_ref"] or parsed["input_ref"]
-        single_block = clean_text.replace("\n", "  ")
-        type_timeout = max(30, min(120, 15 + len(single_block) // 20))
-        res = self.pelorus.call(
-            "type",
-            {"ref": input_ref, "text": single_block, "replace": True, "enter": False},
-            timeout=type_timeout,
-        )
-        if res.get("failed", False):
-            return False
-        human_sleep(0.65 + min(len(single_block) * 0.015, 2.2), 0.3)
+        if preserve_newlines and "\n" in clean_text:
+            lines = clean_text.split("\n")
+            for idx, line in enumerate(lines):
+                if idx == 0:
+                    res = self.pelorus.call(
+                        "type",
+                        {"ref": input_ref, "text": line, "replace": True, "enter": False},
+                        timeout=max(15, min(60, 15 + len(line) // 20)),
+                    )
+                    if res.get("failed", False):
+                        return False
+                else:
+                    self.pelorus.call("key", {"keys": "shift+Return"})
+                    human_sleep(0.09, min_sec=0.05)
+                    if line:
+                        res = self.pelorus.call(
+                            "type",
+                            {"text": line, "replace": False, "enter": False},
+                            timeout=max(15, min(60, 15 + len(line) // 20)),
+                        )
+                        if res.get("failed", False):
+                            return False
+            human_sleep(0.65 + min(len(clean_text) * 0.01, 2.0), 0.3)
+        else:
+            single_block = clean_text.replace("\n", "  ")
+            type_timeout = max(30, min(120, 15 + len(single_block) // 20))
+            res = self.pelorus.call(
+                "type",
+                {"ref": input_ref, "text": single_block, "replace": True, "enter": False},
+                timeout=type_timeout,
+            )
+            if res.get("failed", False):
+                return False
+            human_sleep(0.65 + min(len(single_block) * 0.015, 2.2), 0.3)
         self.pelorus.call("key", {"keys": "Return"})
         self._record_send()
         return True
@@ -1524,11 +1550,14 @@ class WeChatBridge:
 
                 text = item.get("text", "")
                 files = item.get("files", [])
-                log.info("Proactive send to %s (text=%d chars, files=%d)", chat, len(text), len(files))
+                preserve_newlines = bool(item.get("preserve_newlines", False))
+                log.info("Proactive send to %s (text=%d chars, files=%d, nl=%s)", chat, len(text), len(files), preserve_newlines)
                 if self.open_chat_by_search(wid, chat):
                     sent_any = False
                     if text:
-                        ok = self.send_text_in_current_chat(wid, text)
+                        ok = self.send_text_in_current_chat(
+                            wid, text, preserve_newlines=preserve_newlines
+                        )
                         sent_any = sent_any or ok
                         log.info("Proactive text send result=%s", ok)
                     for fp in files:
@@ -1925,6 +1954,7 @@ def start_http_server(bridge: WeChatBridge, port: int):
             if sp.path == "/send":
                 chat = payload.get("chat", "").strip()
                 text = payload.get("text", "").strip()
+                preserve_newlines = bool(payload.get("preserve_newlines", False))
                 files = payload.get("files", [])
                 if isinstance(files, str):
                     files = [files]
@@ -1933,9 +1963,9 @@ def start_http_server(bridge: WeChatBridge, port: int):
                 if not chat or (not text and not files):
                     self._json(400, {"ok": False, "error": "chat and (text or files) required"})
                     return
-                bridge.send_queue.put({"chat": chat, "text": text, "files": files})
+                bridge.send_queue.put({"chat": chat, "text": text, "files": files, "preserve_newlines": preserve_newlines})
                 bridge.trigger_event.set()
-                self._json(200, {"ok": True, "queued": True, "chat": chat, "files": len(files)})
+                self._json(200, {"ok": True, "queued": True, "chat": chat, "files": len(files), "preserve_newlines": preserve_newlines})
             elif sp.path == "/jielong":
                 chat = str(payload.get("chat", "")).strip()
                 jbody = str(payload.get("body", "")).strip()
