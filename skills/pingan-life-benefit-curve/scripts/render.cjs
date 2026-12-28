@@ -1,5 +1,6 @@
 const fs=require('node:fs'),path=require('node:path');
 const {normalize,sharpRuntime}=require('./model.cjs');
+const {renderLifeCi}=require('./life-ci-render.cjs');
 const fmt=v=>(v/10000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const intWan=v=>(v/10000).toLocaleString('en-US');
 const c={
@@ -33,6 +34,7 @@ function loadBrandLogos(){
  return cachedLogos;
 }
 async function render(input,dir){
+ if(input&&input.chartType==='life-ci')return renderLifeCi(input,dir);
  const {plan,sourceRows,curve,scenario,rates,finalYear,milestoneYears,yMaxWan,yStepWan,stem,callouts,selection}=normalize(input);
  const sharp=sharpRuntime(),totalPremium=plan.totalPremium,last=curve.at(-1);
  const ageLabels=r=>[...(r.age1===null?[]:[`被保人1：${r.age1}岁`]),...(r.age2===null?[]:[`被保人2：${r.age2}岁`])];

@@ -62,3 +62,46 @@
 若显式指定`chart.milestoneYears`，数组必须完全等于自动生成结果，不允许旧五节点覆盖。自定义`chart.callouts`为全部非期末节点逐一提供`{tx,ty,ax,ay}`，长度为实际节点数减一，不再固定4个。精确固定或十年节点缺少保证利益原值会报错，须补取原表，不得插值；指定增长假设也不能将缺失保证值变成已知值。`validation.json.milestoneSelection`记录`requiredYears`、`endpointIsAge105`、`decadeAnchorYear`、`decadeYears`及每个`skippedDecadeYears`和对应固定节点，便于验证没有漏标、重复或虚构年龄。
 
 配色、画布、字体固定在渲染器中。源数据必须覆盖回本前连续年度及所有应标注节点；期末以完整计划书中某位被保险人105岁的实际年度为准，来源没有则补全资料，不自动外推。Y轴不得截断任一条利益线或总保费。
+
+---
+
+## 增额寿绑定重疾（`chartType: "life-ci"`）数据约定
+
+```json
+{
+  "chartType": "life-ci",
+  "product": "平安倍佑福终身寿险（分红型）及附加险",
+  "source": "当前PDF或截图的绝对路径",
+  "unit": "元",
+  "dataScope": "combined",
+  "insured1": {"age": 12, "sex": "女性"},
+  "firstYearPremium": 9496.28,
+  "paymentYears": 20,
+  "totalPremium": 189781,
+  "basicCiSumInsured": 300000,
+  "deathSeries": "death",
+  "rows": [
+    {
+      "year": 1,
+      "age1": 13,
+      "premium": 9496,
+      "cumulativePremium": 9496,
+      "survival": 393,
+      "death": 5747,
+      "deathPlusRiderCv": 5904,
+      "criticalIllness": 300066,
+      "guaranteedSurvival": 386,
+      "guaranteedDeath": 5743,
+      "guaranteedCriticalIllness": 300000,
+      "sourcePage": 16
+    }
+  ]
+}
+```
+
+- 顶层 `chartType` 必须为 `"life-ci"`，`render.cjs` 将自动分发至 `life-ci-render.cjs`；**禁止**传 `growthRate` 或 `scenario`（全含红利曲线均按来源原值绘制）。
+- `firstYearPremium`（兼容 `annualPremium`）为首年实交保费；`totalPremium` 为组合累计所交总保费。若各年保费不等（如附加 19 年交豁免险），必须逐行填写 `cumulativePremium`（允许整数取整 `premium` 之和与 `totalPremium` 相差 ≤ `paymentYears` 元）。
+- `rows` 必填字段：`year`（自 1 起升序唯一整数）、`survival`（兼容 `dividend` 别名）、`death`（`身故总利益`）、`criticalIllness`（`重大疾病保险金`）。不强求 `death`/`survival`/`criticalIllness` 单调递增（如年龄段身故比例 160%→140% 切换时会自然回落）。
+- 可选字段：`deathSeries`（默认 `"death"`，显式指定 `"deathPlusRiderCv"` 时改绘 `deathPlusRiderCv`）、`basicCiSumInsured`（在顶部胶囊卡显示`基本重疾保额`及底部重疾倍率副标）、`riders`、以及归档字段 `deathPlusRiderCv` / `guaranteedSurvival` / `guaranteedDeath` / `guaranteedCriticalIllness` / `mildCi` / `moderateCi` / `sourcePage`。
+- 可选 `chart`：`stem`、`yMaxWan`、`yStepWan`、`milestoneYears`（须与自动计算的回本 + 前后每 10 年 + 105 岁/期末序列完全一致）、`callouts`（长度等于非期末节点数）。
+
