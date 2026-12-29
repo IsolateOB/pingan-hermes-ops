@@ -30,6 +30,8 @@ config = {
     'terminal.cwd': '/home/ubuntu/knowledge/pingan',
     'terminal.backend': 'local',
     'platforms.weixin.enabled': 'true',
+    'security.allow_lazy_installs': 'false',
+    'curator.enabled': 'false',
 }
 PROFILE_ID_RE = re.compile(r'^[a-z0-9][a-z0-9_-]{0,63}$')
 RESERVED_PROFILE_NAMES = {'default', 'root', 'admin', 'system', 'hermes', 'config', 'profiles'}
@@ -206,7 +208,10 @@ def png_once(token, url, *, report_render_error):
 
 def cli(name, *args):
     env = {k: v for k, v in os.environ.items() if not k.startswith('WEIXIN_')}
-    done = subprocess.run([hermes, '-p', name, *args], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=65)
+    # Prevent `profile create` / `plugins enable` from spawning background GitHub clones
+    # of hermes-official-plugins (which exceed timeout and race with local weixin plugin install).
+    env['HERMES_DISABLE_LAZY_INSTALLS'] = '1'
+    done = subprocess.run([hermes, '-p', name, *args], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
     if done.returncode:
         raise Blocked('cli_' + '_'.join(args[:2]))
     return done.stdout.strip()
@@ -270,18 +275,23 @@ def install(creds, before):
         _yaml.preserve_quotes = True
         _rcfg = _yaml.load((root / 'config.yaml').read_text(encoding='utf-8')) or {}
         _fb = _rcfg.get('fallback_providers')
+        _tcfg_path = target / 'config.yaml'
+        _tcfg = _yaml.load(_tcfg_path.read_text(encoding='utf-8')) or {}
         if isinstance(_fb, list) and _fb:
-            _tcfg_path = target / 'config.yaml'
-            _tcfg = _yaml.load(_tcfg_path.read_text(encoding='utf-8')) or {}
             _tcfg['fallback_providers'] = _fb
-            with _tcfg_path.open('w', encoding='utf-8') as _f:
-                _yaml.dump(_tcfg, _f)
+        _skills_cfg = _tcfg.get('skills')
+        if not isinstance(_skills_cfg, dict):
+            _skills_cfg = {}
+            _tcfg['skills'] = _skills_cfg
+        _skills_cfg['creation_nudge_interval'] = 0
+        with _tcfg_path.open('w', encoding='utf-8') as _f:
+            _yaml.dump(_tcfg, _f)
     except Exception:
         pass
     soul = target / 'SOUL.md'
     soul.write_text('# 凤凰助手\n\n用中文，友善简洁。回答平安业务问题须遵守共享知识库 AGENTS.md。只使用本微信入口的私人会话及记忆。\n', encoding='utf-8')
     (target / 'skills').mkdir(exist_ok=True)
-    for n in ('pingan-knowledge', 'pingan-life-benefit-curve', 'insurance-plan-infographic', 'weixin-add-account', 'nano-banana-ppt'):
+    for n in ('pingan-knowledge', 'pingan-life-benefit-curve', 'insurance-plan-infographic', 'weixin-add-account', 'nano-banana-ppt', 'lingbi-chat'):
         src = root / 'skills' / n
         dest = target / 'skills' / n
         if src.is_dir() and not dest.exists():
